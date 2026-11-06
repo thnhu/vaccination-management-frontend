@@ -100,8 +100,10 @@ Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dư�
 - **Trạng thái M5 (2026-11-06):** `tsc` + `build` pass, walkthrough 3 role chạy lại không lỗi mới. Đính chính nhận định ở M4: màn mobile **không** ổn dù không tràn ngang — sidebar 224px cố định chiếm gần nửa màn 390px; đã sửa bằng thanh Menu. Sửa kèm: nhãn trạng thái (`StatusBadge`) sang tiếng Việt thay cho enum in hoa (Đã đặt lịch/Đã tiêm/Hợp lệ…); bỏ chữ kỹ thuật (`created_by`, `correction_reason`, "VALID → INVALID") khỏi trang lịch sử của công dân; header trang cho phép xuống dòng. **Cập nhật cuối M5:** đã làm nốt `htmlFor` và trạng thái chung (commit sau). Placeholder 'Citizen ID (user_id)' đổi thành 'mã công dân'. **Chưa làm:** kiểm tra bằng trình đọc màn hình; đo tương phản bằng công cụ (chỉ nâng gray-400→500 theo ước lượng); `text-xs` vẫn dùng ~84 chỗ (nhãn phụ).
 
 ### M6 — Tự động hóa kiểm thử (tùy chọn, sau M4)
-- [ ] vitest + React Testing Library: `validators`, `errorMessages`, interceptor 401, `ProtectedRoute`
-- [ ] Giữ `scripts/smoke.mjs` làm kiểm tra API; ghi lại kết quả sau mỗi lần BE đổi
+- [x] vitest + React Testing Library (`npm test`): `validators`, `errorMessages`, `client` (bóc envelope, Bearer, interceptor 401 gồm ngoại lệ login/register), `ProtectedRoute`, `authStore` — 5 file, 35 test
+- [ ] Giữ `scripts/smoke.mjs` làm kiểm tra API; ghi lại kết quả sau mỗi lần BE đổi (chưa chạy lại sau các thay đổi M1–M5; BE đã thay đổi từ lần chạy trước)
+
+- **Trạng thái M6 (2026-11-06):** `npm test` pass 35/35, `tsc` + `build` pass (file test nằm trong `src/`, import tường minh từ `vitest` nên không cần types toàn cục). Đã kiểm tra test có bắt được lỗi: bỏ ngoại lệ `/auth/*` khỏi interceptor → 2 test fail; đổi `todayLocal()` sang UTC → fail dưới `TZ=UTC` (setup ghim `TZ=Asia/Ho_Chi_Minh` để CI chạy giống máy dev). **Chưa có:** test cho trang/flow (form đặt lịch, luồng ghi nhận tiêm), chưa gắn CI; walkthrough trình duyệt vẫn là thủ công (script Playwright nằm ngoài repo).
 
 ### M7 — Sẵn sàng deploy
 - [ ] `npm run lint` sạch; `npm run build` sạch; kiểm tra bundle không chứa secret
