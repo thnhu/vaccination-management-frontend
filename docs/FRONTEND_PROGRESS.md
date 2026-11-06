@@ -33,6 +33,16 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] `routes/admin/CapacityConfig.tsx`
 - [x] `routes/admin/Overview.tsx` — stat tiles + FEFO/recall warnings, no charting lib added
 
+## Phase 3.5 — Integration with real BE (2026-11-06)
+- [x] `client.ts`: baseURL `/api` (Vite proxy in dev, Vercel rewrite in prod); reads `res.data.result` (BE envelope is `{code,message,result}`, NOT `data`)
+- [x] `BatchStatus` = `ACTIVE | DEPLETED | EXPIRED | RECALLED` (BE uses DEPLETED)
+- [x] `npm run build` passes clean; `scripts/smoke.mjs` runs 46/54 against local Docker BE
+- [ ] **Interceptor 401 must skip `/auth/login` and `/auth/register`** (wrong password currently reloads the page) — C5
+- [ ] **Client-side validation** for dates / required fields: BE returns 500/9999 for DTO validation errors (C11)
+- [ ] **Graceful degrade** for endpoints the BE lacks (C4/C13): `/diseases`, `/manufacturers`, `/suppliers`, `POST /facilities`, `POST /vaccination-records/retrospective` → VaccineCatalog/BatchIntake/facility-create must not break; BE returns 500 (not 404) for unknown paths so detect by failure, not status
+- [ ] **Browser walkthrough of every page against the live local BE** — never done; only API-level checks exist
+- [ ] Remove/hide `recordRetrospective` usage until BE implements it
+
 ## Phase 4 — Polish (not started)
 - [ ] Accessibility pass (large text/contrast, keyboard focus) for elderly persona
 - [ ] Confirm all high-consequence actions (cancel/invalidate/recall) have friction/confirmation — done for recall (typed confirmation) and cancel/invalidate (mandatory reason); revisit once real usage surfaces more high-risk actions
@@ -40,9 +50,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Verification done so far
 - `npx tsc --noEmit` — passes clean
-- `npm run build` — only 3 pre-existing errors remain, all in files untouched by this work (`BatchCard.tsx` enum comparison, `vite.config.ts` missing `@types/node`)
+- `npm run build` — passes clean (fixed 2026-11-06: installed `@types/node`, `DEPLETED` enum)
 - `npm run dev` — starts cleanly, serves at `localhost:5173`
-- **Not yet done:** real browser walkthrough against a live backend (none running on `localhost:8080` during this session) — screens have not been visually verified or exercised end-to-end
+- **Not yet done:** browser walkthrough of the screens. A live BE now exists (Docker, see `FE_BE_INTEGRATION.md`), so this is unblocked.
 
 ## Notes / decisions log
 - 2026-07-28: Audit completed, plan drafted. No new form/validation/i18n/charting libraries added — stayed consistent with the existing raw-`useState` form pattern.
