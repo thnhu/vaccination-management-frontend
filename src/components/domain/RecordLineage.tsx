@@ -18,7 +18,7 @@ export default function RecordLineage({ record, replacedBy }: Props) {
         {/* Card header */}
         <div className="flex items-start justify-between">
           <span className="font-mono text-xs uppercase tracking-widest text-gray-400">
-            RECORD #{record.id} · {isInvalid ? 'bản gốc' : 'bản đính chính'}
+            RECORD #{record.id} · {isInvalid ? 'bản gốc' : record.replacesRecordId ? 'bản đính chính' : 'bản ghi'}
           </span>
           <StatusBadge status={record.status} />
         </div>

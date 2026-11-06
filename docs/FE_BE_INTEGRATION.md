@@ -102,6 +102,14 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 ### C13 🟠 BE: không có `POST /facilities`
 - FE `createFacility` gọi `POST /facilities` → BE: "Request method 'POST' is not supported". Contract có endpoint này, BE chưa làm.
 
+### C14 🟠 JWT/login không chứa id người dùng (phát hiện ở M4)
+- JWT payload chỉ có `sub` (= số điện thoại), `role`, `iat`, `exp`; response login chỉ có `token` + `role`. FE cũ đọc `payload.userId ?? payload.sub` nên dùng nhầm SĐT làm id công dân → 403 ở lịch sử tiêm.
+- **FE đã xử lý:** sau login CITIZEN gọi `GET /citizens/me` lấy `userId`, lưu `localStorage.userId`. Nếu BE thêm `userId` vào JWT/login response thì bỏ lời gọi phụ này.
+
+### C15 🟠 BE: lô quá hạn vẫn ACTIVE (phát hiện ở M4)
+- Seed có lô hạn 31/08 và 30/09/2026 vẫn `ACTIVE` với ngày hiện tại 06/11/2026; không có job chuyển `EXPIRED`, và chưa kiểm tra `POST /vaccination-records` có chặn lô quá hạn không (chưa thử).
+- **FE:** `BatchSelectStep` lọc lô quá hạn. BE cần chặn khi ghi nhận tiêm và/hoặc job cập nhật `EXPIRED`.
+
 ### C3 ✅ (ĐÃ SỬA ở BE, chưa commit) Path lịch sử tiêm của công dân 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
 - **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.
@@ -221,6 +229,7 @@ _(Điền khi chạy bước 5. Mỗi dòng: ngày · luồng · kết quả · 
 | 2026-11-06 | Chạy lại sau khi sửa C9/C10 | 46/55 pass | Record vaccination, invalidate, ownership cancel, no-show role đều pass. Còn fail: C3 (path lịch sử CITIZEN), C4/C13 (endpoint thiếu), C11 (validation 500); riêng "appointments: book" là do seed đã có lịch SCHEDULED cho vaccine 1 (script tự chuyển sang vaccine khác). |
 | 2026-11-06 | Chạy lại sau khi sửa C3 | 46/54 pass | Lịch sử tiêm cho CITIZEN/STAFF đúng. Còn fail: diseases/manufacturers/suppliers/retrospective/POST facilities (C4, C13), validation 500 (C11), và "book" do dữ liệu seed (không phải bug). |
 | 2026-11-06 | Smoke script `scripts/smoke.mjs` (53 bước, gọi trực tiếp BE) | 40–41/53 pass | Xem C9–C13. Auth, vaccines CRUD, dose-schedule, facility read/capacity, batches (import/list/recall/409), citizen profile, appointments (book/cancel/history/my/today), advisor (slots/recommendations/FAQ chat) **khớp type FE**. Fail: diseases/manufacturers/suppliers (không có), POST /facilities, validation quá khứ (500), ownership cancel, no-show role, record vaccination (C9), history path CITIZEN (FE path 500, BE path 403), retrospective (không có). |
+| 2026-11-06 | Browser walkthrough M4 (Playwright + Chrome, 3 role, BE Docker) | Luồng chính chạy | Phát hiện C14 (JWT không có id), C15 (lô quá hạn vẫn ACTIVE); ghi nhận tiêm qua UI → VACCINATED + trừ tồn kho đúng. Chi tiết ở bảng M4 trong `FRONTEND_PROGRESS.md`. |
 
 ---
 

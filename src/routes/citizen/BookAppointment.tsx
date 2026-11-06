@@ -141,7 +141,7 @@ export default function BookAppointment() {
               ['Vaccine', success.vaccineName],
               ['Cơ sở', success.facilityName],
               ['Ngày hẹn', formatDateVN(success.preferredDate)],
-              ['Trạng thái', 'Đang chờ xác nhận'],
+              ['Trạng thái', 'Đã đặt lịch'],
             ] as [string, string][]
           ).map(([label, value]) => (
             <div key={label} className="flex justify-between px-5 py-3 text-sm">

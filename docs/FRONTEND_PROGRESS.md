@@ -73,16 +73,22 @@ Mục tiêu session: đưa FE từ "build pass" đến "dùng được trọn v�
 
 ### M4 — Walkthrough trình duyệt theo role (phát hiện lỗi thật)
 Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dưới và sửa ngay.
-- [ ] Auth: login/logout/register, redirect theo role, route guard sai role
-- [ ] CITIZEN: Home, VaccineList, BookAppointment, MyAppointments (hủy), VaccinationHistory, MyProfile, AdvisorChat
-- [ ] STAFF: TodayQueue → 3 bước ghi nhận tiêm (state qua `recordFlowStorage`, refresh giữa chừng), RecordCorrection
-- [ ] ADMIN: Overview, VaccineCatalog, BatchIntake, InventoryDashboard (thu hồi), CapacityConfig
-- [ ] Đối chiếu field thực tế với `src/lib/types` (C7: `doseNumber`, `receivedDate`, `facilityId` ở AppointmentSummary)
+- [x] Auth: login/logout/register, redirect theo role, route guard sai role
+- [x] CITIZEN: Home, VaccineList, BookAppointment, MyAppointments (hủy), VaccinationHistory, MyProfile, AdvisorChat
+- [x] STAFF: TodayQueue → 3 bước ghi nhận tiêm (state qua `recordFlowStorage`, refresh giữa chừng), RecordCorrection
+- [x] ADMIN: Overview, VaccineCatalog, BatchIntake, InventoryDashboard (thu hồi), CapacityConfig
+- [x] Đối chiếu field thực tế với `src/lib/types` (C7: `doseNumber`, `receivedDate`, `facilityId` ở AppointmentSummary)
+- **Trạng thái M4 (2026-11-06):** walkthrough bằng Playwright + Chrome (script ở thư mục tạm, không nằm trong repo) với BE Docker thật. Đã đi hết: login/guard 3 role; citizen đặt lịch (cả nhánh 4003 đã có lịch), xem lịch hẹn, lịch sử, hồ sơ, advisor FAQ; staff hàng đợi → 3 bước ghi nhận tiêm → trừ tồn kho, đính chính (tìm bản ghi); admin nhập lô (+validate), tồn kho, thu hồi (hộp xác nhận gõ số lô), công suất (lịch sử effective_from), danh mục vaccine. Mobile 390px không tràn ngang. **Chưa kiểm:** xác nhận thật thu hồi/đính chính/hủy lịch (mới mở hộp thoại), race condition slot cuối (5.10), refresh giữa chừng bước 2/3 của luồng ghi nhận, advisor gọi LLM thật.
 - **Xong khi:** mỗi role đi hết luồng chính không lỗi console; danh sách lỗi tìm được đã sửa hoặc ghi vào `FE_BE_INTEGRATION.md`.
 
 | Ngày | Role/Trang | Lỗi | Trạng thái |
 |---|---|---|---|
-| | | | |
+| 2026-11-06 | CITIZEN / history, book | `userId` lấy từ JWT `sub` = **số điện thoại**, không phải id công dân → `GET /citizens/0903…/vaccination-records` 403; BookAppointment cũng hỏng theo (C14) | Đã sửa: lấy `userId` từ `GET /citizens/me` lúc login, lưu `localStorage.userId` |
+| 2026-11-06 | CITIZEN+STAFF / lịch sử, đính chính | Mọi bản ghi VALID đều bị gắn nhãn "bản đính chính" | Đã sửa trong `RecordLineage` |
+| 2026-11-06 | STAFF / BatchSelectStep | Lô quá hạn vẫn `ACTIVE` ở BE nên vẫn được chọn để tiêm (C15) | Đã sửa phía FE: lọc `expiryDate >= hôm nay`; BE vẫn cần job/kiểm tra hết hạn |
+| 2026-11-06 | CITIZEN / BookAppointment | Màn thành công ghi "Đang chờ xác nhận" trong khi không còn bước xác nhận | Đổi thành "Đã đặt lịch" |
+| 2026-11-06 | ADMIN / VaccineCatalog, BatchIntake | 500 từ `/diseases`, `/manufacturers`, `/suppliers` ở console (dự kiến, C4) | Giao diện degrade đúng; còn lỗi đỏ trong console |
+| 2026-11-06 | cả 3 role | Phân quyền route đúng (sai role → `/unauthorized`); đăng nhập sai hiện lỗi, không reload | OK |
 
 ### M5 — Chất lượng UX & accessibility (persona người cao tuổi, xem `vx_persona_journey.md`)
 - [ ] Cỡ chữ ≥ 16px, tương phản AA, vùng bấm ≥ 44px

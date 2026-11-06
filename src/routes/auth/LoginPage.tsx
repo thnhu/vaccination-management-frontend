@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { login } from '@/lib/api/auth'
+import { getMyProfile } from '@/lib/api/citizens'
 import { useAuth } from '@/lib/auth/useAuth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
@@ -20,8 +21,14 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const data = await login({ phone: phone.trim(), password })
-      const payload = JSON.parse(atob(data.token.split('.')[1]))
-      setAuth(data.token, data.role as UserRole, payload.userId ?? payload.sub)
+      // Store the token first so the profile request below is authenticated.
+      setAuth(data.token, data.role as UserRole, null)
+      let userId: number | null = null
+      if (data.role === 'CITIZEN') {
+        // JWT has no numeric id (C14) — take it from the profile.
+        userId = (await getMyProfile()).userId
+        setAuth(data.token, data.role as UserRole, userId)
+      }
       if (data.role === 'CITIZEN') navigate('/citizen')
       else if (data.role === 'MEDICAL_STAFF') navigate('/staff/queue')
       else navigate('/admin')

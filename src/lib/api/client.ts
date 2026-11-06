@@ -24,6 +24,7 @@ client.interceptors.response.use(
     if (error.response?.status === 401 && !isAuthCall) {
       localStorage.removeItem('token')
       localStorage.removeItem('role')
+      localStorage.removeItem('userId')
       window.location.href = '/login'
     }
     return Promise.reject(error)

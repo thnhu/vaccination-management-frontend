@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { getAllFacilities, type FacilityResponse } from '@/lib/api/facilities'
 import { getFacilityBatches } from '@/lib/api/batches'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
+import { todayLocal } from '@/lib/utils/validators'
 import BatchCard from '@/components/domain/BatchCard'
 import { useRecordFlow } from './recordFlowStorage'
 
@@ -47,11 +48,12 @@ export default function BatchSelectStep() {
 
   const eligible = batches
     .filter((b) => b.vaccineName === appointment.vaccineName)
-    .filter((b) => b.status === 'ACTIVE' && b.remaining > 0)
+    // BE leaves past-expiry batches ACTIVE (found in M4 walkthrough, C15) — never offer an expired batch for injection.
+    .filter((b) => b.status === 'ACTIVE' && b.remaining > 0 && b.expiryDate >= todayLocal())
     .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))
 
   const unavailable = batches.filter(
-    (b) => b.vaccineName === appointment.vaccineName && !(b.status === 'ACTIVE' && b.remaining > 0),
+    (b) => b.vaccineName === appointment.vaccineName && !(b.status === 'ACTIVE' && b.remaining > 0 && b.expiryDate >= todayLocal()),
   )
 
   return (
