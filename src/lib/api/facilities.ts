@@ -28,6 +28,7 @@ export const getAllFacilities = () =>
 export const getFacility = (id: number) =>
   get<FacilityResponse>(`/facilities/${id}`)
 
+// BE gap C13: POST /facilities is not implemented in the BE. No UI calls this yet — do not wire one up until it exists.
 export const createFacility = (data: unknown) =>
   post<FacilityResponse>('/facilities', data)
 

@@ -63,12 +63,13 @@ Mục tiêu session: đưa FE từ "build pass" đến "dùng được trọn v�
 - **Trạng thái M2 (2026-11-06):** code xong, `tsc` + `build` pass, chưa thử trên trình duyệt. Đã áp: Register (tên/SĐT 10–15 số/mật khẩu ≥8/email), Login (trim SĐT), BookAppointment (ngày không quá khứ, tính theo giờ local), BatchIntake (số lượng nguyên dương, NSX không tương lai, hạn dùng chưa qua và sau NSX, giá ≥ 0), CapacityConfig (slot nguyên dương), VaccineCatalog (số mũi nguyên dương, số ngày ≥ 0), RecordCorrection (mã công dân nguyên dương). MyProfile, RecordVaccinationStep không có input rủi ro. Sửa kèm: `toISOString()` cho ngày mặc định/`min` là ngày UTC (lùi 1 ngày vào buổi sáng giờ VN) → thay bằng `todayLocal()`. Không dùng được ở M2: tên vaccine dài tối đa và ràng buộc khác của BE vì chưa rõ — bổ sung nếu M4 gặp 500/9999.
 
 ### M3 — Degrade khi BE thiếu endpoint (C4, C13)
-- [ ] VaccineCatalog: không có `/diseases` → ẩn phần gán bệnh, vẫn tạo/sửa vaccine được
-- [ ] BatchIntake: không có `/manufacturers`, `/suppliers` → nhập ID tay hoặc ẩn trường tùy chọn, kèm thông báo
-- [ ] Facility: ẩn nút "Tạo cơ sở" (không có `POST /facilities`)
-- [ ] Ẩn mọi UI dùng `recordRetrospective` (giữ hàm API, không gọi)
-- [ ] Mỗi chỗ có comment `// BE gap C4/C13` để gỡ khi BE bổ sung
+- [x] VaccineCatalog: không có `/diseases` → ẩn phần gán bệnh, vẫn tạo/sửa vaccine được
+- [x] BatchIntake: không có `/manufacturers`, `/suppliers` → nhập ID tay hoặc ẩn trường tùy chọn, kèm thông báo
+- [x] Facility: ẩn nút "Tạo cơ sở" (không có `POST /facilities`)
+- [x] Ẩn mọi UI dùng `recordRetrospective` (giữ hàm API, không gọi)
+- [x] Mỗi chỗ có comment `// BE gap C4/C13` để gỡ khi BE bổ sung
 - **Xong khi:** mở mọi trang admin với BE hiện tại không thấy lỗi vỡ trang.
+- **Trạng thái M3 (2026-11-06):** code xong, `tsc` + `build` pass, chưa thử trên trình duyệt. Phát hiện: cả hai trang dùng `Promise.all` nên thiếu `/diseases` hoặc `/manufacturers`/`/suppliers` làm hỏng cả trang (BatchIntake không nhập được lô). Đã tách tải danh mục tùy chọn ra riêng, dùng `isEndpointMissing`, hiện ghi chú thay cho picker. `createFacility`/`recordRetrospective` không có UI nào gọi nên chỉ thêm comment `BE gap`. Gỡ workaround: xóa `catalogMissing` (BatchIntake) và `diseasesMissing` (VaccineCatalog) khi BE có endpoint. Lưu ý: `isEndpointMissing` coi mọi 500 là 'thiếu endpoint' nên lỗi BE thật ở các endpoint này cũng bị ẩn — chấp nhận tạm vì C12.
 
 ### M4 — Walkthrough trình duyệt theo role (phát hiện lỗi thật)
 Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dưới và sửa ngay.

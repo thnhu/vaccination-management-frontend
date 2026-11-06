@@ -36,5 +36,6 @@ export const getCitizenRecords = (citizenId: number) =>
 export const invalidateRecord = (id: number, reason: string) =>
   patch<VaccinationRecordResponse>(`/vaccination-records/${id}/invalidate`, { reason })
 
+// BE gap C4/C13: POST /vaccination-records/retrospective is not implemented in the BE. No UI calls this — keep it unused until it exists.
 export const recordRetrospective = (data: RetrospectiveRecordRequest) =>
   post<VaccinationRecordResponse>('/vaccination-records/retrospective', data)

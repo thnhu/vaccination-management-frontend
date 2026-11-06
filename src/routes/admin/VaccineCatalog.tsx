@@ -4,7 +4,7 @@ import { getAllDiseases } from '@/lib/api/diseases'
 import type { VaccineSummary, VaccineResponse } from '@/lib/types/vaccine'
 import type { DiseaseResponse } from '@/lib/api/diseases'
 import type { VaccineCategory } from '@/lib/types/enums'
-import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage, isEndpointMissing } from '@/lib/utils/errorMessages'
 import { isNonNegativeInt, isPositiveInt } from '@/lib/utils/validators'
 
 const CATEGORIES: VaccineCategory[] = ['CHILD', 'ADULT', 'PREGNANT_WOMEN', 'ELDERLY', 'ALL_AGES']
@@ -27,15 +27,22 @@ export default function VaccineCatalog() {
   const [doseNumber, setDoseNumber] = useState('')
   const [daysAfter, setDaysAfter] = useState('')
   const [selectedDiseaseId, setSelectedDiseaseId] = useState('')
+  const [diseasesMissing, setDiseasesMissing] = useState(false)
   const [actionError, setActionError] = useState('')
   const [actionBusy, setActionBusy] = useState(false)
 
   function load() {
     setLoading(true)
-    Promise.all([getAllVaccines(), getAllDiseases()])
-      .then(([v, d]) => { setVaccines(v); setDiseases(d) })
+    getAllVaccines()
+      .then(setVaccines)
       .catch(() => setError('Không thể tải danh mục vaccine.'))
       .finally(() => setLoading(false))
+
+    // BE gap C4: /diseases does not exist yet. Only the "assign disease" picker needs it, so load it
+    // separately and hide the picker on failure. Remove diseasesMissing once the BE adds the controller.
+    getAllDiseases()
+      .then((d) => { setDiseases(d); setDiseasesMissing(false) })
+      .catch((err) => { if (isEndpointMissing(err)) setDiseasesMissing(true) })
   }
 
   useEffect(load, [])
@@ -244,6 +251,9 @@ export default function VaccineCatalog() {
                     ))}
                     {detail.diseases.length === 0 && <span className="text-xs text-gray-400">Chưa gán bệnh nào.</span>}
                   </div>
+                  {diseasesMissing ? (
+                    <p className="mt-2 text-xs text-gray-500">Danh mục bệnh chưa được hệ thống hỗ trợ nên chưa thể gán bệnh.</p>
+                  ) : (
                   <div className="mt-2 flex gap-2">
                     <select
                       value={selectedDiseaseId}
@@ -263,6 +273,7 @@ export default function VaccineCatalog() {
                       + Gán
                     </button>
                   </div>
+                  )}
 
                   {detail.active && (
                     <button

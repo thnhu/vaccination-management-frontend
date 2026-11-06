@@ -6,7 +6,7 @@ import { getAllManufacturers, type ManufacturerResponse } from '@/lib/api/manufa
 import { getAllSuppliers, type SupplierResponse } from '@/lib/api/suppliers'
 import { importBatch } from '@/lib/api/batches'
 import type { VaccineSummary } from '@/lib/types/vaccine'
-import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage, isEndpointMissing } from '@/lib/utils/errorMessages'
 import { isPositiveInt, todayLocal } from '@/lib/utils/validators'
 
 export default function BatchIntake() {
@@ -16,6 +16,9 @@ export default function BatchIntake() {
   const [manufacturers, setManufacturers] = useState<ManufacturerResponse[]>([])
   const [suppliers, setSuppliers] = useState<SupplierResponse[]>([])
   const [loading, setLoading] = useState(true)
+  // BE gap C4: /manufacturers and /suppliers do not exist yet. They are optional on a batch, so a failed
+  // load must not block the form. Remove this flag once the BE adds the controllers.
+  const [catalogMissing, setCatalogMissing] = useState(false)
 
   const [facilityId, setFacilityId] = useState('')
   const [vaccineId, setVaccineId] = useState('')
@@ -33,15 +36,21 @@ export default function BatchIntake() {
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
-    Promise.all([getAllFacilities(), getAllVaccines(), getAllManufacturers(), getAllSuppliers()])
-      .then(([f, v, m, s]) => {
+    Promise.all([getAllFacilities(), getAllVaccines()])
+      .then(([f, v]) => {
         setFacilities(f.filter((x) => x.active))
         setVaccines(v.filter((x) => x.active))
-        setManufacturers(m.filter((x) => x.active))
-        setSuppliers(s.filter((x) => x.active))
       })
       .catch(() => setError('Không thể tải dữ liệu form. Vui lòng thử lại.'))
       .finally(() => setLoading(false))
+
+    // Optional lists, loaded independently: a failure here only hides the pickers.
+    getAllManufacturers()
+      .then((m) => setManufacturers(m.filter((x) => x.active)))
+      .catch((err) => { if (isEndpointMissing(err)) setCatalogMissing(true) })
+    getAllSuppliers()
+      .then((s) => setSuppliers(s.filter((x) => x.active)))
+      .catch((err) => { if (isEndpointMissing(err)) setCatalogMissing(true) })
   }, [])
 
   const expiryBeforeMfg = !!manufacturedDate && !!expiryDate && expiryDate < manufacturedDate
@@ -138,6 +147,11 @@ export default function BatchIntake() {
           {/* Group 2: origin */}
           <section className="rounded-xl border border-gray-200 bg-white p-5">
             <h2 className="mb-3 text-sm font-semibold text-gray-900">2. Nguồn gốc</h2>
+            {catalogMissing ? (
+              <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                Danh mục nhà sản xuất / nhà cung cấp chưa được hệ thống hỗ trợ. Có thể bỏ qua — lô vẫn nhập được.
+              </p>
+            ) : (
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-500">Nhà sản xuất</label>
@@ -154,6 +168,7 @@ export default function BatchIntake() {
                 </select>
               </div>
             </div>
+            )}
           </section>
 
           {/* Group 3: quantity/price */}
