@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { getAllVaccines } from '@/lib/api/vaccines'
 import type { VaccineSummary } from '@/lib/types/vaccine'
 import type { VaccineCategory } from '@/lib/types/enums'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
+import EmptyState from '@/components/ui/EmptyState'
 
 const FILTERS: { label: string; value: VaccineCategory | 'ALL' }[] = [
   { label: 'Tất cả',            value: 'ALL' },
@@ -89,15 +92,11 @@ export default function VaccineList() {
 
         {/* States */}
         {loading && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-20 animate-pulse rounded-xl bg-gray-100" />
-            ))}
-          </div>
+          <LoadingState />
         )}
 
         {error && (
-          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+          <ErrorBanner message={error} />
         )}
 
         {/* Vaccine grid */}
@@ -122,9 +121,9 @@ export default function VaccineList() {
             ))}
 
             {filtered.length === 0 && (
-              <p className="col-span-2 py-10 text-center text-sm text-gray-500">
-                Không có vaccine nào cho nhóm đối tượng này.
-              </p>
+              <div className="col-span-2">
+                <EmptyState title="Không có vaccine nào cho nhóm đối tượng này." hint="Thử chọn nhóm khác hoặc “Tất cả”." />
+              </div>
             )}
           </div>
         )}

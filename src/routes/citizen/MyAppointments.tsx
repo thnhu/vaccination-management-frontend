@@ -5,6 +5,8 @@ import { formatDateVN } from '@/lib/utils/dateUtils'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import StatusBadge from '@/components/domain/StatusBadge'
 import StatusHistoryTimeline from '@/components/domain/StatusHistoryTimeline'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function MyAppointments() {
   const [appointments, setAppointments] = useState<AppointmentSummary[]>([])
@@ -71,13 +73,11 @@ export default function MyAppointments() {
       <p className="mt-1 text-sm text-gray-500">Xem trạng thái và hủy lịch hẹn đang chờ.</p>
 
       {loading && (
-        <div className="mt-5 space-y-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-xl bg-gray-100" />)}
-        </div>
+        <LoadingState />
       )}
 
       {error && (
-        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>
+        <ErrorBanner message={error} className="mt-5" />
       )}
 
       {!loading && !error && (
@@ -111,7 +111,7 @@ export default function MyAppointments() {
               {expandedId === appt.id && (
                 <div className="mt-4">
                   {historyLoading ? (
-                    <div className="h-24 animate-pulse rounded-xl bg-gray-100" />
+                    <LoadingState />
                   ) : (
                     <StatusHistoryTimeline history={history} />
                   )}
@@ -120,15 +120,15 @@ export default function MyAppointments() {
 
               {cancelingId === appt.id && (
                 <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-                  <label className="block text-sm font-semibold text-red-800">Lý do hủy (bắt buộc)</label>
-                  <textarea
+                  <label htmlFor="myappointments-1" className="block text-sm font-semibold text-red-800">Lý do hủy (bắt buộc)</label>
+                  <textarea id="myappointments-1"
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
                     rows={2}
                     className="mt-1.5 w-full rounded-xl border border-red-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
                     placeholder="VD: Bận việc đột xuất, muốn đổi ngày khác"
                   />
-                  {cancelError && <p className="mt-2 text-sm text-red-700">{cancelError}</p>}
+                  {cancelError && <p role="alert" className="mt-2 text-sm text-red-700">{cancelError}</p>}
                   <div className="mt-2 flex gap-2">
                     <button
                       onClick={() => { setCancelingId(null); setCancelReason('') }}

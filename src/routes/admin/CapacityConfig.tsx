@@ -3,6 +3,8 @@ import { getAllFacilities, getCurrentCapacity, addCapacity, type FacilityRespons
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import { isPositiveInt } from '@/lib/utils/validators'
 import CapacityTimeline from '@/components/domain/CapacityTimeline'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function CapacityConfig() {
   const [facilities, setFacilities] = useState<FacilityResponse[]>([])
@@ -75,6 +77,7 @@ export default function CapacityConfig() {
         </div>
         {facilities.length > 1 && (
           <select
+            aria-label="Chọn cơ sở"
             value={facilityId ?? ''}
             onChange={(e) => setFacilityId(Number(e.target.value))}
             className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm"
@@ -84,10 +87,10 @@ export default function CapacityConfig() {
         )}
       </div>
 
-      {error && <div className="mt-5 rounded-xl bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
+      {error && <ErrorBanner message={error} className="mt-5" />}
 
       {loading ? (
-        <div className="mt-5 h-32 animate-pulse rounded-xl bg-gray-100" />
+        <LoadingState />
       ) : (
         <>
           <div className="mt-5 rounded-xl border border-gray-200 bg-white p-5">
@@ -98,8 +101,8 @@ export default function CapacityConfig() {
             <h2 className="mb-3 text-sm font-semibold text-gray-900">Thêm cấu hình mới</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Số slot/ngày</label>
-                <input
+                <label htmlFor="capacityconfig-1" className="mb-1 block text-xs font-medium text-gray-500">Số slot/ngày</label>
+                <input id="capacityconfig-1"
                   type="number"
                   value={maxSlots}
                   onChange={(e) => setMaxSlots(e.target.value)}
@@ -107,8 +110,8 @@ export default function CapacityConfig() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Hiệu lực từ ngày</label>
-                <input
+                <label htmlFor="capacityconfig-2" className="mb-1 block text-xs font-medium text-gray-500">Hiệu lực từ ngày</label>
+                <input id="capacityconfig-2"
                   type="date"
                   value={effectiveFrom}
                   onChange={(e) => setEffectiveFrom(e.target.value)}
@@ -116,7 +119,7 @@ export default function CapacityConfig() {
                 />
               </div>
             </div>
-            {submitError && <p className="mt-2 text-sm text-red-600">{submitError}</p>}
+            {submitError && <p role="alert" className="mt-2 text-sm text-red-600">{submitError}</p>}
             <button
               onClick={handleSubmit}
               disabled={!maxSlots || !effectiveFrom || submitting}

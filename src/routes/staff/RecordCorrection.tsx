@@ -4,6 +4,8 @@ import type { VaccinationRecordResponse } from '@/lib/types/record'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import { isPositiveInt } from '@/lib/utils/validators'
 import RecordLineage from '@/components/domain/RecordLineage'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function RecordCorrection() {
   const [citizenId, setCitizenId] = useState('')
@@ -75,7 +77,8 @@ export default function RecordCorrection() {
           value={citizenId}
           onChange={(e) => setCitizenId(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          placeholder="Nhập Citizen ID (user_id)"
+          aria-label="Mã công dân"
+          placeholder="Nhập mã công dân (số)"
           className="flex-1 rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
         />
         <button
@@ -88,13 +91,11 @@ export default function RecordCorrection() {
       </div>
 
       {loading && (
-        <div className="mt-5 space-y-3">
-          {[1, 2].map((i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-gray-100" />)}
-        </div>
+        <LoadingState />
       )}
 
       {error && (
-        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>
+        <ErrorBanner message={error} className="mt-5" />
       )}
 
       {!loading && !error && searched && records.length === 0 && (
@@ -115,10 +116,10 @@ export default function RecordCorrection() {
                     <div className="rounded-xl border border-gray-200 bg-white p-4">
                       {invalidatingId === target.id ? (
                         <div className="space-y-2">
-                          <label className="block text-sm font-semibold text-gray-700">
+                          <label htmlFor="recordcorrection-1" className="block text-sm font-semibold text-gray-700">
                             Lý do đính chính (bắt buộc)
                           </label>
-                          <textarea
+                          <textarea id="recordcorrection-1"
                             value={reason}
                             onChange={(e) => setReason(e.target.value)}
                             rows={2}

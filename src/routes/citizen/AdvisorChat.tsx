@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { chat, getRecommendations, type RecommendationItem } from '@/lib/api/advisor'
 import { formatDateVN } from '@/lib/utils/dateUtils'
+import ErrorBanner from '@/components/ui/ErrorBanner'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -80,13 +81,14 @@ export default function AdvisorChat() {
             )}
           </div>
 
-          {error && <div className="border-t border-red-100 bg-red-50 px-5 py-2 text-xs text-red-700">{error}</div>}
+          {error && <ErrorBanner message={error} />}
 
           <div className="flex gap-2 border-t border-gray-200 p-3">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              aria-label="Câu hỏi cho trợ lý tư vấn"
               placeholder="Hỏi về lịch tiêm, phác đồ, phản ứng sau tiêm..."
               className="flex-1 rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
             />

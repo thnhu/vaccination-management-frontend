@@ -6,6 +6,7 @@ import { getFacilityBatches } from '@/lib/api/batches'
 import type { VaccineSummary } from '@/lib/types/vaccine'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
 import { isExpiringSoon, formatDateVN } from '@/lib/utils/dateUtils'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function Overview() {
   const navigate = useNavigate()
@@ -38,9 +39,7 @@ export default function Overview() {
       <p className="mt-1 text-sm text-gray-500">Tồn kho, cảnh báo FEFO, công suất hiện tại.</p>
 
       {loading ? (
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-gray-100" />)}
-        </div>
+        <LoadingState />
       ) : (
         <>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

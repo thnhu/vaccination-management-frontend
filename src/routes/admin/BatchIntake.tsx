@@ -8,6 +8,8 @@ import { importBatch } from '@/lib/api/batches'
 import type { VaccineSummary } from '@/lib/types/vaccine'
 import { apiErrorMessage, isEndpointMissing } from '@/lib/utils/errorMessages'
 import { isPositiveInt, todayLocal } from '@/lib/utils/validators'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function BatchIntake() {
   const navigate = useNavigate()
@@ -116,7 +118,7 @@ export default function BatchIntake() {
       <p className="mt-1 text-sm text-gray-500">Nhập lô mới vào cơ sở. NSX và NCC chọn từ danh mục.</p>
 
       {loading ? (
-        <div className="mt-5 h-64 animate-pulse rounded-xl bg-gray-100" />
+        <LoadingState />
       ) : (
         <div className="mt-5 space-y-4">
           {/* Group 1: identity */}
@@ -124,22 +126,22 @@ export default function BatchIntake() {
             <h2 className="mb-3 text-sm font-semibold text-gray-900">1. Định danh lô</h2>
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Cơ sở</label>
-                <select value={facilityId} onChange={(e) => setFacilityId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
+                <label htmlFor="batchintake-1" className="mb-1 block text-xs font-medium text-gray-500">Cơ sở</label>
+                <select id="batchintake-1" value={facilityId} onChange={(e) => setFacilityId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
                   <option value="">Chọn cơ sở...</option>
                   {facilities.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Vaccine</label>
-                <select value={vaccineId} onChange={(e) => setVaccineId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
+                <label htmlFor="batchintake-2" className="mb-1 block text-xs font-medium text-gray-500">Vaccine</label>
+                <select id="batchintake-2" value={vaccineId} onChange={(e) => setVaccineId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
                   <option value="">Chọn vaccine...</option>
                   {vaccines.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Số lô</label>
-                <input value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm" />
+                <label htmlFor="batchintake-3" className="mb-1 block text-xs font-medium text-gray-500">Số lô</label>
+                <input id="batchintake-3" value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm" />
               </div>
             </div>
           </section>
@@ -154,15 +156,15 @@ export default function BatchIntake() {
             ) : (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Nhà sản xuất</label>
-                <select value={manufacturerId} onChange={(e) => setManufacturerId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
+                <label htmlFor="batchintake-4" className="mb-1 block text-xs font-medium text-gray-500">Nhà sản xuất</label>
+                <select id="batchintake-4" value={manufacturerId} onChange={(e) => setManufacturerId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
                   <option value="">— Không rõ —</option>
                   {manufacturers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Nhà cung cấp</label>
-                <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
+                <label htmlFor="batchintake-5" className="mb-1 block text-xs font-medium text-gray-500">Nhà cung cấp</label>
+                <select id="batchintake-5" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm">
                   <option value="">— Không rõ —</option>
                   {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
@@ -176,12 +178,12 @@ export default function BatchIntake() {
             <h2 className="mb-3 text-sm font-semibold text-gray-900">3. Số lượng & giá</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Số lượng</label>
-                <input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm" />
+                <label htmlFor="batchintake-6" className="mb-1 block text-xs font-medium text-gray-500">Số lượng</label>
+                <input id="batchintake-6" type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Giá / liều (tùy chọn)</label>
-                <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm" />
+                <label htmlFor="batchintake-7" className="mb-1 block text-xs font-medium text-gray-500">Giá / liều (tùy chọn)</label>
+                <input id="batchintake-7" type="number" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm" />
               </div>
             </div>
           </section>
@@ -191,16 +193,16 @@ export default function BatchIntake() {
             <h2 className="mb-3 text-sm font-semibold text-gray-900">4. Ngày tháng</h2>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Ngày sản xuất</label>
-                <input type="date" value={manufacturedDate} onChange={(e) => setManufacturedDate(e.target.value)} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm" />
+                <label htmlFor="batchintake-8" className="mb-1 block text-xs font-medium text-gray-500">Ngày sản xuất</label>
+                <input id="batchintake-8" type="date" value={manufacturedDate} onChange={(e) => setManufacturedDate(e.target.value)} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Hạn dùng</label>
-                <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm" />
+                <label htmlFor="batchintake-9" className="mb-1 block text-xs font-medium text-gray-500">Hạn dùng</label>
+                <input id="batchintake-9" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Ngày nhận</label>
-                <input type="date" value={receivedDate} onChange={(e) => setReceivedDate(e.target.value)} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm" />
+                <label htmlFor="batchintake-10" className="mb-1 block text-xs font-medium text-gray-500">Ngày nhận</label>
+                <input id="batchintake-10" type="date" value={receivedDate} onChange={(e) => setReceivedDate(e.target.value)} className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm" />
               </div>
             </div>
             {expiryBeforeMfg && (
@@ -220,7 +222,7 @@ export default function BatchIntake() {
             )}
           </section>
 
-          {error && <div className="rounded-xl bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
+          {error && <ErrorBanner message={error} />}
 
           <button
             onClick={handleSubmit}

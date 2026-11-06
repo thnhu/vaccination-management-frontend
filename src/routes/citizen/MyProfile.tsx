@@ -4,6 +4,8 @@ import type { Gender } from '@/lib/types/enums'
 import { formatDateVN } from '@/lib/utils/dateUtils'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import AdminUnitPicker from '@/components/domain/AdminUnitPicker'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 const GENDER_LABEL: Record<Gender, string> = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' }
 
@@ -56,17 +58,13 @@ export default function MyProfile() {
 
   if (loading) {
     return (
-      <div className="max-w-lg space-y-4">
-        {[1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-100" />)}
-      </div>
+      <LoadingState />
     )
   }
 
   if (loadError || !profile) {
     return (
-      <div className="max-w-lg rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
-        {loadError || 'Không tìm thấy hồ sơ.'}
-      </div>
+      <ErrorBanner className="max-w-lg" message={loadError || 'Không tìm thấy hồ sơ.'} />
     )
   }
 
@@ -96,8 +94,8 @@ export default function MyProfile() {
       {/* Editable fields */}
       <div className="mt-5 space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-gray-700">Giới tính</label>
-          <select
+          <label htmlFor="myprofile-1" className="mb-1.5 block text-sm font-semibold text-gray-700">Giới tính</label>
+          <select id="myprofile-1"
             value={gender}
             onChange={(e) => setGender(e.target.value as Gender)}
             className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
@@ -109,8 +107,8 @@ export default function MyProfile() {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-gray-700">Địa chỉ</label>
-          <input
+          <label htmlFor="myprofile-2" className="mb-1.5 block text-sm font-semibold text-gray-700">Địa chỉ</label>
+          <input id="myprofile-2"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
@@ -127,7 +125,7 @@ export default function MyProfile() {
       </div>
 
       {saveError && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{saveError}</div>
+        <ErrorBanner message={saveError} className="mt-4" />
       )}
       {saved && (
         <div className="mt-4 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-700">

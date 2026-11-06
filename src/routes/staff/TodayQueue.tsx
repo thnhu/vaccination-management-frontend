@@ -4,6 +4,8 @@ import { getTodayAppointments } from '@/lib/api/appointments'
 import type { AppointmentSummary } from '@/lib/types/appointment'
 import { formatDateVN } from '@/lib/utils/dateUtils'
 import StatusBadge from '@/components/domain/StatusBadge'
+import LoadingState from '@/components/ui/LoadingState'
+import ErrorBanner from '@/components/ui/ErrorBanner'
 
 export default function TodayQueue() {
   const navigate = useNavigate()
@@ -35,6 +37,7 @@ export default function TodayQueue() {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          aria-label="Tìm lịch hẹn theo tên vaccine"
           placeholder="Tìm theo tên vaccine..."
           className="w-full max-w-xs rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
         />
@@ -46,15 +49,9 @@ export default function TodayQueue() {
       </div>
 
       <div className="mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white">
-        {loading && (
-          <div className="divide-y divide-gray-100">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-16 animate-pulse bg-gray-50" />
-            ))}
-          </div>
-        )}
+        {loading && <LoadingState />}
 
-        {error && <div className="px-5 py-4 text-sm text-red-700">{error}</div>}
+        {error && <ErrorBanner message={error} className="m-4" />}
 
         {!loading && !error && (
           <table className="w-full text-left text-sm">

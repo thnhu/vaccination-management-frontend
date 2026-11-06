@@ -12,6 +12,8 @@ import DoseScheduleStepper from '@/components/domain/DoseScheduleStepper'
 import { formatDateVN, toInputDate } from '@/lib/utils/dateUtils'
 import { apiErrorMessage, getApiErrorCode } from '@/lib/utils/errorMessages'
 import { todayLocal } from '@/lib/utils/validators'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 type PageError =
   | { type: 'slot_full' }
@@ -101,18 +103,14 @@ export default function BookAppointment() {
   /* ── Loading ── */
   if (loading) {
     return (
-      <div className="max-w-md mx-auto space-y-4">
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-20 animate-pulse rounded-xl bg-gray-100" />
-        ))}
-      </div>
+      <LoadingState />
     )
   }
 
   if (loadError) {
     return (
       <div className="max-w-md mx-auto">
-        <div className="rounded-xl bg-red-50 px-5 py-4 text-sm text-red-700">{loadError}</div>
+        <ErrorBanner message={loadError} />
         <button
           onClick={() => navigate('/citizen/vaccines')}
           className="mt-4 text-sm text-primary-600 hover:underline"

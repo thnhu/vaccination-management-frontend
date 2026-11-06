@@ -5,6 +5,7 @@ import type { AppointmentSummary } from '@/lib/types/appointment'
 import { formatDateVN } from '@/lib/utils/dateUtils'
 import StatusBadge from '@/components/domain/StatusBadge'
 import { useRecordFlow } from './recordFlowStorage'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function VerifyPatientStep({ appointmentId }: { appointmentId: number }) {
   const navigate = useNavigate()
@@ -44,12 +45,12 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
 
       {loading && (
         <div className="mt-5 space-y-3">
-          <div className="h-24 animate-pulse rounded-xl bg-gray-100" />
+          <LoadingState />
         </div>
       )}
 
       {error && (
-        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
           {error}
           <button
             onClick={() => navigate('/staff/queue')}

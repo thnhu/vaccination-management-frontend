@@ -8,6 +8,7 @@ import StatusBadge from '@/components/domain/StatusBadge'
 import ReactionChip from '@/components/domain/ReactionChip'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
 import { useRecordFlow } from './recordFlowStorage'
+import ErrorBanner from '@/components/ui/ErrorBanner'
 
 const SEVERITIES: ReactionSeverity[] = ['MILD', 'MODERATE', 'SEVERE']
 
@@ -171,7 +172,7 @@ export default function RecordVaccinationStep() {
       </div>
 
       {error && (
-        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>
+        <ErrorBanner message={error} className="mt-5" />
       )}
 
       <div className="mt-6 flex gap-3">

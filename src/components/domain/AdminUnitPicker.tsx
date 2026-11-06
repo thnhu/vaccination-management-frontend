@@ -16,10 +16,10 @@ export default function AdminUnitPicker({ provinceCode, wardCode, provinceName, 
   return (
     <div className="grid grid-cols-2 gap-3">
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+        <label htmlFor="adminunitpicker-1" className="mb-1.5 block text-sm font-semibold text-gray-700">
           Mã tỉnh/thành {provinceName && <span className="font-normal text-gray-500">({provinceName})</span>}
         </label>
-        <input
+        <input id="adminunitpicker-1"
           value={provinceCode}
           onChange={(e) => onChange({ provinceCode: e.target.value, wardCode })}
           placeholder="VD: 01"
@@ -27,10 +27,10 @@ export default function AdminUnitPicker({ provinceCode, wardCode, provinceName, 
         />
       </div>
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+        <label htmlFor="adminunitpicker-2" className="mb-1.5 block text-sm font-semibold text-gray-700">
           Mã phường/xã {wardName && <span className="font-normal text-gray-500">({wardName})</span>}
         </label>
-        <input
+        <input id="adminunitpicker-2"
           value={wardCode}
           onChange={(e) => onChange({ provinceCode, wardCode: e.target.value })}
           placeholder="VD: 00001"

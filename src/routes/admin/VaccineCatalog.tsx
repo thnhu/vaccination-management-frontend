@@ -6,6 +6,9 @@ import type { DiseaseResponse } from '@/lib/api/diseases'
 import type { VaccineCategory } from '@/lib/types/enums'
 import { apiErrorMessage, isEndpointMissing } from '@/lib/utils/errorMessages'
 import { isNonNegativeInt, isPositiveInt } from '@/lib/utils/validators'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
+import EmptyState from '@/components/ui/EmptyState'
 
 const CATEGORIES: VaccineCategory[] = ['CHILD', 'ADULT', 'PREGNANT_WOMEN', 'ELDERLY', 'ALL_AGES']
 
@@ -169,7 +172,7 @@ export default function VaccineCatalog() {
               {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
-          {createError && <p className="mt-2 text-sm text-red-600">{createError}</p>}
+          {createError && <p role="alert" className="mt-2 text-sm text-red-600">{createError}</p>}
           <button
             onClick={handleCreate}
             disabled={!newName.trim() || creating}
@@ -181,12 +184,10 @@ export default function VaccineCatalog() {
       )}
 
       {loading && (
-        <div className="mt-5 space-y-2">
-          {[1, 2, 3].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-gray-100" />)}
-        </div>
+        <LoadingState />
       )}
 
-      {error && <div className="mt-5 rounded-xl bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
+      {error && <ErrorBanner message={error} className="mt-5" />}
 
       {!loading && !error && (
         <div className="mt-5 space-y-2">
@@ -207,7 +208,7 @@ export default function VaccineCatalog() {
 
               {expandedId === v.id && detail && (
                 <div className="border-t border-gray-100 p-5">
-                  {actionError && <p className="mb-3 text-sm text-red-600">{actionError}</p>}
+                  {actionError && <p role="alert" className="mb-3 text-sm text-red-600">{actionError}</p>}
 
                   {/* Dose schedule */}
                   <h3 className="text-sm font-semibold text-gray-900">Phác đồ liều</h3>
@@ -290,7 +291,7 @@ export default function VaccineCatalog() {
           ))}
 
           {vaccines.length === 0 && (
-            <p className="py-10 text-center text-sm text-gray-500">Chưa có vaccine nào trong danh mục.</p>
+            <EmptyState title="Chưa có vaccine nào trong danh mục." hint="Dùng nút “Tạo vaccine” để thêm vaccine đầu tiên." />
           )}
         </div>
       )}

@@ -5,6 +5,7 @@ import { getMyAppointments } from '@/lib/api/appointments'
 import type { AppointmentSummary } from '@/lib/types/appointment'
 import { formatDateVN } from '@/lib/utils/dateUtils'
 import StatusBadge from '@/components/domain/StatusBadge'
+import LoadingState from '@/components/ui/LoadingState'
 
 const REC_STATUS_LABEL: Record<RecommendationItem['status'], string> = {
   PENDING:          'Chờ tiêm mũi đầu tiên',
@@ -72,9 +73,7 @@ export default function Home() {
           <h2 className="mb-3 text-lg font-semibold text-gray-900">Lịch hẹn sắp tới</h2>
 
           {loading ? (
-            <div className="space-y-2">
-              {[1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-100" />)}
-            </div>
+            <LoadingState />
           ) : (
             <div className="space-y-2">
               {upcoming.map((appt) => (
@@ -101,9 +100,7 @@ export default function Home() {
         <h2 className="mb-3 text-lg font-semibold text-gray-900">Phác đồ đang dở</h2>
 
         {loading ? (
-          <div className="space-y-2">
-            {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-xl bg-gray-100" />)}
-          </div>
+          <LoadingState />
         ) : inProgress.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gray-300 px-5 py-8 text-center">
             <p className="text-sm text-gray-500">Không có phác đồ nào đang dở.</p>

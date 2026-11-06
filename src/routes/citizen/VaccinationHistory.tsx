@@ -3,6 +3,8 @@ import { getCitizenRecords } from '@/lib/api/records'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
 import { useAuth } from '@/lib/auth/useAuth'
 import RecordLineage from '@/components/domain/RecordLineage'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function VaccinationHistory() {
   const { userId } = useAuth()
@@ -29,13 +31,11 @@ export default function VaccinationHistory() {
       <p className="mt-1 text-sm text-gray-500">Toàn bộ bản ghi tiêm còn hiệu lực (VALID) của bạn.</p>
 
       {loading && (
-        <div className="mt-5 space-y-3">
-          {[1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-gray-100" />)}
-        </div>
+        <LoadingState />
       )}
 
       {error && (
-        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>
+        <ErrorBanner message={error} className="mt-5" />
       )}
 
       {!loading && !error && (

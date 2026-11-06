@@ -6,6 +6,8 @@ import type { VaccineBatchResponse } from '@/lib/types/batch'
 import { todayLocal } from '@/lib/utils/validators'
 import BatchCard from '@/components/domain/BatchCard'
 import { useRecordFlow } from './recordFlowStorage'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
 
 export default function BatchSelectStep() {
   const navigate = useNavigate()
@@ -66,8 +68,8 @@ export default function BatchSelectStep() {
 
       {facilities.length > 1 && (
         <div className="mt-4 max-w-xs">
-          <label className="mb-1.5 block text-sm font-semibold text-gray-700">Cơ sở</label>
-          <select
+          <label htmlFor="batchselectstep-1" className="mb-1.5 block text-sm font-semibold text-gray-700">Cơ sở</label>
+          <select id="batchselectstep-1"
             value={facilityId ?? ''}
             onChange={(e) => setFacilityId(Number(e.target.value))}
             className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
@@ -81,15 +83,11 @@ export default function BatchSelectStep() {
       )}
 
       {(loadingFacilities || loadingBatches) && (
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-40 animate-pulse rounded-xl bg-gray-100" />
-          ))}
-        </div>
+        <LoadingState />
       )}
 
       {error && (
-        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>
+        <ErrorBanner message={error} className="mt-5" />
       )}
 
       {!loadingFacilities && !loadingBatches && !error && facilityId && (

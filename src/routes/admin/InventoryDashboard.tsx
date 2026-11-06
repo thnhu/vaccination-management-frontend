@@ -4,6 +4,9 @@ import { getFacilityBatches, recallBatch } from '@/lib/api/batches'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import BatchCard from '@/components/domain/BatchCard'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import LoadingState from '@/components/ui/LoadingState'
+import EmptyState from '@/components/ui/EmptyState'
 
 export default function InventoryDashboard() {
   const [facilities, setFacilities] = useState<FacilityResponse[]>([])
@@ -69,6 +72,7 @@ export default function InventoryDashboard() {
         </div>
         {facilities.length > 1 && (
           <select
+            aria-label="Chọn cơ sở"
             value={facilityId ?? ''}
             onChange={(e) => setFacilityId(Number(e.target.value))}
             className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm"
@@ -79,12 +83,10 @@ export default function InventoryDashboard() {
       </div>
 
       {loading && (
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-gray-100" />)}
-        </div>
+        <LoadingState />
       )}
 
-      {error && <div className="mt-5 rounded-xl bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
+      {error && <ErrorBanner message={error} className="mt-5" />}
 
       {!loading && !error && (
         <>
@@ -104,7 +106,7 @@ export default function InventoryDashboard() {
               </div>
             ))}
             {activeSorted.length === 0 && (
-              <p className="col-span-3 py-6 text-center text-sm text-gray-500">Không có lô nào đang hoạt động.</p>
+              <div className="col-span-3"><EmptyState title="Không có lô nào đang hoạt động." /></div>
             )}
           </div>
 
@@ -138,7 +140,7 @@ export default function InventoryDashboard() {
               onChange={(e) => setConfirmText(e.target.value)}
               className="mt-2 w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
             />
-            {recallError && <p className="mt-2 text-sm text-red-600">{recallError}</p>}
+            {recallError && <p role="alert" className="mt-2 text-sm text-red-600">{recallError}</p>}
             <div className="mt-4 flex gap-3">
               <button
                 onClick={() => setRecallTarget(null)}
