@@ -39,7 +39,7 @@ Tài khoản seed (mật khẩu `password`): ADMIN `0901000001`, STAFF `09020000
 - [x] `npm run build` pass (đã cài `@types/node`, sửa `DEPLETED`)
 - [x] Docker local chạy được; login thật qua proxy Vite thành công (ADMIN/STAFF/CITIZEN)
 - [x] Smoke test script chạy (kết quả ở mục 6)
-- [ ] Tạo repo GitHub rỗng (private) và push — **chờ URL**
+- [x] Repo GitHub: https://github.com/thnhu/vaccination-management-frontend.git — đã push `main` (2026-11-06)
 - [ ] **Chọn nơi host BE + SQL Server** — chưa quyết, đang chặn deploy thật
 - [ ] Thay `REPLACE-WITH-BE-HOST` trong `vercel.json` bằng host BE thật
 - [ ] Import repo vào Vercel, deploy

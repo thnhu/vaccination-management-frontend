@@ -33,7 +33,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] `routes/admin/CapacityConfig.tsx`
 - [x] `routes/admin/Overview.tsx` — stat tiles + FEFO/recall warnings, no charting lib added
 
-## Phase 3.5 — Integration with real BE (2026-11-06)
+## Phase 3.5 — Integration with real BE (2026-11-06) — các mục `[ ]` bên dưới được triển khai ở M1–M4
 - [x] `client.ts`: baseURL `/api` (Vite proxy in dev, Vercel rewrite in prod); reads `res.data.result` (BE envelope is `{code,message,result}`, NOT `data`)
 - [x] `BatchStatus` = `ACTIVE | DEPLETED | EXPIRED | RECALLED` (BE uses DEPLETED)
 - [x] `npm run build` passes clean; `scripts/smoke.mjs` runs 46/54 against local Docker BE
@@ -43,7 +43,67 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 - [ ] **Browser walkthrough of every page against the live local BE** — never done; only API-level checks exist
 - [ ] Remove/hide `recordRetrospective` usage until BE implements it
 
-## Phase 4 — Polish (not started)
+## Kế hoạch hoàn thiện FE theo mốc (lập 2026-11-06)
+
+Mục tiêu session: đưa FE từ "build pass" đến "dùng được trọn vẹn trên trình duyệt với BE local, sẵn sàng deploy Vercel". Không sửa BE (D2); mọi workaround ghi comment tại chỗ gọi + 1 dòng trong `FE_BE_INTEGRATION.md`. Mỗi mốc kết thúc bằng `npx tsc --noEmit` + `npm run build` + commit riêng (hỏi user trước khi commit/push).
+
+### M1 — Nền tảng client chịu lỗi (chặn mọi mốc sau)
+- [ ] `client.ts`: interceptor 401 bỏ qua `/auth/login`, `/auth/register` (C5); chỉ redirect khi đang có token
+- [ ] `errorMessages.ts`: hàm `getErrorMessage(err)` đọc được `{code,message}` (Spring Security) lẫn `ApiResponse`; fallback tiếng Việt cho 500/9999 và mất mạng (C6, C11)
+- [ ] Helper `isEndpointMissing(err)` (BE trả 500 thay vì 404 cho path lạ — C12): coi lỗi 5xx khi tải danh mục là "chưa hỗ trợ"
+- [ ] Component dùng chung `ErrorBanner` / `EmptyState` / `LoadingState` để các trang đồng nhất
+- **Xong khi:** đăng nhập sai hiện lỗi tiếng Việt, không reload trang.
+
+### M2 — Validate client-side (C11)
+- [ ] `src/lib/utils/validators.ts`: ngày không ở quá khứ, ngày hết hạn > ngày sản xuất, SĐT VN, trường bắt buộc, số dương
+- [ ] Áp vào: Register, BookAppointment, BatchIntake, VaccineCatalog (vaccine/dose schedule), CapacityConfig, RecordVaccinationStep, RecordCorrection
+- **Xong khi:** không còn form nào có thể gửi payload mà BE sẽ trả 500/9999 do validation.
+
+### M3 — Degrade khi BE thiếu endpoint (C4, C13)
+- [ ] VaccineCatalog: không có `/diseases` → ẩn phần gán bệnh, vẫn tạo/sửa vaccine được
+- [ ] BatchIntake: không có `/manufacturers`, `/suppliers` → nhập ID tay hoặc ẩn trường tùy chọn, kèm thông báo
+- [ ] Facility: ẩn nút "Tạo cơ sở" (không có `POST /facilities`)
+- [ ] Ẩn mọi UI dùng `recordRetrospective` (giữ hàm API, không gọi)
+- [ ] Mỗi chỗ có comment `// BE gap C4/C13` để gỡ khi BE bổ sung
+- **Xong khi:** mở mọi trang admin với BE hiện tại không thấy lỗi vỡ trang.
+
+### M4 — Walkthrough trình duyệt theo role (phát hiện lỗi thật)
+Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dưới và sửa ngay.
+- [ ] Auth: login/logout/register, redirect theo role, route guard sai role
+- [ ] CITIZEN: Home, VaccineList, BookAppointment, MyAppointments (hủy), VaccinationHistory, MyProfile, AdvisorChat
+- [ ] STAFF: TodayQueue → 3 bước ghi nhận tiêm (state qua `recordFlowStorage`, refresh giữa chừng), RecordCorrection
+- [ ] ADMIN: Overview, VaccineCatalog, BatchIntake, InventoryDashboard (thu hồi), CapacityConfig
+- [ ] Đối chiếu field thực tế với `src/lib/types` (C7: `doseNumber`, `receivedDate`, `facilityId` ở AppointmentSummary)
+- **Xong khi:** mỗi role đi hết luồng chính không lỗi console; danh sách lỗi tìm được đã sửa hoặc ghi vào `FE_BE_INTEGRATION.md`.
+
+| Ngày | Role/Trang | Lỗi | Trạng thái |
+|---|---|---|---|
+| | | | |
+
+### M5 — Chất lượng UX & accessibility (persona người cao tuổi, xem `vx_persona_journey.md`)
+- [ ] Cỡ chữ ≥ 16px, tương phản AA, vùng bấm ≥ 44px
+- [ ] Focus ring thấy rõ, điều hướng bàn phím được toàn bộ form/dialog; `aria-label`, `role="alert"` cho lỗi
+- [ ] Trạng thái loading/empty/error nhất quán mọi trang; disable nút khi đang gửi (chống double-submit)
+- [ ] Responsive mobile cho trang citizen
+- [ ] Rà soát hành động rủi ro cao (hủy, invalidate, thu hồi) đều có xác nhận/lý do
+
+### M6 — Tự động hóa kiểm thử (tùy chọn, sau M4)
+- [ ] vitest + React Testing Library: `validators`, `errorMessages`, interceptor 401, `ProtectedRoute`
+- [ ] Giữ `scripts/smoke.mjs` làm kiểm tra API; ghi lại kết quả sau mỗi lần BE đổi
+
+### M7 — Sẵn sàng deploy
+- [ ] `npm run lint` sạch; `npm run build` sạch; kiểm tra bundle không chứa secret
+- [ ] `vercel.json`: thay `REPLACE-WITH-BE-HOST` khi user chọn host BE (đang chặn — U3/host chưa quyết)
+- [ ] Import repo vào Vercel, đặt `VITE_API_URL` nếu cần, kiểm tra SPA rewrite (refresh ở route con)
+- [ ] Cập nhật `api-contract.md` phần envelope theo BE (D7) và `README` hướng dẫn chạy
+
+### Thứ tự & phụ thuộc
+M1 → (M2, M3 song song) → M4 → M5 → M6 → M7. M1 làm trước vì M2–M4 đều dùng lớp xử lý lỗi. M7 phụ thuộc quyết định host BE của user.
+
+### Phụ thuộc BE (không chặn FE, gỡ workaround khi có)
+C4/C13 endpoint thiếu · C11/C12 mã lỗi validation/404 · U5 endpoint tra cứu citizen / đơn vị hành chính / lịch sử capacity.
+
+## Phase 4 — Polish (đã gộp vào M5/M6 ở trên)
 - [ ] Accessibility pass (large text/contrast, keyboard focus) for elderly persona
 - [ ] Confirm all high-consequence actions (cancel/invalidate/recall) have friction/confirmation — done for recall (typed confirmation) and cancel/invalidate (mandatory reason); revisit once real usage surfaces more high-risk actions
 - [ ] Optional: add vitest + React Testing Library
