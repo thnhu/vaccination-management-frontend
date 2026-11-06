@@ -163,7 +163,7 @@ export default function RecordVaccinationStep() {
             {reactions.map((r, i) => (
               <span key={i} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm">
                 {r.symptom} · {r.severity}
-                <button onClick={() => removeReaction(i)} className="text-gray-400 hover:text-red-600">×</button>
+                <button onClick={() => removeReaction(i)} className="text-gray-500 hover:text-red-600">×</button>
               </span>
             ))}
           </div>

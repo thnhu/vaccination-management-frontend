@@ -42,7 +42,7 @@ export default function DoseScheduleStepper({
       {/* Header */}
       {(vaccineName || diseaseName) && (
         <div className="mb-5 flex items-center justify-between">
-          <p className="text-xs font-medium uppercase tracking-widest text-gray-400">
+          <p className="text-xs font-medium uppercase tracking-widest text-gray-500">
             Đã tiêm · Mũi kế · Tương lai · Khoảng cách không đều
           </p>
           {(vaccineName || diseaseName) && (
@@ -78,7 +78,7 @@ export default function DoseScheduleStepper({
                   />
                   {/* Days label */}
                   {s.daysAfterPrevious && (
-                    <span className="mt-1 text-xs text-gray-400">
+                    <span className="mt-1 text-xs text-gray-500">
                       — {s.daysAfterPrevious} ngày —
                     </span>
                   )}
@@ -101,7 +101,7 @@ export default function DoseScheduleStepper({
                     {s.doseNumber}
                   </div>
                 ) : (
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-gray-200 bg-white text-lg font-medium text-gray-400">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-gray-200 bg-white text-lg font-medium text-gray-500">
                     {s.doseNumber}
                   </div>
                 )}
@@ -111,7 +111,7 @@ export default function DoseScheduleStepper({
                   {done ? (
                     <>
                       <p className="text-sm font-semibold text-gray-800">Mũi {s.doseNumber}</p>
-                      <p className="text-xs text-gray-400">đã tiêm {date ? formatDateVN(date) : ''}</p>
+                      <p className="text-xs text-gray-500">đã tiêm {date ? formatDateVN(date) : ''}</p>
                     </>
                   ) : isNext && locked ? (
                     <>
@@ -129,7 +129,7 @@ export default function DoseScheduleStepper({
                     </>
                   ) : (
                     <>
-                      <p className="text-sm font-medium text-gray-400">Mũi {s.doseNumber}</p>
+                      <p className="text-sm font-medium text-gray-500">Mũi {s.doseNumber}</p>
                     </>
                   )}
                 </div>

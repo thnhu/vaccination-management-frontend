@@ -75,7 +75,7 @@ export default function AdvisorChat() {
             ))}
             {sending && (
               <div className="flex justify-start">
-                <div className="rounded-2xl bg-gray-100 px-4 py-2.5 text-sm text-gray-400">Đang trả lời...</div>
+                <div className="rounded-2xl bg-gray-100 px-4 py-2.5 text-sm text-gray-500">Đang trả lời...</div>
               </div>
             )}
           </div>
@@ -100,14 +100,14 @@ export default function AdvisorChat() {
           </div>
         </div>
 
-        <p className="mt-2 text-xs text-gray-400">
+        <p className="mt-2 text-xs text-gray-500">
           Trợ lý chỉ tư vấn về tiêm chủng, không thay thế chẩn đoán y khoa. Trường hợp phản ứng nặng, hãy đến cơ sở y tế ngay.
         </p>
       </div>
 
       {/* Recommendations panel */}
       <div>
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-400">Gợi ý cho bạn</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-500">Gợi ý cho bạn</h2>
         <div className="mt-3 space-y-2">
           {recommendations.map((rec) => (
             <div key={rec.vaccineId} className="rounded-xl border border-gray-200 bg-white p-4">
@@ -119,7 +119,7 @@ export default function AdvisorChat() {
             </div>
           ))}
           {recommendations.length === 0 && (
-            <p className="text-sm text-gray-400">Chưa có gợi ý nào.</p>
+            <p className="text-sm text-gray-500">Chưa có gợi ý nào.</p>
           )}
         </div>
       </div>

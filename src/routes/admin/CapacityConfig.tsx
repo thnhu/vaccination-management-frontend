@@ -68,7 +68,7 @@ export default function CapacityConfig() {
 
   return (
     <div className="max-w-lg">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Cấu hình công suất</h1>
           <p className="mt-1 text-sm text-gray-500">Timeline effective_from, optimistic lock.</p>

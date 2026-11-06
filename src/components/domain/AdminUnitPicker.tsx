@@ -17,7 +17,7 @@ export default function AdminUnitPicker({ provinceCode, wardCode, provinceName, 
     <div className="grid grid-cols-2 gap-3">
       <div>
         <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-          Mã tỉnh/thành {provinceName && <span className="font-normal text-gray-400">({provinceName})</span>}
+          Mã tỉnh/thành {provinceName && <span className="font-normal text-gray-500">({provinceName})</span>}
         </label>
         <input
           value={provinceCode}
@@ -28,7 +28,7 @@ export default function AdminUnitPicker({ provinceCode, wardCode, provinceName, 
       </div>
       <div>
         <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-          Mã phường/xã {wardName && <span className="font-normal text-gray-400">({wardName})</span>}
+          Mã phường/xã {wardName && <span className="font-normal text-gray-500">({wardName})</span>}
         </label>
         <input
           value={wardCode}

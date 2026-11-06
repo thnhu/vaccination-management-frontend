@@ -13,3 +13,31 @@
   --color-primary-900: #1a4252;
   --color-primary-950: #0b2b37;
 }
+
+/* M5 accessibility — elderly persona (docs/vx_persona_journey.md) */
+html {
+  /* 18px base: every Tailwind rem-based size scales up with it */
+  font-size: 112.5%;
+}
+
+/* Clearly visible keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+/* Touch targets >= 44px on touch devices */
+@media (pointer: coarse) {
+  button,
+  select,
+  input:not([type='radio']):not([type='checkbox']) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

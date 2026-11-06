@@ -98,7 +98,7 @@ export default function RecordCorrection() {
       )}
 
       {!loading && !error && searched && records.length === 0 && (
-        <p className="mt-5 text-sm text-gray-400">Công dân này chưa có bản ghi tiêm chủng nào.</p>
+        <p className="mt-5 text-sm text-gray-500">Công dân này chưa có bản ghi tiêm chủng nào.</p>
       )}
 
       {!loading && !error && records.length > 0 && (

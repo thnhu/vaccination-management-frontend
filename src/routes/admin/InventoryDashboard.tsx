@@ -62,7 +62,7 @@ export default function InventoryDashboard() {
 
   return (
     <div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Tồn kho</h1>
           <p className="mt-1 text-sm text-gray-500">Danh sách lô theo trạng thái, FEFO, thu hồi.</p>
@@ -88,7 +88,7 @@ export default function InventoryDashboard() {
 
       {!loading && !error && (
         <>
-          <h2 className="mt-6 text-sm font-semibold uppercase tracking-widest text-gray-400">
+          <h2 className="mt-6 text-sm font-semibold uppercase tracking-widest text-gray-500">
             Đang hoạt động ({activeSorted.length})
           </h2>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -104,13 +104,13 @@ export default function InventoryDashboard() {
               </div>
             ))}
             {activeSorted.length === 0 && (
-              <p className="col-span-3 py-6 text-center text-sm text-gray-400">Không có lô nào đang hoạt động.</p>
+              <p className="col-span-3 py-6 text-center text-sm text-gray-500">Không có lô nào đang hoạt động.</p>
             )}
           </div>
 
           {otherSorted.length > 0 && (
             <>
-              <h2 className="mt-6 text-sm font-semibold uppercase tracking-widest text-gray-400">
+              <h2 className="mt-6 text-sm font-semibold uppercase tracking-widest text-gray-500">
                 Khác ({otherSorted.length})
               </h2>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">

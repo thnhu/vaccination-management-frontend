@@ -217,7 +217,7 @@ export default function BookAppointment() {
           {/* Section 1: Facility */}
           <section>
             <h2 className="mb-1 text-sm font-semibold text-gray-900">1. Chọn cơ sở tiêm</h2>
-            <p className="mb-3 text-xs text-gray-400">Chỉ hiển thị cơ sở đang nhận lịch. Cơ sở tạm ngưng đã được ẩn.</p>
+            <p className="mb-3 text-xs text-gray-500">Chỉ hiển thị cơ sở đang nhận lịch. Cơ sở tạm ngưng đã được ẩn.</p>
             <div className="space-y-2">
               {facilities.map((f) => (
                 <label

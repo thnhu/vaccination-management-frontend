@@ -52,7 +52,7 @@ export default function VaccinationHistory() {
           ))}
 
           {records.length === 0 && (
-            <p className="py-10 text-center text-sm text-gray-400">Bạn chưa có bản ghi tiêm chủng nào.</p>
+            <p className="py-10 text-center text-sm text-gray-500">Bạn chưa có bản ghi tiêm chủng nào.</p>
           )}
         </div>
       )}

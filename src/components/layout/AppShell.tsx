@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth/useAuth'
 import { logout } from '@/lib/api/auth'
@@ -35,6 +36,7 @@ const ROLE_LABEL: Record<string, string> = {
 export default function AppShell() {
   const { role, clearAuth } = useAuth()
   const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const nav = role === 'CITIZEN' ? NAV_CITIZEN
     : role === 'MEDICAL_STAFF' ? NAV_STAFF
@@ -47,9 +49,26 @@ export default function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Sidebar */}
-      <aside className="flex w-56 shrink-0 flex-col border-r border-gray-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-gray-50 md:flex-row">
+      {/* Mobile top bar */}
+      <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:hidden">
+        <p className="text-base font-bold text-gray-900">Sổ Tiêm Chủng</p>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-controls="main-nav"
+          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700"
+        >
+          {menuOpen ? 'Đóng' : 'Menu'}
+        </button>
+      </header>
+
+      {/* Sidebar (drawer on mobile) */}
+      <aside
+        id="main-nav"
+        className={`${menuOpen ? 'flex' : 'hidden'} w-full shrink-0 flex-col border-b border-gray-200 bg-white md:flex md:w-56 md:border-b-0 md:border-r`}
+      >
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-sm font-bold text-white">
@@ -57,17 +76,18 @@ export default function AppShell() {
           </div>
           <div>
             <p className="text-sm font-bold text-gray-900">Sổ Tiêm Chủng</p>
-            <p className="text-xs text-gray-400">{role ? ROLE_LABEL[role] : ''}</p>
+            <p className="text-xs text-gray-500">{role ? ROLE_LABEL[role] : ''}</p>
           </div>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 space-y-0.5 px-3 pb-4">
+        <nav aria-label="Điều hướng chính" className="flex-1 space-y-0.5 px-3 pb-4">
           {nav.map(({ to, label, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
+              onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
                 `block rounded-lg px-3 py-2 text-sm transition-colors ${
                   isActive
@@ -93,7 +113,7 @@ export default function AppShell() {
       </aside>
 
       {/* Main */}
-      <main className="flex-1 overflow-auto p-8">
+      <main className="min-w-0 flex-1 overflow-auto p-4 md:p-8">
         <Outlet />
       </main>
     </div>

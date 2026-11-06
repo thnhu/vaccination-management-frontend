@@ -80,10 +80,12 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
         {fields.map(({ name, label, type, required }) => (
           <div key={name}>
-            <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+            <label htmlFor={`reg-${name}`} className="mb-1.5 block text-sm font-semibold text-gray-700">
               {label}
             </label>
             <input
+              id={`reg-${name}`}
+              autoComplete={name === 'phone' ? 'tel' : name === 'password' ? 'new-password' : name === 'email' ? 'email' : 'name'}
               name={name}
               type={type}
               value={form[name]}

@@ -61,7 +61,7 @@ export default function BatchSelectStep() {
       <p className="text-sm font-semibold text-primary-600">Bước 2/3</p>
       <h1 className="mt-1 text-2xl font-bold text-gray-900">Chọn lô vaccine — {appointment.vaccineName}</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Chỉ hiển thị lô đang <span className="font-semibold">ACTIVE</span> và còn hàng. Ưu tiên lô hạn gần nhất (FEFO).
+        Chỉ hiển thị lô đang hoạt động, còn hàng và chưa hết hạn. Ưu tiên lô hạn gần nhất (FEFO).
       </p>
 
       {facilities.length > 1 && (
@@ -116,7 +116,7 @@ export default function BatchSelectStep() {
 
           {unavailable.length > 0 && (
             <details className="mt-4">
-              <summary className="cursor-pointer text-sm text-gray-400">
+              <summary className="cursor-pointer text-sm text-gray-500">
                 {unavailable.length} lô không khả dụng (hết hạn / đã thu hồi / hết hàng)
               </summary>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 opacity-70">

@@ -26,9 +26,9 @@ export default function ReactionChip({ reaction }: Props) {
         {reaction.severity}
       </span>
       {resolved ? (
-        <span className="text-xs text-gray-400">✓ đã khỏi</span>
+        <span className="text-xs text-gray-500">✓ đã khỏi</span>
       ) : (
-        <span className="text-xs italic text-gray-400">đang theo dõi</span>
+        <span className="text-xs italic text-gray-500">đang theo dõi</span>
       )}
     </span>
   )

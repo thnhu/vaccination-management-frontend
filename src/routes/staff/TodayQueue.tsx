@@ -28,7 +28,7 @@ export default function TodayQueue() {
     <div>
       <h1 className="text-2xl font-bold text-gray-900">Danh sách hẹn hôm nay</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Chỉ hiển thị lịch hẹn đang <span className="font-semibold">SCHEDULED</span>. Nhấn vào một hàng để bắt đầu ghi nhận tiêm.
+        Chỉ hiển thị lịch hẹn đang chờ tiêm. Nhấn vào một hàng để bắt đầu ghi nhận tiêm.
       </p>
 
       <div className="mt-5 flex items-center justify-between gap-4">
@@ -58,7 +58,7 @@ export default function TodayQueue() {
 
         {!loading && !error && (
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-400">
+            <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
               <tr>
                 <th className="px-5 py-3 font-semibold">Bệnh nhân</th>
                 <th className="px-5 py-3 font-semibold">Vaccine</th>
@@ -78,13 +78,13 @@ export default function TodayQueue() {
                   <td className="px-5 py-3.5 text-gray-700">{a.vaccineName}</td>
                   <td className="px-5 py-3.5 text-gray-500">{formatDateVN(a.preferredDate)}</td>
                   <td className="px-5 py-3.5"><StatusBadge status={a.status} /></td>
-                  <td className="px-5 py-3.5 text-right text-gray-400">›</td>
+                  <td className="px-5 py-3.5 text-right text-gray-500">›</td>
                 </tr>
               ))}
 
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-5 py-10 text-center text-sm text-gray-400">
+                  <td colSpan={5} className="px-5 py-10 text-center text-sm text-gray-500">
                     {search ? 'Không tìm thấy lịch hẹn phù hợp.' : 'Không còn lịch hẹn nào chờ tiêm hôm nay.'}
                   </td>
                 </tr>

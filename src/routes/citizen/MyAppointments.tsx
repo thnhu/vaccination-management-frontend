@@ -84,7 +84,7 @@ export default function MyAppointments() {
         <div className="mt-5 space-y-3">
           {sorted.map((appt) => (
             <div key={appt.id} className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-gray-900">{appt.vaccineName}</p>
                   <p className="mt-0.5 text-sm text-gray-500">
@@ -150,7 +150,7 @@ export default function MyAppointments() {
           ))}
 
           {sorted.length === 0 && (
-            <p className="py-10 text-center text-sm text-gray-400">Bạn chưa có lịch hẹn nào.</p>
+            <p className="py-10 text-center text-sm text-gray-500">Bạn chưa có lịch hẹn nào.</p>
           )}
         </div>
       )}

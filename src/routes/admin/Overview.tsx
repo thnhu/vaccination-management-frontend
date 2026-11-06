@@ -64,7 +64,7 @@ export default function Overview() {
 
           {expiringSoon.length > 0 && (
             <section className="mt-6">
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-gray-400">Cảnh báo FEFO</h2>
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-gray-500">Cảnh báo FEFO</h2>
               <div className="space-y-2">
                 {expiringSoon
                   .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))
@@ -83,7 +83,7 @@ export default function Overview() {
 
           {recalled.length > 0 && (
             <section className="mt-6">
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-gray-400">Lô đã thu hồi</h2>
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-gray-500">Lô đã thu hồi</h2>
               <div className="space-y-2">
                 {recalled.map((b) => (
                   <div key={b.id} className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-5 py-3">

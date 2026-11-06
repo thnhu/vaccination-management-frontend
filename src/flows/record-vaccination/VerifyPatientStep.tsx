@@ -63,8 +63,8 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
       {!loading && !error && appointment && (
         <>
           <div className="mt-5 rounded-xl border border-gray-200 bg-white p-5">
-            <div className="flex items-start justify-between">
-              <span className="font-mono text-xs uppercase tracking-widest text-gray-400">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <span className="font-mono text-xs uppercase tracking-widest text-gray-500">
                 APPOINTMENT #{appointment.id}
               </span>
               <StatusBadge status={appointment.status} />

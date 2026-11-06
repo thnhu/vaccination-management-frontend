@@ -91,11 +91,13 @@ Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dư�
 | 2026-11-06 | cả 3 role | Phân quyền route đúng (sai role → `/unauthorized`); đăng nhập sai hiện lỗi, không reload | OK |
 
 ### M5 — Chất lượng UX & accessibility (persona người cao tuổi, xem `vx_persona_journey.md`)
-- [ ] Cỡ chữ ≥ 16px, tương phản AA, vùng bấm ≥ 44px
-- [ ] Focus ring thấy rõ, điều hướng bàn phím được toàn bộ form/dialog; `aria-label`, `role="alert"` cho lỗi
-- [ ] Trạng thái loading/empty/error nhất quán mọi trang; disable nút khi đang gửi (chống double-submit)
-- [ ] Responsive mobile cho trang citizen
-- [ ] Rà soát hành động rủi ro cao (hủy, invalidate, thu hồi) đều có xác nhận/lý do
+- [x] Cỡ chữ gốc 18px (`html` 112.5%), `text-gray-400` → `gray-500` (đạt AA), vùng bấm ≥ 44px trên thiết bị cảm ứng
+- [~] Focus ring 3px toàn cục (`:focus-visible`), `role="alert"` cho lỗi, nhãn `htmlFor` + `autoComplete` ở Login/Register, `aria-expanded` cho menu. **Còn lại:** nhãn `<label>` chưa gắn `htmlFor` ở các form admin/staff; chưa thử điều hướng bàn phím từng hộp thoại
+- [~] Nút gửi dữ liệu đều đã `disabled` khi đang gửi (đã rà). **Còn lại:** chưa thay các skeleton/empty/error tự viết bằng `LoadingState`/`EmptyState`/`ErrorBanner` ở mọi trang
+- [x] Responsive: sidebar thành thanh Menu trên màn < md (kiểm bằng ảnh chụp 390px cho citizen và admin)
+- [x] Rà soát hành động rủi ro cao: hủy lịch (lý do bắt buộc), vô hiệu hóa bản ghi (lý do bắt buộc), thu hồi lô (gõ số lô). Không có hành động hủy/xóa nào khác
+
+- **Trạng thái M5 (2026-11-06):** `tsc` + `build` pass, walkthrough 3 role chạy lại không lỗi mới. Đính chính nhận định ở M4: màn mobile **không** ổn dù không tràn ngang — sidebar 224px cố định chiếm gần nửa màn 390px; đã sửa bằng thanh Menu. Sửa kèm: nhãn trạng thái (`StatusBadge`) sang tiếng Việt thay cho enum in hoa (Đã đặt lịch/Đã tiêm/Hợp lệ…); bỏ chữ kỹ thuật (`created_by`, `correction_reason`, "VALID → INVALID") khỏi trang lịch sử của công dân; header trang cho phép xuống dòng. **Chưa làm:** kiểm tra bằng trình đọc màn hình; đo tương phản bằng công cụ (chỉ nâng gray-400→500 theo ước lượng); `text-xs` vẫn dùng ~84 chỗ (nhãn phụ).
 
 ### M6 — Tự động hóa kiểm thử (tùy chọn, sau M4)
 - [ ] vitest + React Testing Library: `validators`, `errorMessages`, interceptor 401, `ProtectedRoute`

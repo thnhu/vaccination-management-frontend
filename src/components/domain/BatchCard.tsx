@@ -97,7 +97,7 @@ export default function BatchCard({ batch, selectable, selected, onSelect, fefo 
           </>
         )}
         {batch.status === 'DEPLETED' && (
-          <p className="text-gray-400">○ Đã dùng hết — remaining = 0</p>
+          <p className="text-gray-500">○ Đã dùng hết — remaining = 0</p>
         )}
       </div>
     </div>

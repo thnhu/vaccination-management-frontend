@@ -72,12 +72,14 @@ export default function LoginPage() {
       {/* Form */}
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+          <label htmlFor="login-phone" className="mb-1.5 block text-sm font-semibold text-gray-700">
             Số điện thoại
           </label>
           <div className="flex items-center gap-3 rounded-xl border border-gray-300 px-4 py-3 focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-100">
-            <span className="text-sm font-medium text-gray-400">VN</span>
+            <span className="text-sm font-medium text-gray-500">VN</span>
             <input
+              id="login-phone"
+              autoComplete="tel"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -86,16 +88,18 @@ export default function LoginPage() {
               required
             />
           </div>
-          <p className="mt-1.5 text-xs text-gray-400">
+          <p className="mt-1.5 text-xs text-gray-500">
             Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.
           </p>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+          <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold text-gray-700">
             Mật khẩu
           </label>
           <input
+            id="login-password"
+            autoComplete="current-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

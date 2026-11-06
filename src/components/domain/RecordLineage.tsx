@@ -16,8 +16,8 @@ export default function RecordLineage({ record, replacedBy }: Props) {
       {/* Record card */}
       <div className={`rounded-xl border p-5 ${isInvalid ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'}`}>
         {/* Card header */}
-        <div className="flex items-start justify-between">
-          <span className="font-mono text-xs uppercase tracking-widest text-gray-400">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <span className="font-mono text-xs uppercase tracking-widest text-gray-500">
             RECORD #{record.id} · {isInvalid ? 'bản gốc' : record.replacesRecordId ? 'bản đính chính' : 'bản ghi'}
           </span>
           <StatusBadge status={record.status} />
@@ -25,16 +25,16 @@ export default function RecordLineage({ record, replacedBy }: Props) {
 
         {/* Vaccine + dose */}
         <div className="mt-3 flex items-start justify-between">
-          <p className={`text-base font-bold ${isInvalid ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+          <p className={`text-base font-bold ${isInvalid ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
             {record.vaccineName} · Mũi {record.doseNumber}
           </p>
-          <p className={`text-sm ${isInvalid ? 'text-gray-400 line-through' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isInvalid ? 'text-gray-500 line-through' : 'text-gray-600'}`}>
             {formatDateTimeVN(record.administeredAt)}
           </p>
         </div>
 
         {/* Batch + staff */}
-        <p className={`mt-1 text-sm ${isInvalid ? 'text-gray-400 line-through' : ''}`}>
+        <p className={`mt-1 text-sm ${isInvalid ? 'text-gray-500 line-through' : ''}`}>
           Lô:{' '}
           <span className={`font-medium ${!isInvalid ? 'text-teal-700' : ''}`}>
             {record.batchNumber}
@@ -52,22 +52,22 @@ export default function RecordLineage({ record, replacedBy }: Props) {
         {/* Correction reason box */}
         {record.correctionReason && (
           <div className="mt-3 rounded-lg border border-red-200 bg-white px-3 py-2">
-            <span className="font-mono text-xs text-gray-500">correction_reason: </span>
+            <span className="font-mono text-xs text-gray-500">Lý do đính chính: </span>
             <span className="text-xs text-gray-700">{record.correctionReason}</span>
           </div>
         )}
 
         {/* Immutability note */}
         {isInvalid && (
-          <p className="mt-3 text-xs text-gray-400">
-            🔒 Nội dung bất biến — chỉ chuyển VALID → INVALID
+          <p className="mt-3 text-xs text-gray-500">
+            Bản ghi này đã bị vô hiệu hóa và không thể chỉnh sửa.
           </p>
         )}
 
         {/* Correction note */}
         {!isInvalid && record.replacesRecordId && (
           <p className="mt-3 text-xs text-gray-500">
-            ↳ created_by tự ghi nhận · bản gốc #{record.replacesRecordId} vẫn được lưu vĩnh viễn
+            ↳ Thay thế bản ghi #{record.replacesRecordId} (bản gốc vẫn được lưu lại)
           </p>
         )}
       </div>

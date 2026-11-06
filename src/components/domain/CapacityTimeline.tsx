@@ -11,7 +11,7 @@ export default function CapacityTimeline({ entries, currentId }: Props) {
 
   if (sorted.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-gray-300 px-5 py-8 text-center text-sm text-gray-400">
+      <div className="rounded-xl border border-dashed border-gray-300 px-5 py-8 text-center text-sm text-gray-500">
         Chưa có cấu hình công suất nào.
       </div>
     )
@@ -44,7 +44,7 @@ export default function CapacityTimeline({ entries, currentId }: Props) {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-gray-500">
               effective_from: {formatDateVN(entry.effectiveFrom)}
             </p>
           </li>

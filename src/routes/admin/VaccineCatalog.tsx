@@ -139,7 +139,7 @@ export default function VaccineCatalog() {
 
   return (
     <div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Danh mục vaccine</h1>
           <p className="mt-1 text-sm text-gray-500">Quản lý vaccine, phác đồ và bệnh phòng ngừa.</p>
@@ -200,7 +200,7 @@ export default function VaccineCatalog() {
                   <p className="font-semibold text-gray-900">{v.name}</p>
                   <p className="mt-0.5 text-xs text-gray-500">{v.category} · {v.totalDoses} mũi</p>
                 </div>
-                <span className={`text-xs font-semibold ${v.active ? 'text-green-600' : 'text-gray-400'}`}>
+                <span className={`text-xs font-semibold ${v.active ? 'text-green-600' : 'text-gray-500'}`}>
                   {v.active ? 'ACTIVE' : 'INACTIVE'}
                 </span>
               </button>
@@ -217,7 +217,7 @@ export default function VaccineCatalog() {
                         Mũi {s.doseNumber}{s.daysAfterPrevious ? ` · +${s.daysAfterPrevious} ngày` : ''}
                       </span>
                     ))}
-                    {detail.doseSchedules.length === 0 && <span className="text-xs text-gray-400">Chưa có mũi nào.</span>}
+                    {detail.doseSchedules.length === 0 && <span className="text-xs text-gray-500">Chưa có mũi nào.</span>}
                   </div>
                   <div className="mt-2 flex gap-2">
                     <input
@@ -249,7 +249,7 @@ export default function VaccineCatalog() {
                     {detail.diseases.map((d) => (
                       <span key={d.id} className="rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700">{d.name}</span>
                     ))}
-                    {detail.diseases.length === 0 && <span className="text-xs text-gray-400">Chưa gán bệnh nào.</span>}
+                    {detail.diseases.length === 0 && <span className="text-xs text-gray-500">Chưa gán bệnh nào.</span>}
                   </div>
                   {diseasesMissing ? (
                     <p className="mt-2 text-xs text-gray-500">Danh mục bệnh chưa được hệ thống hỗ trợ nên chưa thể gán bệnh.</p>
@@ -290,7 +290,7 @@ export default function VaccineCatalog() {
           ))}
 
           {vaccines.length === 0 && (
-            <p className="py-10 text-center text-sm text-gray-400">Chưa có vaccine nào trong danh mục.</p>
+            <p className="py-10 text-center text-sm text-gray-500">Chưa có vaccine nào trong danh mục.</p>
           )}
         </div>
       )}

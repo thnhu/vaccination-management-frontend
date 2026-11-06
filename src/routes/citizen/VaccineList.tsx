@@ -122,7 +122,7 @@ export default function VaccineList() {
             ))}
 
             {filtered.length === 0 && (
-              <p className="col-span-2 py-10 text-center text-sm text-gray-400">
+              <p className="col-span-2 py-10 text-center text-sm text-gray-500">
                 Không có vaccine nào cho nhóm đối tượng này.
               </p>
             )}

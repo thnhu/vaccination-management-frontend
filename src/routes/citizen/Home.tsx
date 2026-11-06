@@ -106,7 +106,7 @@ export default function Home() {
           </div>
         ) : inProgress.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gray-300 px-5 py-8 text-center">
-            <p className="text-sm text-gray-400">Không có phác đồ nào đang dở.</p>
+            <p className="text-sm text-gray-500">Không có phác đồ nào đang dở.</p>
             <button
               onClick={() => navigate('/citizen/vaccines')}
               className="mt-3 text-sm font-medium text-primary-600 hover:underline"

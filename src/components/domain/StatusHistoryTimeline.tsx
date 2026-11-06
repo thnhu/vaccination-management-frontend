@@ -18,7 +18,7 @@ export default function StatusHistoryTimeline({ appointmentId, createdAt, histor
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5">
       {appointmentId && (
-        <p className="mb-4 font-mono text-xs uppercase tracking-widest text-gray-400">
+        <p className="mb-4 font-mono text-xs uppercase tracking-widest text-gray-500">
           APPOINTMENT #{appointmentId}{history.length > 0 ? ` · ${getLast(history)}` : ''}
         </p>
       )}
@@ -30,9 +30,9 @@ export default function StatusHistoryTimeline({ appointmentId, createdAt, histor
             <span className="absolute -left-[1.4375rem] flex h-4 w-4 items-center justify-center rounded-full border-2 border-gray-300 bg-white" />
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status="SCHEDULED" />
-              <span className="text-sm text-gray-400">khởi tạo (created_at)</span>
+              <span className="text-sm text-gray-500">khởi tạo (created_at)</span>
             </div>
-            <p className="mt-1 text-xs text-gray-400">{formatDateTimeVN(createdAt)}</p>
+            <p className="mt-1 text-xs text-gray-500">{formatDateTimeVN(createdAt)}</p>
           </li>
         )}
 
@@ -44,7 +44,7 @@ export default function StatusHistoryTimeline({ appointmentId, createdAt, histor
               <span className={`absolute -left-[1.4375rem] flex h-4 w-4 items-center justify-center rounded-full border-2 ${dotClass}`} />
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={item.fromStatus} />
-                <span className="text-gray-400">→</span>
+                <span className="text-gray-500">→</span>
                 <StatusBadge status={item.toStatus} />
               </div>
               <p className="mt-1 text-sm font-semibold text-gray-700">
@@ -56,13 +56,13 @@ export default function StatusHistoryTimeline({ appointmentId, createdAt, histor
                   <span className="text-xs text-gray-600">{item.reason}</span>
                 </div>
               )}
-              <p className="mt-1 text-xs text-gray-400">{formatDateTimeVN(item.changedAt)}</p>
+              <p className="mt-1 text-xs text-gray-500">{formatDateTimeVN(item.changedAt)}</p>
             </li>
           )
         })}
 
         {history.length === 0 && !createdAt && (
-          <li className="text-sm text-gray-400">Chưa có thay đổi trạng thái.</li>
+          <li className="text-sm text-gray-500">Chưa có thay đổi trạng thái.</li>
         )}
       </ol>
     </div>
