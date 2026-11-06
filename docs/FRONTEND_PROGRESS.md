@@ -101,15 +101,15 @@ Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dư�
 
 ### M6 — Tự động hóa kiểm thử (tùy chọn, sau M4)
 - [x] vitest + React Testing Library (`npm test`): `validators`, `errorMessages`, `client` (bóc envelope, Bearer, interceptor 401 gồm ngoại lệ login/register), `ProtectedRoute`, `authStore` — 5 file, 35 test
-- [ ] Giữ `scripts/smoke.mjs` làm kiểm tra API; ghi lại kết quả sau mỗi lần BE đổi (chưa chạy lại sau các thay đổi M1–M5; BE đã thay đổi từ lần chạy trước)
+- [ ] Giữ `scripts/smoke.mjs` làm kiểm tra API; ghi lại kết quả sau mỗi lần BE đổi (đã chạy lại 2026-11-06 sau M1–M5: 48/55, 7 fail đều là lỗi BE đã biết)
 
 - **Trạng thái M6 (2026-11-06):** `npm test` pass 35/35, `tsc` + `build` pass (file test nằm trong `src/`, import tường minh từ `vitest` nên không cần types toàn cục). Đã kiểm tra test có bắt được lỗi: bỏ ngoại lệ `/auth/*` khỏi interceptor → 2 test fail; đổi `todayLocal()` sang UTC → fail dưới `TZ=UTC` (setup ghim `TZ=Asia/Ho_Chi_Minh` để CI chạy giống máy dev). **Chưa có:** test cho trang/flow (form đặt lịch, luồng ghi nhận tiêm), chưa gắn CI; walkthrough trình duyệt vẫn là thủ công (script Playwright nằm ngoài repo).
 
 ### M7 — Sẵn sàng deploy  _(HOÃN theo yêu cầu 2026-11-06: chưa cần deploy; mục lint/contract vẫn làm được độc lập khi cần)_
-- [ ] `npm run lint` sạch; `npm run build` sạch; kiểm tra bundle không chứa secret
+- [x] `npm run lint` sạch (đã thêm `eslint.config.js` flat config; 69 file, 0 lỗi, đã thử file có lỗi để chắc lint chạy thật); `npm run build` sạch; kiểm tra bundle không chứa secret
 - [ ] `vercel.json`: thay `REPLACE-WITH-BE-HOST` khi user chọn host BE (đang chặn — U3/host chưa quyết)
 - [ ] Import repo vào Vercel, đặt `VITE_API_URL` nếu cần, kiểm tra SPA rewrite (refresh ở route con)
-- [ ] Cập nhật `api-contract.md` phần envelope theo BE (D7) và `README` hướng dẫn chạy
+- [x] Cập nhật `api-contract.md`: envelope `{code,message,result}`, base URL có `/vaccination`, ghi chú trỏ về `FE_BE_INTEGRATION.md` (phần `README` hướng dẫn chạy: chưa)
 
 ### Thứ tự & phụ thuộc
 M1 → (M2, M3 song song) → M4 → M5 → M6 → M7. M1 làm trước vì M2–M4 đều dùng lớp xử lý lỗi. M7 phụ thuộc quyết định host BE của user.

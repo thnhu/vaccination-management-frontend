@@ -4,10 +4,12 @@
 
 | Mục | Giá trị |
 |---|---|
-| Base URL | `http://localhost:8080` |
+| Base URL | `http://localhost:8080/vaccination` (context path `/vaccination`; FE gọi `/api/...` qua proxy Vite/Vercel) |
 | Content-Type | `application/json` |
 | Auth Header | `Authorization: Bearer <jwt_token>` |
-| Response Wrapper | `{ "success", "message", "data", "timestamp" }` |
+| Response Wrapper | `{ "code", "message", "result" }` — `code` 1000 = thành công; `result` bị bỏ khi null (`@JsonInclude NON_NULL`). **Không** có `success`/`data`/`timestamp` |
+
+> **Đã đối chiếu với BE thực tế (2026-11-06) — BE là sự thật khi lệch.** Envelope ở các ví dụ bên dưới đã sửa thành `{code,message,result}`. Lỗi trả dạng `{code,message}` (không có `result`), kể cả lỗi 401/403 từ Spring Security. Các điểm còn lệch giữa tài liệu này và BE (endpoint chưa có, validation trả 500/9999, JWT không chứa id…) được theo dõi ở `FE_BE_INTEGRATION.md` (C4, C11–C15) — **kiểm tra file đó trước khi tin một endpoint trong tài liệu này.**
 
 **Roles:** `CITIZEN` · `MEDICAL_STAFF` · `FACILITY_ADMIN`
 
@@ -44,10 +46,8 @@ Vaccination System
 **Response 201:**
 ```json
 {
-  "success": true,
-  "message": "Success",
-  "data": null,
-  "timestamp": "2026-06-17T10:00:00"
+  "code": 1000,
+  "message": "Success"
 }
 ```
 
@@ -73,13 +73,12 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
     "role": "CITIZEN"
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -99,10 +98,8 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
-  "message": "Success",
-  "data": null,
-  "timestamp": "2026-06-17T10:00:00"
+  "code": 1000,
+  "message": "Success"
 }
 ```
 
@@ -116,9 +113,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": [
+  "result": [
     {
       "id": 1,
       "name": "Comirnaty",
@@ -127,7 +124,6 @@ Vaccination System
       "active": true
     }
   ],
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -141,9 +137,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "id": 1,
     "name": "Comirnaty",
     "category": "ADULT",
@@ -159,7 +155,6 @@ Vaccination System
     "createdAt": "2026-01-01T07:00:00",
     "updatedAt": "2026-01-01T07:00:00"
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -268,9 +263,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": [
+  "result": [
     {
       "id": 1,
       "name": "VNVC Hà Nội - Ba Đình",
@@ -286,7 +281,6 @@ Vaccination System
       "updatedAt": "2026-01-01T07:00:00"
     }
   ],
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -381,15 +375,14 @@ Vaccination System
 **Response 201:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "id": 2,
     "facilityId": 1,
     "maxSlotsPerDay": 60,
     "effectiveFrom": "2026-07-01"
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -404,15 +397,14 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "id": 1,
     "facilityId": 1,
     "maxSlotsPerDay": 50,
     "effectiveFrom": "2026-01-01"
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -446,9 +438,9 @@ Vaccination System
 **Response 201:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "id": 7,
     "vaccineId": 1,
     "vaccineName": "Comirnaty",
@@ -467,7 +459,6 @@ Vaccination System
     "importedAt": "2026-06-17T10:00:00",
     "recalledAt": null
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -522,9 +513,9 @@ Vaccination System
 **Response 201:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "id": 9,
     "citizenId": 8,
     "citizenName": "Nguyễn Văn An",
@@ -536,7 +527,6 @@ Vaccination System
     "status": "SCHEDULED",
     "createdAt": "2026-06-17T10:00:00"
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -561,9 +551,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": [
+  "result": [
     {
       "id": 2,
       "vaccineName": "Comirnaty",
@@ -572,7 +562,6 @@ Vaccination System
       "status": "SCHEDULED"
     }
   ],
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -591,9 +580,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": [
+  "result": [
     {
       "id": 1,
       "fromStatus": "SCHEDULED",
@@ -603,7 +592,6 @@ Vaccination System
       "changedAt": "2026-05-20T10:30:00"
     }
   ],
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -675,9 +663,9 @@ Vaccination System
 **Response 201:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "id": 3,
     "citizenId": 8,
     "citizenName": "Nguyễn Văn An",
@@ -704,7 +692,6 @@ Vaccination System
       }
     ]
   },
-  "timestamp": "2026-06-20T10:00:00"
 }
 ```
 
@@ -726,9 +713,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": [
+  "result": [
     {
       "id": 1,
       "citizenId": 8,
@@ -747,7 +734,6 @@ Vaccination System
       "reactions": []
     }
   ],
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -787,9 +773,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "userId": 8,
     "phone": "0903000001",
     "email": "an@gmail.com",
@@ -803,7 +789,6 @@ Vaccination System
     "wardCode": "01001",
     "wardName": "Phường Ba Đình"
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -855,13 +840,12 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "response": "Dựa trên lịch sử tiêm của bạn, bạn đã tiêm mũi 1 Comirnaty vào ngày 20/05/2026. Bạn có thể tiêm mũi 2 sớm nhất vào ngày 10/06/2026 (sau 21 ngày). Bạn có muốn tôi tìm cơ sở VNVC có slot trống không?",
     "sessionId": "550e8400-e29b-41d4-a716-446655440000"
   },
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -875,13 +859,12 @@ Vaccination System
 
 // Response 200
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": {
+  "result": {
     "response": "VNVC Hà Nội - Ba Đình hiện còn 7 slot trống vào ngày 20/06/2026 và 10 slot vào ngày 25/06/2026.",
     "sessionId": "550e8400-e29b-41d4-a716-446655440000"
   },
-  "timestamp": "2026-06-17T10:00:05"
 }
 ```
 
@@ -928,9 +911,9 @@ Vaccination System
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": [
+  "result": [
     {
       "vaccineId": 1,
       "vaccineName": "Comirnaty",
@@ -948,7 +931,6 @@ Vaccination System
       "status": "SERIES_COMPLETED"
     }
   ],
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
@@ -982,9 +964,9 @@ GET /advisor/available-slots?facilityId=1&startDate=2026-06-20&endDate=2026-06-2
 **Response 200:**
 ```json
 {
-  "success": true,
+  "code": 1000,
   "message": "Success",
-  "data": [
+  "result": [
     {
       "facilityId": 1,
       "facilityName": "VNVC Hà Nội - Ba Đình",
@@ -1002,7 +984,6 @@ GET /advisor/available-slots?facilityId=1&startDate=2026-06-20&endDate=2026-06-2
       "availableSlots": 50
     }
   ],
-  "timestamp": "2026-06-17T10:00:00"
 }
 ```
 
