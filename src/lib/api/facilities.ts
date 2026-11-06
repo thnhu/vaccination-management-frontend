@@ -1,0 +1,44 @@
+import { get, post, patch } from './client'
+
+export interface FacilityResponse {
+  id: number
+  name: string
+  facilityType: string
+  address: string
+  provinceCode: string
+  provinceName: string
+  wardCode: string
+  wardName: string
+  phone: string | null
+  active: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface FacilityCapacityResponse {
+  id: number
+  facilityId: number
+  maxSlotsPerDay: number
+  effectiveFrom: string
+}
+
+export const getAllFacilities = () =>
+  get<FacilityResponse[]>('/facilities')
+
+export const getFacility = (id: number) =>
+  get<FacilityResponse>(`/facilities/${id}`)
+
+export const createFacility = (data: unknown) =>
+  post<FacilityResponse>('/facilities', data)
+
+export const updateFacility = (id: number, data: unknown) =>
+  patch<FacilityResponse>(`/facilities/${id}`, data)
+
+export const deactivateFacility = (id: number) =>
+  patch<FacilityResponse>(`/facilities/${id}/deactivate`)
+
+export const addCapacity = (id: number, data: { maxSlotsPerDay: number; effectiveFrom: string }) =>
+  post<FacilityCapacityResponse>(`/facilities/${id}/capacity`, data)
+
+export const getCurrentCapacity = (id: number) =>
+  get<FacilityCapacityResponse>(`/facilities/${id}/capacity`)

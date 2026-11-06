@@ -1,0 +1,20 @@
+# Claude Code local settings
+.claude/
+
+# Dependencies & build output
+node_modules/
+dist/
+
+# Env files (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Vercel local state
+.vercel/
+
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

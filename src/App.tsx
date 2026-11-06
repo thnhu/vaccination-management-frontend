@@ -1,0 +1,103 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useAuth } from '@/lib/auth/useAuth'
+
+import LoginPage from '@/routes/auth/LoginPage'
+import RegisterPage from '@/routes/auth/RegisterPage'
+
+import AppShell from '@/components/layout/AppShell'
+import ProtectedRoute from '@/components/layout/ProtectedRoute'
+
+// Citizen
+import CitizenHome from '@/routes/citizen/Home'
+import VaccineList from '@/routes/citizen/VaccineList'
+import BookAppointment from '@/routes/citizen/BookAppointment'
+import MyAppointments from '@/routes/citizen/MyAppointments'
+import VaccinationHistory from '@/routes/citizen/VaccinationHistory'
+import AdvisorChat from '@/routes/citizen/AdvisorChat'
+import MyProfile from '@/routes/citizen/MyProfile'
+
+// Staff
+import TodayQueue from '@/routes/staff/TodayQueue'
+import RecordVaccination from '@/routes/staff/RecordVaccination'
+import RecordCorrection from '@/routes/staff/RecordCorrection'
+
+// Admin
+import Overview from '@/routes/admin/Overview'
+import VaccineCatalog from '@/routes/admin/VaccineCatalog'
+import InventoryDashboard from '@/routes/admin/InventoryDashboard'
+import BatchIntake from '@/routes/admin/BatchIntake'
+import CapacityConfig from '@/routes/admin/CapacityConfig'
+
+function RootRedirect() {
+  const { role, isAuthenticated } = useAuth()
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  if (role === 'CITIZEN') return <Navigate to="/citizen" replace />
+  if (role === 'MEDICAL_STAFF') return <Navigate to="/staff/queue" replace />
+  return <Navigate to="/admin" replace />
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Public */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/" element={<RootRedirect />} />
+
+        {/* Citizen */}
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['CITIZEN']}>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/citizen" element={<CitizenHome />} />
+          <Route path="/citizen/vaccines" element={<VaccineList />} />
+          <Route path="/citizen/book" element={<BookAppointment />} />
+          <Route path="/citizen/appointments" element={<MyAppointments />} />
+          <Route path="/citizen/history" element={<VaccinationHistory />} />
+          <Route path="/citizen/advisor" element={<AdvisorChat />} />
+          <Route path="/citizen/profile" element={<MyProfile />} />
+        </Route>
+
+        {/* Staff */}
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['MEDICAL_STAFF']}>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/staff/queue" element={<TodayQueue />} />
+          <Route path="/staff/record" element={<RecordVaccination />} />
+          <Route path="/staff/correction" element={<RecordCorrection />} />
+        </Route>
+
+        {/* Admin */}
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['FACILITY_ADMIN']}>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/admin" element={<Overview />} />
+          <Route path="/admin/vaccines" element={<VaccineCatalog />} />
+          <Route path="/admin/inventory" element={<InventoryDashboard />} />
+          <Route path="/admin/batch-intake" element={<BatchIntake />} />
+          <Route path="/admin/capacity" element={<CapacityConfig />} />
+        </Route>
+
+        {/* Fallback */}
+        <Route path="/unauthorized" element={
+          <div className="flex min-h-screen items-center justify-center text-gray-500">
+            Bạn không có quyền truy cập trang này.
+          </div>
+        } />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}

@@ -1,0 +1,25 @@
+import { get, post, patch } from './client'
+import type { VaccineResponse, VaccineSummary, DoseSchedule } from '../types/vaccine'
+
+export const getAllVaccines = () =>
+  get<VaccineSummary[]>('/vaccines')
+
+export const getVaccine = (id: number) =>
+  get<VaccineResponse>(`/vaccines/${id}`)
+
+export const createVaccine = (data: { name: string; category: string }) =>
+  post<VaccineResponse>('/vaccines', data)
+
+export const updateVaccine = (id: number, data: { name?: string; category?: string }) =>
+  patch<VaccineResponse>(`/vaccines/${id}`, data)
+
+export const deactivateVaccine = (id: number) =>
+  patch<VaccineResponse>(`/vaccines/${id}/deactivate`)
+
+export const addDoseSchedule = (id: number, data: { doseNumber: number; daysAfterPrevious: number | null }) =>
+  post<VaccineResponse>(`/vaccines/${id}/dose-schedules`, data)
+
+export const assignDisease = (id: number, diseaseId: number) =>
+  post<VaccineResponse>(`/vaccines/${id}/diseases`, { diseaseId })
+
+export type { DoseSchedule }

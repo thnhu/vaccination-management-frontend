@@ -1,0 +1,175 @@
+# Kế hoạch kết nối Frontend ↔ Backend
+
+**Ngày lập:** 2026-11-06
+**BE:** `D:\vaccination-management-system` (Spring Boot, đã chạy và test độc lập thành công)
+**FE:** `D:\vaccination-system-frontend` (React + Vite, chưa từng chạy với BE thật)
+
+Tài liệu này ghi: trạng thái hiện tại, các điểm xung đột FE↔BE, các điều chưa chốt, và kế hoạch chia nhỏ. Cập nhật file này khi xong từng bước.
+
+Legend: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong
+
+---
+
+## 1. Quyết định đã chốt
+
+| # | Quyết định | Ngày |
+|---|---|---|
+| D1 | BE đã được test độc lập (qua `test-requests.http`), chạy thành công. Bước kiểm tra BE coi như xong. | 2026-11-06 |
+| D2 | **Chưa sửa BE.** Mọi việc trước mắt làm ở phía FE. Các lệch được ghi ở mục 3–4 để quyết định sau. | 2026-11-06 |
+| D3 | Gom toàn bộ tài liệu markdown của dự án FE vào thư mục `docs/`. | 2026-11-06 |
+
+---
+
+## 2. Cách BE được cấu hình (từ code BE, đã đọc)
+
+| Mục | Giá trị | Nguồn |
+|---|---|---|
+| Context path | `/vaccination` | `application.properties` |
+| Port | 8080 (mặc định Spring) | không khai báo |
+| JWT | HS, hết hạn 24h (`jwt.expiration=86400000`) | `application.properties` |
+| CORS | **Không có** (không có `@CrossOrigin` hay cấu hình CORS) | tìm trong `src/main` |
+| Lỗi 401 | `{"code":1008,"message":"Unauthorized"}` — **không có** `success`, `data`, `timestamp` | `SecurityConfig` |
+| Lỗi 403 | `{"code":1006,"message":"Access denied"}` — cùng dạng như trên | `SecurityConfig` |
+| Controller có | Appointment, Auth, Citizen, Facility, VaccinationRecord, VaccineBatch, Vaccine, Advisor | `controller/` |
+| Controller **không có** | Disease, Manufacturer, Supplier | `controller/` |
+
+> Lưu ý bảo mật: `application.properties` chứa `jwt.secret`, mật khẩu DB và `anthropic.api-key`. Kiểm tra không commit giá trị thật.
+
+---
+
+## 3. Xung đột FE ↔ BE
+
+Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
+
+### C1 🔴 Context path
+- **BE:** mọi API nằm dưới `/vaccination` (vd `/vaccination/auth/login`).
+- **FE:** `client.ts` hard-code `http://localhost:8080` → mọi request 404.
+- **Hướng xử lý (FE, bước 3):** `baseURL` lấy từ `VITE_API_URL`, mặc định `http://localhost:8080/vaccination`.
+
+### C2 🔴 CORS
+- **BE:** không có CORS. Trang ở `:5173` gọi `:8080` sẽ bị trình duyệt chặn.
+- **Hướng xử lý (FE, bước 3):** proxy trong `vite.config.ts`, FE gọi đường dẫn tương đối `/api` → proxy sang `http://localhost:8080/vaccination`. Không cần sửa BE.
+- **Ghi chú:** proxy chỉ giải quyết lúc dev. Khi deploy (Railway/Render) cần CORS ở BE hoặc reverse proxy. Xem U3.
+
+### C3 🟠 Path lịch sử tiêm của công dân
+- **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
+- **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.
+- **Vì sao BE test "không thấy vấn đề":** BE test theo path của chính nó, nên không thấy lệch với contract.
+- **Hệ quả:** FE gọi path theo contract sẽ 404.
+- **Rủi ro kèm theo:** `SecurityConfig` có `/vaccination-records/**` → `hasRole("MEDICAL_STAFF")`, đứng trước rule `hasAnyRole("CITIZEN","MEDICAL_STAFF")` cho `/citizens/*/vaccination-records`. Rule cho CITIZEN trên path thực tế của BE có thể bị che. **Cần xác minh bằng test:** gọi path trên bằng token CITIZEN, xem 200 hay 403 (xem V1).
+- **Hướng xử lý tạm (FE):** đổi `records.ts` sang path thực tế của BE. Nếu CITIZEN bị 403 thì vấn đề thuộc BE (U1).
+
+### C4 🟠 Endpoint FE gọi nhưng BE chưa có
+| FE gọi | Dùng ở | Tình trạng BE |
+|---|---|---|
+| `/diseases` (GET/POST/PATCH/deactivate) | VaccineCatalog | Không có controller |
+| `/manufacturers` (GET/POST/PATCH) | BatchIntake | Không có controller |
+| `/suppliers` (GET/POST/PATCH) | BatchIntake | Không có controller |
+| `POST /vaccination-records/retrospective` | (đã có hàm API) | Không có; TechLead doc đã dời sang sprint sau |
+
+- **Hướng xử lý tạm (FE):** các màn dùng dữ liệu này phải xử lý lỗi 404 mà không vỡ trang (hiện thông báo "chưa hỗ trợ", ẩn phần tùy chọn). Bỏ hoặc ẩn đường gọi `retrospective`. Quyết định phía BE ở U2.
+
+### C5 🟠 Interceptor 401 của FE
+- Hiện tại mọi 401 → xóa token + chuyển về `/login`. Đăng nhập sai mật khẩu cũng trả 401 (mã 1003) → trang reload, mất thông báo lỗi.
+- **Hướng xử lý (FE, bước 4):** bỏ qua redirect cho request tới `/auth/login` và `/auth/register`.
+
+### C6 🟡 Định dạng lỗi 401/403 khác contract
+- Lỗi từ Spring Security chỉ có `{code, message}`, không có `success`. Lỗi từ `GlobalExceptionHandler` có thể theo `ApiResponse`.
+- **Hướng xử lý (FE):** `errorMessages`/hàm đọc lỗi phải chịu được cả hai dạng (đọc `code` ở cả `error.response.data.code`).
+
+### C7 🟡 Tên field / enum chưa đối chiếu
+Cần so response thật với `src/lib/types`:
+- `doseNumber` trong response record (schema dùng `dose_schedule_id`)
+- `BatchStatus`: `EXHAUSTED` (contract) vs `DEPLETED` (TechLead doc). Đã gây 1 lỗi build có sẵn ở `BatchCard.tsx`.
+- `receivedDate` trong request nhập lô
+- `AppointmentSummary` thiếu `facilityId` (FE đang dò theo `facilityName`)
+
+### C8 🟡 Rule security của BE lệch thiết kế (không chặn FE)
+- Còn rule `PATCH /appointments/*/confirm` (endpoint đã bỏ khỏi thiết kế).
+- `PATCH /appointments/*/no-show` không có rule riêng → chỉ cần đã đăng nhập là gọi được, kể cả CITIZEN. Chỉ ảnh hưởng bảo mật, không ảnh hưởng FE.
+- `POST /auth/logout` public.
+
+---
+
+## 4. Điều chưa chốt
+
+| # | Câu hỏi | Ảnh hưởng | Ai quyết |
+|---|---|---|---|
+| U1 | Path lịch sử tiêm: FE theo BE (`/vaccination-records/citizens/...`) hay BE đổi theo contract? Và CITIZEN có xem được không (xem C3)? | Trang lịch sử tiêm, dữ liệu cho Advisor | Chủ dự án |
+| U2 | Diseases / Manufacturers / Suppliers: BE sẽ thêm controller, hay FE bỏ các phần này? Retrospective có làm ở sprint này không? | VaccineCatalog, BatchIntake | Chủ dự án |
+| U3 | CORS khi deploy: cấu hình ở BE, hay dùng reverse proxy? | Deploy | Chủ dự án |
+| U4 | Contract nào là nguồn đúng khi lệch: `api-contract.md` hay BE thực tế? Đề xuất: BE thực tế là sự thật, cập nhật contract theo sau khi kiểm chứng. | Mọi lệch ở C7 | Chủ dự án |
+| U5 | Chưa có endpoint tra cứu đơn vị hành chính, tìm công dân, liệt kê lịch sử capacity (đã ghi ở `FRONTEND_PROGRESS.md`). Có bổ sung vào BE sau không? | AdminUnitPicker, RecordCorrection, CapacityConfig | Chủ dự án |
+| U6 | Dữ liệu test: tài khoản 3 role trong `seed.sql` là gì (phone/password)? FE cần để smoke test. | Bước 5 | Đọc từ `seed.sql` |
+
+---
+
+## 5. Kế hoạch chia nhỏ
+
+### Bước 3 — Cấu hình kết nối ở FE
+Mục tiêu: FE gọi được BE thật, không bị chặn CORS, không 404 vì context path.
+- [ ] 3.1 Tạo `.env.example` (`VITE_API_URL=/api`) và thêm `.env` vào `.gitignore` nếu chưa có
+- [ ] 3.2 `vite.config.ts`: thêm `server.proxy` — `/api` → `http://localhost:8080`, rewrite `/api` thành `/vaccination`
+- [ ] 3.3 `client.ts`: `baseURL = import.meta.env.VITE_API_URL ?? '/api'`
+- [ ] 3.4 Khai báo kiểu `import.meta.env` trong `vite-env.d.ts`
+- [ ] 3.5 Kiểm tra: `npm run dev`, gọi `POST /auth/login` từ trình duyệt, token về được
+- **Xong khi:** đăng nhập thật thành công từ giao diện, DevTools không báo CORS.
+
+### Bước 4 — Hành vi chung của client
+- [ ] 4.1 Interceptor 401 bỏ qua `/auth/login`, `/auth/register` (C5)
+- [ ] 4.2 Hàm đọc lỗi chịu được cả dạng `{code,message}` và `ApiResponse` (C6)
+- [ ] 4.3 Các màn gọi endpoint chưa có ở BE (C4) xử lý 404 gọn, không vỡ trang
+- [ ] 4.4 `records.ts`: đổi path lịch sử tiêm theo BE (C3), ghi chú tại chỗ gọi
+- **Xong khi:** đăng nhập sai hiện thông báo tiếng Việt; trang admin mở được dù thiếu disease/manufacturer/supplier.
+
+### Bước 5 — Smoke test theo luồng (cần trả lời U6 trước)
+Mỗi bước tạo dữ liệu cho bước sau; ghi kết quả vào mục 6.
+
+| # | Luồng | Role | Điểm cần để ý |
+|---|---|---|---|
+| 5.1 | Đăng nhập, đăng xuất, đăng ký | cả 3 | token, redirect theo role |
+| 5.2 | Tạo vaccine → dose schedule → gán bệnh | ADMIN | C4 (disease) |
+| 5.3 | Tạo facility + capacity | ADMIN | |
+| 5.4 | Nhập lô | ADMIN | C4 (manufacturer, supplier), `receivedDate` |
+| 5.5 | Đặt lịch | CITIZEN | các mã lỗi 4002–4007 |
+| 5.6 | Danh sách hôm nay → ghi nhận tiêm | STAFF | `AppointmentSummary` thiếu `facilityId`, giảm `remaining` |
+| 5.7 | Xem lịch sử tiêm | CITIZEN | C3 |
+| 5.8 | Hủy lịch, no-show, đính chính, thu hồi lô | nhiều role | xác nhận có ma sát |
+| 5.9 | Advisor chat, recommendations, slots | CITIZEN | C7 tên field, cần API key thật |
+| 5.10 | Race condition slot cuối | 2 CITIZEN | 409 |
+
+### Bước 6 — Đối chiếu type và contract
+- [ ] 6.1 So response thật với `src/lib/types` (C7), sửa type
+- [ ] 6.2 Sửa lỗi build có sẵn (`BatchCard.tsx` enum, `vite.config.ts` thiếu `@types/node`)
+- [ ] 6.3 Cập nhật `api-contract.md` theo BE thực tế (nếu chốt U4)
+
+### Bước 7 — Polish (Phase 4 cũ)
+- [ ] Accessibility cho persona người cao tuổi
+- [ ] Rà soát các hành động rủi ro cao
+- [ ] Tùy chọn: vitest + React Testing Library
+
+### Việc BE (chỉ khi chủ dự án chốt, không làm trước)
+- [ ] B1 Path/rule lịch sử tiêm (U1)
+- [ ] B2 Controller diseases/manufacturers/suppliers (U2)
+- [ ] B3 CORS cho deploy (U3)
+- [ ] B4 Dọn `SecurityConfig` (C8)
+- [ ] B5 Endpoint bổ sung (U5)
+
+---
+
+## 6. Nhật ký kết quả kiểm thử
+
+_(Điền khi chạy bước 5. Mỗi dòng: ngày · luồng · kết quả · lệch phát hiện.)_
+
+| Ngày | Luồng | Kết quả | Ghi chú |
+|---|---|---|---|
+| | | | |
+
+---
+
+## 7. Rủi ro xếp chồng cần tránh
+
+1. **Không sửa FE để "vòng" qua lỗi BE mà không ghi lại.** Mọi workaround phải có comment tại chỗ gọi và một dòng ở mục 3, nếu không BE sửa sau sẽ làm FE hỏng lại.
+2. **Kiểm thử luồng nghiệp vụ (bước 5) chỉ có ý nghĩa khi bước 3–4 xong.** Nếu không, mọi lỗi sẽ giống nhau (404/CORS) và che lỗi thật.
+3. **Không dựa vào `api-contract.md` như sự thật tuyệt đối.** Contract chưa được đối chiếu với BE (xem U4).
+4. **Đổi một thứ, test một thứ.** Sau mỗi mục 3.x/4.x chạy lại đăng nhập trước khi sang mục tiếp.

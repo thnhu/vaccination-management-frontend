@@ -1,0 +1,45 @@
+import axios from 'axios'
+import type { ApiResponse } from '../types/api'
+
+const client = axios.create({
+  // '/api' is proxied to the BE: Vite dev server locally (vite.config.ts), Vercel rewrite in prod (vercel.json).
+  baseURL: import.meta.env.VITE_API_URL ?? '/api',
+  headers: { 'Content-Type': 'application/json' },
+})
+
+client.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+client.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('role')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
+export async function get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
+  const res = await client.get<ApiResponse<T>>(url, { params })
+  return res.data.data
+}
+
+export async function post<T>(url: string, body?: unknown): Promise<T> {
+  const res = await client.post<ApiResponse<T>>(url, body)
+  return res.data.data
+}
+
+export async function patch<T>(url: string, body?: unknown): Promise<T> {
+  const res = await client.patch<ApiResponse<T>>(url, body)
+  return res.data.data
+}
+
+export default client
