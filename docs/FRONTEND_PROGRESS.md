@@ -109,7 +109,7 @@ Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dư�
 - [x] `npm run lint` sạch (đã thêm `eslint.config.js` flat config; 69 file, 0 lỗi, đã thử file có lỗi để chắc lint chạy thật); `npm run build` sạch; kiểm tra bundle không chứa secret
 - [ ] `vercel.json`: thay `REPLACE-WITH-BE-HOST` khi user chọn host BE (đang chặn — U3/host chưa quyết)
 - [ ] Import repo vào Vercel, đặt `VITE_API_URL` nếu cần, kiểm tra SPA rewrite (refresh ở route con)
-- [x] Cập nhật `api-contract.md`: envelope `{code,message,result}`, base URL có `/vaccination`, ghi chú trỏ về `FE_BE_INTEGRATION.md` (phần `README` hướng dẫn chạy: chưa)
+- [x] Cập nhật `api-contract.md`: envelope `{code,message,result}`, base URL có `/vaccination`, ghi chú trỏ về `FE_BE_INTEGRATION.md` (đã thêm `README.md` hướng dẫn chạy ở gốc repo)
 
 ### Thứ tự & phụ thuộc
 M1 → (M2, M3 song song) → M4 → M5 → M6 → M7. M1 làm trước vì M2–M4 đều dùng lớp xử lý lỗi. M7 phụ thuộc quyết định host BE của user.
