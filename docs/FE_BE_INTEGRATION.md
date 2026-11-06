@@ -17,6 +17,17 @@ Legend: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong
 | D1 | BE đã được test độc lập (qua `test-requests.http`), chạy thành công. Bước kiểm tra BE coi như xong. | 2026-11-06 |
 | D2 | **Chưa sửa BE.** Mọi việc trước mắt làm ở phía FE. Các lệch được ghi ở mục 3–4 để quyết định sau. | 2026-11-06 |
 | D3 | Gom toàn bộ tài liệu markdown của dự án FE vào thư mục `docs/`. | 2026-11-06 |
+| D4 | Deploy FE bằng **Vercel** (nhanh nhất, rewrite `/api` sang BE nên không cần CORS ở BE). Firebase Hosting đã cân nhắc: không proxy được sang BE ngoài nên bắt buộc BE thêm CORS. | 2026-11-06 |
+| D5 | BE là sự thật khi lệch contract: `BatchStatus` dùng `DEPLETED` (không phải `EXHAUSTED`). FE đã sửa theo. | 2026-11-06 |
+
+### Trạng thái deploy
+- [x] Git khởi tạo, commit đầu tiên (local)
+- [x] Bước 3 xong: `client.ts` dùng `/api`, proxy dev trong `vite.config.ts`, `.env.example`, `vercel.json`
+- [x] `npm run build` pass (đã cài `@types/node`, sửa `DEPLETED`)
+- [ ] Tạo repo GitHub rỗng (private) và push — **chờ URL**
+- [ ] **Chọn nơi host BE + SQL Server** — chưa quyết, đang chặn deploy thật
+- [ ] Thay `REPLACE-WITH-BE-HOST` trong `vercel.json` bằng host BE thật
+- [ ] Import repo vào Vercel, deploy
 
 ---
 
