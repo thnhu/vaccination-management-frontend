@@ -80,16 +80,16 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 ### C0 🔴 (ĐÃ SỬA) Envelope response
 - BE trả `{code, message, result}`; FE đọc `res.data.data` nên mọi API sẽ trả `undefined`. Đã sửa `client.ts` và `types/api.ts`. `api-contract.md` vẫn ghi dạng cũ, cần cập nhật (bước 6.3).
 
-### C9 🔴 BE: ghi nhận tiêm luôn lỗi 500 (`created_by` NULL)
+### C9 ✅ (ĐÃ SỬA, chưa commit BE) BE: ghi nhận tiêm luôn lỗi 500 (`created_by` NULL)
 - `POST /vaccination-records` → 500. Log: `Cannot insert the value NULL into column 'created_by'`.
 - Nguyên nhân (đọc code BE): `JpaConfig` có `@EnableJpaAuditing` nhưng **không có bean `AuditorAware`**, nên `@CreatedBy` (ở `VaccinationRecord`, `VaccinationReaction`) không bao giờ được điền. Unit test mock tầng service nên không bắt được.
 - Hệ quả: luồng chính của nghiệp vụ (staff ghi nhận tiêm), invalidate/đính chính, lịch sử tiêm đều không dùng được. **Chặn smoke test các bước sau đó.**
-- Cần sửa ở BE (B1): thêm `AuditorAware<Long>` lấy user id từ `SecurityContext`.
+- **Đã sửa:** thêm bean `AuditorAware<Long>` trong `JpaConfig` (lấy user id từ `SecurityContext`) + `JpaConfigTest`. Smoke test: ghi nhận tiêm, giảm `remaining`, invalidate/đính chính đều pass.
 
-### C10 🔴 BE: lỗ hổng phân quyền
+### C10 ✅ (ĐÃ SỬA, chưa commit BE) BE: lỗ hổng phân quyền
 - `PATCH /appointments/{id}/cancel`: một CITIZEN hủy được lịch của CITIZEN khác (trả 200, contract yêu cầu 403/mã 1006).
 - `PATCH /appointments/{id}/no-show`: CITIZEN gọi được (trả 200), vì `SecurityConfig` không có rule cho path này.
-- FE không thể chặn thay BE. Cần sửa ở BE (B2).
+- **Đã sửa:** `cancelAppointment` kiểm tra chủ sở hữu (403/1006), `SecurityConfig` thêm rule `no-show` chỉ MEDICAL_STAFF, thêm unit test. Smoke test xác nhận cả hai trả 403.
 
 ### C11 🟠 BE: lỗi validation DTO trả 500
 - Ví dụ `preferredDate` quá khứ → HTTP 500, code 9999. `GlobalExceptionHandler.handleValidation` chỉ map khi `defaultMessage` trùng tên `ErrorCode`; message mặc định của `@FutureOrPresent` thì không → rơi về `UNCATEGORIZED`.
@@ -200,8 +200,8 @@ Mỗi bước tạo dữ liệu cho bước sau; ghi kết quả vào mục 6.
 - [ ] Tùy chọn: vitest + React Testing Library
 
 ### Việc BE (chỉ khi chủ dự án chốt, không làm trước)
-- [ ] **B0 (chặn)** `AuditorAware<Long>` để `created_by` được điền (C9)
-- [ ] **B0b** Chặn cancel lịch của người khác, rule `no-show` chỉ MEDICAL_STAFF (C10)
+- [x] **B0** `AuditorAware<Long>` (C9) — nhánh BE `fix/auditor-and-appointment-auth`, chưa commit
+- [x] **B0b** Chặn cancel lịch người khác, rule `no-show` (C10) — cùng nhánh, chưa commit
 - [ ] **B0c** Mapping validation/404 trong `GlobalExceptionHandler` (C11, C12)
 - [ ] **B0d** `POST /facilities` (C13)
 - [ ] B1 Path/rule lịch sử tiêm (U1)
@@ -218,6 +218,7 @@ _(Điền khi chạy bước 5. Mỗi dòng: ngày · luồng · kết quả · 
 
 | Ngày | Luồng | Kết quả | Ghi chú |
 |---|---|---|---|
+| 2026-11-06 | Chạy lại sau khi sửa C9/C10 | 46/55 pass | Record vaccination, invalidate, ownership cancel, no-show role đều pass. Còn fail: C3 (path lịch sử CITIZEN), C4/C13 (endpoint thiếu), C11 (validation 500); riêng "appointments: book" là do seed đã có lịch SCHEDULED cho vaccine 1 (script tự chuyển sang vaccine khác). |
 | 2026-11-06 | Smoke script `scripts/smoke.mjs` (53 bước, gọi trực tiếp BE) | 40–41/53 pass | Xem C9–C13. Auth, vaccines CRUD, dose-schedule, facility read/capacity, batches (import/list/recall/409), citizen profile, appointments (book/cancel/history/my/today), advisor (slots/recommendations/FAQ chat) **khớp type FE**. Fail: diseases/manufacturers/suppliers (không có), POST /facilities, validation quá khứ (500), ownership cancel, no-show role, record vaccination (C9), history path CITIZEN (FE path 500, BE path 403), retrospective (không có). |
 
 ---
