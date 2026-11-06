@@ -105,7 +105,7 @@ Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dư�
 
 - **Trạng thái M6 (2026-11-06):** `npm test` pass 35/35, `tsc` + `build` pass (file test nằm trong `src/`, import tường minh từ `vitest` nên không cần types toàn cục). Đã kiểm tra test có bắt được lỗi: bỏ ngoại lệ `/auth/*` khỏi interceptor → 2 test fail; đổi `todayLocal()` sang UTC → fail dưới `TZ=UTC` (setup ghim `TZ=Asia/Ho_Chi_Minh` để CI chạy giống máy dev). **Chưa có:** test cho trang/flow (form đặt lịch, luồng ghi nhận tiêm), chưa gắn CI; walkthrough trình duyệt vẫn là thủ công (script Playwright nằm ngoài repo).
 
-### M7 — Sẵn sàng deploy
+### M7 — Sẵn sàng deploy  _(HOÃN theo yêu cầu 2026-11-06: chưa cần deploy; mục lint/contract vẫn làm được độc lập khi cần)_
 - [ ] `npm run lint` sạch; `npm run build` sạch; kiểm tra bundle không chứa secret
 - [ ] `vercel.json`: thay `REPLACE-WITH-BE-HOST` khi user chọn host BE (đang chặn — U3/host chưa quyết)
 - [ ] Import repo vào Vercel, đặt `VITE_API_URL` nếu cần, kiểm tra SPA rewrite (refresh ở route con)
