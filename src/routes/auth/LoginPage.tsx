@@ -19,7 +19,7 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      const data = await login({ phone, password })
+      const data = await login({ phone: phone.trim(), password })
       const payload = JSON.parse(atob(data.token.split('.')[1]))
       setAuth(data.token, data.role as UserRole, payload.userId ?? payload.sub)
       if (data.role === 'CITIZEN') navigate('/citizen')

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getCitizenRecords, invalidateRecord } from '@/lib/api/records'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { isPositiveInt } from '@/lib/utils/validators'
 import RecordLineage from '@/components/domain/RecordLineage'
 
 export default function RecordCorrection() {
@@ -16,8 +17,11 @@ export default function RecordCorrection() {
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSearch() {
+    if (!isPositiveInt(citizenId)) {
+      setError('Mã công dân phải là số nguyên dương.')
+      return
+    }
     const id = Number(citizenId)
-    if (!id) return
     setLoading(true)
     setError('')
     setSearched(true)

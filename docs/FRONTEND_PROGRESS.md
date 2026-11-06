@@ -57,9 +57,10 @@ Mục tiêu session: đưa FE từ "build pass" đến "dùng được trọn v�
 - **Phát hiện cho M7:** `npm run lint` lỗi vì thiếu `eslint.config.js` (ESLint 9 flat config).
 
 ### M2 — Validate client-side (C11)
-- [ ] `src/lib/utils/validators.ts`: ngày không ở quá khứ, ngày hết hạn > ngày sản xuất, SĐT VN, trường bắt buộc, số dương
-- [ ] Áp vào: Register, BookAppointment, BatchIntake, VaccineCatalog (vaccine/dose schedule), CapacityConfig, RecordVaccinationStep, RecordCorrection
+- [x] `src/lib/utils/validators.ts`: ngày không ở quá khứ, ngày hết hạn > ngày sản xuất, SĐT VN, trường bắt buộc, số dương
+- [x] Áp vào: Register, BookAppointment, BatchIntake, VaccineCatalog (vaccine/dose schedule), CapacityConfig, RecordVaccinationStep, RecordCorrection
 - **Xong khi:** không còn form nào có thể gửi payload mà BE sẽ trả 500/9999 do validation.
+- **Trạng thái M2 (2026-11-06):** code xong, `tsc` + `build` pass, chưa thử trên trình duyệt. Đã áp: Register (tên/SĐT 10–15 số/mật khẩu ≥8/email), Login (trim SĐT), BookAppointment (ngày không quá khứ, tính theo giờ local), BatchIntake (số lượng nguyên dương, NSX không tương lai, hạn dùng chưa qua và sau NSX, giá ≥ 0), CapacityConfig (slot nguyên dương), VaccineCatalog (số mũi nguyên dương, số ngày ≥ 0), RecordCorrection (mã công dân nguyên dương). MyProfile, RecordVaccinationStep không có input rủi ro. Sửa kèm: `toISOString()` cho ngày mặc định/`min` là ngày UTC (lùi 1 ngày vào buổi sáng giờ VN) → thay bằng `todayLocal()`. Không dùng được ở M2: tên vaccine dài tối đa và ràng buộc khác của BE vì chưa rõ — bổ sung nếu M4 gặp 500/9999.
 
 ### M3 — Degrade khi BE thiếu endpoint (C4, C13)
 - [ ] VaccineCatalog: không có `/diseases` → ẩn phần gán bệnh, vẫn tạo/sửa vaccine được

@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth/useAuth'
 import DoseScheduleStepper from '@/components/domain/DoseScheduleStepper'
 import { formatDateVN, toInputDate } from '@/lib/utils/dateUtils'
 import { apiErrorMessage, getApiErrorCode } from '@/lib/utils/errorMessages'
+import { todayLocal } from '@/lib/utils/validators'
 
 type PageError =
   | { type: 'slot_full' }
@@ -72,8 +73,9 @@ export default function BookAppointment() {
 
   const earliestDate = recommendation?.earliestDate
   const seriesCompleted = recommendation?.status === 'SERIES_COMPLETED'
-  const minDate = earliestDate ? toInputDate(earliestDate) : toInputDate(new Date().toISOString())
-  const canSubmit = selectedFacilityId !== null && selectedDate !== '' && !submitting
+  // earliestDate from BE is a date; never allow before today (local) — BE rejects past dates with 500 (C11)
+  const minDate = earliestDate && toInputDate(earliestDate) > todayLocal() ? toInputDate(earliestDate) : todayLocal()
+  const canSubmit = selectedFacilityId !== null && selectedDate !== '' && selectedDate >= minDate && !submitting
 
   async function handleSubmit() {
     if (!canSubmit || !selectedFacilityId) return

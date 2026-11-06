@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getAllFacilities, getCurrentCapacity, addCapacity, type FacilityResponse, type FacilityCapacityResponse } from '@/lib/api/facilities'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { isPositiveInt } from '@/lib/utils/validators'
 import CapacityTimeline from '@/components/domain/CapacityTimeline'
 
 export default function CapacityConfig() {
@@ -42,6 +43,10 @@ export default function CapacityConfig() {
 
   async function handleSubmit() {
     if (!facilityId || !maxSlots || !effectiveFrom) return
+    if (!isPositiveInt(maxSlots)) {
+      setSubmitError('Số slot/ngày phải là số nguyên dương.')
+      return
+    }
     setSubmitting(true)
     setSubmitError('')
     try {

@@ -5,6 +5,7 @@ import type { VaccineSummary, VaccineResponse } from '@/lib/types/vaccine'
 import type { DiseaseResponse } from '@/lib/api/diseases'
 import type { VaccineCategory } from '@/lib/types/enums'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { isNonNegativeInt, isPositiveInt } from '@/lib/utils/validators'
 
 const CATEGORIES: VaccineCategory[] = ['CHILD', 'ADULT', 'PREGNANT_WOMEN', 'ELDERLY', 'ALL_AGES']
 
@@ -90,7 +91,15 @@ export default function VaccineCatalog() {
 
   async function handleAddDose(id: number) {
     const n = Number(doseNumber)
-    if (!n) return
+    if (!doseNumber) return
+    if (!isPositiveInt(doseNumber)) {
+      setActionError('Số mũi phải là số nguyên dương.')
+      return
+    }
+    if (daysAfter && !isNonNegativeInt(daysAfter)) {
+      setActionError('Số ngày sau mũi trước phải là số nguyên không âm.')
+      return
+    }
     setActionBusy(true)
     setActionError('')
     try {

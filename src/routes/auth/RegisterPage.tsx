@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { register } from '@/lib/api/auth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { firstError, validateEmail, validatePassword, validatePhone, validateRequired } from '@/lib/utils/validators'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
@@ -16,13 +17,23 @@ export default function RegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    const invalid = firstError(
+      validateRequired(form.fullName, 'họ và tên'),
+      validatePhone(form.phone),
+      validatePassword(form.password),
+      validateEmail(form.email),
+    )
+    if (invalid) {
+      setError(invalid)
+      return
+    }
     setError('')
     setLoading(true)
     try {
       await register({
-        phone: form.phone,
+        phone: form.phone.trim(),
         password: form.password,
-        fullName: form.fullName,
+        fullName: form.fullName.trim(),
         email: form.email || undefined,
       })
       navigate('/login')

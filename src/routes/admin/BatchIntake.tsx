@@ -7,7 +7,7 @@ import { getAllSuppliers, type SupplierResponse } from '@/lib/api/suppliers'
 import { importBatch } from '@/lib/api/batches'
 import type { VaccineSummary } from '@/lib/types/vaccine'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
-import { toInputDate } from '@/lib/utils/dateUtils'
+import { isPositiveInt, todayLocal } from '@/lib/utils/validators'
 
 export default function BatchIntake() {
   const navigate = useNavigate()
@@ -23,7 +23,7 @@ export default function BatchIntake() {
   const [quantity, setQuantity] = useState('')
   const [manufacturedDate, setManufacturedDate] = useState('')
   const [expiryDate, setExpiryDate] = useState('')
-  const [receivedDate, setReceivedDate] = useState(toInputDate(new Date().toISOString()))
+  const [receivedDate, setReceivedDate] = useState(todayLocal())
   const [manufacturerId, setManufacturerId] = useState('')
   const [supplierId, setSupplierId] = useState('')
   const [price, setPrice] = useState('')
@@ -45,7 +45,12 @@ export default function BatchIntake() {
   }, [])
 
   const expiryBeforeMfg = !!manufacturedDate && !!expiryDate && expiryDate < manufacturedDate
-  const canSubmit = facilityId && vaccineId && batchNumber.trim() && Number(quantity) > 0 && expiryDate && receivedDate && !expiryBeforeMfg
+  const mfgInFuture = !!manufacturedDate && manufacturedDate > todayLocal()
+  const expiryPast = !!expiryDate && expiryDate < todayLocal()
+  const priceInvalid = price !== '' && !(Number(price) >= 0)
+  const canSubmit =
+    facilityId && vaccineId && batchNumber.trim() && isPositiveInt(quantity) && expiryDate && receivedDate &&
+    !expiryBeforeMfg && !mfgInFuture && !expiryPast && !priceInvalid
 
   async function handleSubmit() {
     if (!canSubmit) return
@@ -184,7 +189,19 @@ export default function BatchIntake() {
               </div>
             </div>
             {expiryBeforeMfg && (
-              <p className="mt-2 text-xs font-medium text-amber-600">⚠ Hạn dùng đang trước ngày sản xuất — kiểm tra lại.</p>
+              <p role="alert" className="mt-2 text-xs font-medium text-red-600">Hạn dùng phải sau ngày sản xuất.</p>
+            )}
+            {mfgInFuture && (
+              <p role="alert" className="mt-2 text-xs font-medium text-red-600">Ngày sản xuất không được ở tương lai.</p>
+            )}
+            {expiryPast && (
+              <p role="alert" className="mt-2 text-xs font-medium text-red-600">Lô đã hết hạn, không thể nhập.</p>
+            )}
+            {priceInvalid && (
+              <p role="alert" className="mt-2 text-xs font-medium text-red-600">Giá không hợp lệ.</p>
+            )}
+            {quantity !== '' && !isPositiveInt(quantity) && (
+              <p role="alert" className="mt-2 text-xs font-medium text-red-600">Số lượng phải là số nguyên dương.</p>
             )}
           </section>
 
