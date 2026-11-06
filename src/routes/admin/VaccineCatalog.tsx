@@ -4,7 +4,7 @@ import { getAllDiseases } from '@/lib/api/diseases'
 import type { VaccineSummary, VaccineResponse } from '@/lib/types/vaccine'
 import type { DiseaseResponse } from '@/lib/api/diseases'
 import type { VaccineCategory } from '@/lib/types/enums'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 
 const CATEGORIES: VaccineCategory[] = ['CHILD', 'ADULT', 'PREGNANT_WOMEN', 'ELDERLY', 'ALL_AGES']
 
@@ -69,8 +69,7 @@ export default function VaccineCatalog() {
       setShowCreate(false)
       load()
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setCreateError(getErrorMessage(code))
+      setCreateError(apiErrorMessage(err))
     } finally {
       setCreating(false)
     }
@@ -83,8 +82,7 @@ export default function VaccineCatalog() {
       await deactivateVaccine(id)
       await refreshDetail(id)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setActionError(getErrorMessage(code))
+      setActionError(apiErrorMessage(err))
     } finally {
       setActionBusy(false)
     }
@@ -101,8 +99,7 @@ export default function VaccineCatalog() {
       setDaysAfter('')
       await refreshDetail(id)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setActionError(getErrorMessage(code))
+      setActionError(apiErrorMessage(err))
     } finally {
       setActionBusy(false)
     }
@@ -118,8 +115,7 @@ export default function VaccineCatalog() {
       setSelectedDiseaseId('')
       await refreshDetail(id)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setActionError(getErrorMessage(code))
+      setActionError(apiErrorMessage(err))
     } finally {
       setActionBusy(false)
     }

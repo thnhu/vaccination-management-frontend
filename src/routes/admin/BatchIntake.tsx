@@ -6,7 +6,7 @@ import { getAllManufacturers, type ManufacturerResponse } from '@/lib/api/manufa
 import { getAllSuppliers, type SupplierResponse } from '@/lib/api/suppliers'
 import { importBatch } from '@/lib/api/batches'
 import type { VaccineSummary } from '@/lib/types/vaccine'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import { toInputDate } from '@/lib/utils/dateUtils'
 
 export default function BatchIntake() {
@@ -65,8 +65,7 @@ export default function BatchIntake() {
       })
       setSuccess(true)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setError(getErrorMessage(code))
+      setError(apiErrorMessage(err))
     } finally {
       setSubmitting(false)
     }

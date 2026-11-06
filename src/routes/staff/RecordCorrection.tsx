@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getCitizenRecords, invalidateRecord } from '@/lib/api/records'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import RecordLineage from '@/components/domain/RecordLineage'
 
 export default function RecordCorrection() {
@@ -25,8 +25,7 @@ export default function RecordCorrection() {
       const data = await getCitizenRecords(id)
       setRecords(data)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setError(getErrorMessage(code))
+      setError(apiErrorMessage(err))
       setRecords([])
     } finally {
       setLoading(false)
@@ -47,8 +46,7 @@ export default function RecordCorrection() {
       setInvalidatingId(null)
       setReason('')
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setError(getErrorMessage(code))
+      setError(apiErrorMessage(err))
     } finally {
       setSubmitting(false)
     }

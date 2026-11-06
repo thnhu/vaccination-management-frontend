@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getMyProfile, updateMyProfile, type CitizenProfileResponse } from '@/lib/api/citizens'
 import type { Gender } from '@/lib/types/enums'
 import { formatDateVN } from '@/lib/utils/dateUtils'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import AdminUnitPicker from '@/components/domain/AdminUnitPicker'
 
 const GENDER_LABEL: Record<Gender, string> = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' }
@@ -48,8 +48,7 @@ export default function MyProfile() {
       setProfile(updated)
       setSaved(true)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setSaveError(getErrorMessage(code))
+      setSaveError(apiErrorMessage(err))
     } finally {
       setSaving(false)
     }

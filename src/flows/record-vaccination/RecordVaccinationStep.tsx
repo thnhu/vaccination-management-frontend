@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { recordVaccination, type ReactionRequest } from '@/lib/api/records'
 import type { ReactionSeverity } from '@/lib/types/enums'
 import { formatDateVN } from '@/lib/utils/dateUtils'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import StatusBadge from '@/components/domain/StatusBadge'
 import ReactionChip from '@/components/domain/ReactionChip'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
@@ -50,8 +50,7 @@ export default function RecordVaccinationStep() {
       })
       setResult(record)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setError(getErrorMessage(code))
+      setError(apiErrorMessage(err))
     } finally {
       setSubmitting(false)
     }

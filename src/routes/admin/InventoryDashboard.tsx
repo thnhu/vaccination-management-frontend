@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getAllFacilities, type FacilityResponse } from '@/lib/api/facilities'
 import { getFacilityBatches, recallBatch } from '@/lib/api/batches'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import BatchCard from '@/components/domain/BatchCard'
 
 export default function InventoryDashboard() {
@@ -50,8 +50,7 @@ export default function InventoryDashboard() {
       setConfirmText('')
       if (facilityId) loadBatches(facilityId)
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setRecallError(getErrorMessage(code))
+      setRecallError(apiErrorMessage(err))
     } finally {
       setRecalling(false)
     }

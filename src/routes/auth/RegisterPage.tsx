@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { register } from '@/lib/api/auth'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
@@ -26,9 +27,7 @@ export default function RegisterPage() {
       })
       navigate('/login')
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })
-        ?.response?.data?.code
-      setError(getErrorMessage(code ?? 9999))
+      setError(apiErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -62,8 +61,8 @@ export default function RegisterPage() {
       </div>
 
       {error && (
-        <div className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div className="mt-6">
+          <ErrorBanner message={error} />
         </div>
       )}
 

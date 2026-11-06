@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getAllFacilities, getCurrentCapacity, addCapacity, type FacilityResponse, type FacilityCapacityResponse } from '@/lib/api/facilities'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import CapacityTimeline from '@/components/domain/CapacityTimeline'
 
 export default function CapacityConfig() {
@@ -51,9 +51,9 @@ export default function CapacityConfig() {
       setMaxSlots('')
       setEffectiveFrom('')
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      // 409 = optimistic-lock conflict on FacilityCapacity.version — another admin edited concurrently
-      setSubmitError(code === 409 ? 'Cấu hình đã bị thay đổi bởi người khác. Vui lòng tải lại và thử lại.' : getErrorMessage(code))
+      // HTTP 409 = optimistic-lock conflict on FacilityCapacity.version — another admin edited concurrently
+      const status = (err as { response?: { status?: number } })?.response?.status
+      setSubmitError(status === 409 ? 'Cấu hình đã bị thay đổi bởi người khác. Vui lòng tải lại và thử lại.' : apiErrorMessage(err))
     } finally {
       setSubmitting(false)
     }

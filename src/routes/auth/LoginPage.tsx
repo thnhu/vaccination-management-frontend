@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { login } from '@/lib/api/auth'
 import { useAuth } from '@/lib/auth/useAuth'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import type { UserRole } from '@/lib/types/enums'
 
 export default function LoginPage() {
@@ -25,9 +26,7 @@ export default function LoginPage() {
       else if (data.role === 'MEDICAL_STAFF') navigate('/staff/queue')
       else navigate('/admin')
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })
-        ?.response?.data?.code
-      setError(getErrorMessage(code ?? 9999))
+      setError(apiErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -58,8 +57,8 @@ export default function LoginPage() {
 
       {/* Error */}
       {error && (
-        <div className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div className="mt-6">
+          <ErrorBanner message={error} />
         </div>
       )}
 

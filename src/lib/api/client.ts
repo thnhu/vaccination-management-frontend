@@ -18,7 +18,10 @@ client.interceptors.request.use((config) => {
 client.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // Wrong password on login/register also returns 401 (code 1003) — let the page show the message instead of redirecting (C5).
+    const url: string = error.config?.url ?? ''
+    const isAuthCall = url.includes('/auth/login') || url.includes('/auth/register')
+    if (error.response?.status === 401 && !isAuthCall) {
       localStorage.removeItem('token')
       localStorage.removeItem('role')
       window.location.href = '/login'

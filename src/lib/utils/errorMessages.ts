@@ -43,3 +43,32 @@ const ERROR_MESSAGES: Record<number, string> = {
 export function getErrorMessage(code: number, fallback?: string): string {
   return ERROR_MESSAGES[code] ?? fallback ?? 'Đã xảy ra lỗi. Vui lòng thử lại.'
 }
+
+/** BE error code from an axios error, or undefined (no response / body without a numeric code). */
+export function getApiErrorCode(err: unknown): number | undefined {
+  const code = (err as { response?: { data?: { code?: unknown } } })?.response?.data?.code
+  return typeof code === 'number' ? code : undefined
+}
+
+/**
+ * User-facing message for any thrown error. Handles both BE shapes:
+ * GlobalExceptionHandler / Spring Security `{code,message}`, plus network failures (no response).
+ * Note: BE returns 500/9999 for DTO validation errors (C11) — validate on the client so users rarely see it.
+ */
+export function apiErrorMessage(err: unknown): string {
+  const status = (err as { response?: { status?: number } })?.response?.status
+  if (status === undefined) {
+    return 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.'
+  }
+  return getErrorMessage(getApiErrorCode(err) ?? 9999)
+}
+
+/**
+ * True when a failed request most likely means "BE has no such endpoint" (C4/C12).
+ * BE answers unknown paths with 500/9999 instead of 404, so we cannot rely on status alone.
+ * Only use for optional catalog loads (diseases/manufacturers/suppliers); never for user-triggered writes.
+ */
+export function isEndpointMissing(err: unknown): boolean {
+  const status = (err as { response?: { status?: number } })?.response?.status
+  return status === 404 || status === 405 || status === 500
+}

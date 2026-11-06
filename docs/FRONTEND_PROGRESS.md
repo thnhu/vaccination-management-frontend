@@ -48,11 +48,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 Mục tiêu session: đưa FE từ "build pass" đến "dùng được trọn vẹn trên trình duyệt với BE local, sẵn sàng deploy Vercel". Không sửa BE (D2); mọi workaround ghi comment tại chỗ gọi + 1 dòng trong `FE_BE_INTEGRATION.md`. Mỗi mốc kết thúc bằng `npx tsc --noEmit` + `npm run build` + commit riêng (hỏi user trước khi commit/push).
 
 ### M1 — Nền tảng client chịu lỗi (chặn mọi mốc sau)
-- [ ] `client.ts`: interceptor 401 bỏ qua `/auth/login`, `/auth/register` (C5); chỉ redirect khi đang có token
-- [ ] `errorMessages.ts`: hàm `getErrorMessage(err)` đọc được `{code,message}` (Spring Security) lẫn `ApiResponse`; fallback tiếng Việt cho 500/9999 và mất mạng (C6, C11)
-- [ ] Helper `isEndpointMissing(err)` (BE trả 500 thay vì 404 cho path lạ — C12): coi lỗi 5xx khi tải danh mục là "chưa hỗ trợ"
-- [ ] Component dùng chung `ErrorBanner` / `EmptyState` / `LoadingState` để các trang đồng nhất
+- [x] `client.ts`: interceptor 401 bỏ qua `/auth/login`, `/auth/register` (C5); chỉ redirect khi đang có token
+- [x] `errorMessages.ts`: `apiErrorMessage(err)` + `getApiErrorCode(err)` đọc được `{code,message}` (Spring Security) lẫn `ApiResponse`; fallback tiếng Việt cho 500/9999 và mất mạng (C6, C11)
+- [x] Helper `isEndpointMissing(err)` (BE trả 500 thay vì 404 cho path lạ — C12): coi lỗi 5xx khi tải danh mục là "chưa hỗ trợ"
+- [x] Component dùng chung (`src/components/ui/`) `ErrorBanner` / `EmptyState` / `LoadingState` để các trang đồng nhất
 - **Xong khi:** đăng nhập sai hiện lỗi tiếng Việt, không reload trang.
+- **Trạng thái M1 (2026-11-06):** code xong, `tsc` + `build` pass; 12 trang đã chuyển sang `apiErrorMessage`. **Chưa kiểm chứng trên trình duyệt** (BE Docker đang tắt) — kiểm ở M4. Còn lại: dùng `EmptyState`/`LoadingState` ở các trang (làm dần ở M4/M5). Sửa kèm: `CapacityConfig` so 409 với HTTP status (trước đây so với mã body nên không bao giờ chạy); `BookAppointment` không còn coi lỗi mất mạng là race condition.
+- **Phát hiện cho M7:** `npm run lint` lỗi vì thiếu `eslint.config.js` (ESLint 9 flat config).
 
 ### M2 — Validate client-side (C11)
 - [ ] `src/lib/utils/validators.ts`: ngày không ở quá khứ, ngày hết hạn > ngày sản xuất, SĐT VN, trường bắt buộc, số dương

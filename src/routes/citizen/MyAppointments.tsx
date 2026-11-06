@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getMyAppointments, getAppointmentHistory, cancelAppointment } from '@/lib/api/appointments'
 import type { AppointmentSummary, AppointmentStatusHistory } from '@/lib/types/appointment'
 import { formatDateVN } from '@/lib/utils/dateUtils'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import StatusBadge from '@/components/domain/StatusBadge'
 import StatusHistoryTimeline from '@/components/domain/StatusHistoryTimeline'
 
@@ -57,8 +57,7 @@ export default function MyAppointments() {
       setCancelReason('')
       load()
     } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 9999
-      setCancelError(getErrorMessage(code))
+      setCancelError(apiErrorMessage(err))
     } finally {
       setCancelSubmitting(false)
     }

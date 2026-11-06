@@ -10,7 +10,7 @@ import type { AppointmentResponse } from '@/lib/types/appointment'
 import { useAuth } from '@/lib/auth/useAuth'
 import DoseScheduleStepper from '@/components/domain/DoseScheduleStepper'
 import { formatDateVN, toInputDate } from '@/lib/utils/dateUtils'
-import { getErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage, getApiErrorCode } from '@/lib/utils/errorMessages'
 
 type PageError =
   | { type: 'slot_full' }
@@ -84,13 +84,13 @@ export default function BookAppointment() {
       const result = await bookAppointment({ vaccineId, facilityId: selectedFacilityId, preferredDate: selectedDate })
       setSuccess(result)
     } catch (err: unknown) {
-      const code: number = (err as { response?: { data?: { code?: number } } })?.response?.data?.code ?? 0
+      const code = getApiErrorCode(err)
       if (code === 4002) setSubmitError({ type: 'slot_full' })
       else if (code === 4003) setSubmitError({ type: 'existing_appt' })
       else if (code === 4004) setSubmitError({ type: 'interval' })
       else if (code === 4007) setSubmitError({ type: 'series_done' })
-      else if (code === 0) setSubmitError({ type: 'race_condition' })
-      else setSubmitError({ type: 'generic', message: getErrorMessage(code) })
+      else if (code === undefined && (err as { response?: unknown })?.response) setSubmitError({ type: 'race_condition' })
+      else setSubmitError({ type: 'generic', message: apiErrorMessage(err) })
     } finally {
       setSubmitting(false)
     }
