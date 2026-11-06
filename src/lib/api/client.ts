@@ -29,17 +29,17 @@ client.interceptors.response.use(
 
 export async function get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
   const res = await client.get<ApiResponse<T>>(url, { params })
-  return res.data.data
+  return res.data.result
 }
 
 export async function post<T>(url: string, body?: unknown): Promise<T> {
   const res = await client.post<ApiResponse<T>>(url, body)
-  return res.data.data
+  return res.data.result
 }
 
 export async function patch<T>(url: string, body?: unknown): Promise<T> {
   const res = await client.patch<ApiResponse<T>>(url, body)
-  return res.data.data
+  return res.data.result
 }
 
 export default client

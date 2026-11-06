@@ -20,10 +20,24 @@ Legend: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong
 | D4 | Deploy FE bằng **Vercel** (nhanh nhất, rewrite `/api` sang BE nên không cần CORS ở BE). Firebase Hosting đã cân nhắc: không proxy được sang BE ngoài nên bắt buộc BE thêm CORS. | 2026-11-06 |
 | D5 | BE là sự thật khi lệch contract: `BatchStatus` dùng `DEPLETED` (không phải `EXHAUSTED`). FE đã sửa theo. | 2026-11-06 |
 
+| D6 | Chạy local bằng Docker trước (`docker-compose.yml` ở gốc BE: SQL Server + BE). Public URL (Azure SQL hoặc khác) để sau; chuyển đổi chỉ cần đổi biến môi trường và chạy lại seed. | 2026-11-06 |
+| D7 | Envelope response của BE là `{code, message, result}`, không phải `{success, data, timestamp}` như `api-contract.md`. FE đã sửa theo BE. | 2026-11-06 |
+
+### Chạy local bằng Docker
+```
+cd D:accination-management-system
+copy .env.example .env        # điền DB_SA_PASSWORD, JWT_SECRET, ANTHROPIC_API_KEY
+docker compose up -d --build  # SQL Server + BE (cổng 8080, context /vaccination)
+docker compose run --rm seed  # nạp seed.sql (sau khi BE đã tạo bảng)
+cd D:accination-system-frontend && npm run dev   # FE ở :5173, proxy /api -> BE
+```
+Tài khoản seed (mật khẩu `password`): ADMIN `0901000001`, STAFF `0902000001`, CITIZEN `0903000001`.
+
 ### Trạng thái deploy
 - [x] Git khởi tạo, commit đầu tiên (local)
 - [x] Bước 3 xong: `client.ts` dùng `/api`, proxy dev trong `vite.config.ts`, `.env.example`, `vercel.json`
 - [x] `npm run build` pass (đã cài `@types/node`, sửa `DEPLETED`)
+- [x] Docker local chạy được; login thật qua proxy Vite thành công (ADMIN/STAFF/CITIZEN)
 - [ ] Tạo repo GitHub rỗng (private) và push — **chờ URL**
 - [ ] **Chọn nơi host BE + SQL Server** — chưa quyết, đang chặn deploy thật
 - [ ] Thay `REPLACE-WITH-BE-HOST` trong `vercel.json` bằng host BE thật
@@ -61,6 +75,9 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 - **BE:** không có CORS. Trang ở `:5173` gọi `:8080` sẽ bị trình duyệt chặn.
 - **Hướng xử lý (FE, bước 3):** proxy trong `vite.config.ts`, FE gọi đường dẫn tương đối `/api` → proxy sang `http://localhost:8080/vaccination`. Không cần sửa BE.
 - **Ghi chú:** proxy chỉ giải quyết lúc dev. Khi deploy (Railway/Render) cần CORS ở BE hoặc reverse proxy. Xem U3.
+
+### C0 🔴 (ĐÃ SỬA) Envelope response
+- BE trả `{code, message, result}`; FE đọc `res.data.data` nên mọi API sẽ trả `undefined`. Đã sửa `client.ts` và `types/api.ts`. `api-contract.md` vẫn ghi dạng cũ, cần cập nhật (bước 6.3).
 
 ### C3 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
