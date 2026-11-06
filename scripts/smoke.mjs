@@ -154,9 +154,9 @@ if (ctx.appt2 && ctx.batchId) {
 const citizenId = (await call('citizen','GET','/citizens/me')).json?.result?.userId
 ctx.citizenId = citizenId
 // FE path (api-contract) vs BE actual path
-await step('records: history — FE path /citizens/{id}/vaccination-records as CITIZEN', call('citizen','GET',`/citizens/${citizenId}/vaccination-records`), { keys:REC, pick:(r)=>r?.[0] })
-await step('records: history — BE path /vaccination-records/citizens/{id}/... as CITIZEN', call('citizen','GET',`/vaccination-records/citizens/${citizenId}/vaccination-records`), { keys:REC, pick:(r)=>r?.[0] })
-await step('records: history — BE path as STAFF', call('staff','GET',`/vaccination-records/citizens/${citizenId}/vaccination-records`), { keys:REC, pick:(r)=>r?.[0] })
+await step('records: history as CITIZEN (contract path)', call('citizen','GET',`/citizens/${citizenId}/vaccination-records`), { keys:REC, pick:(r)=>r?.[0] })
+await step('records: history as STAFF (same path)', call('staff','GET',`/citizens/${citizenId}/vaccination-records`), { keys:REC, pick:(r)=>r?.[0] })
+await step('records: CITIZEN reads another citizen history -> expect 403', call('citizen2','GET',`/citizens/${citizenId}/vaccination-records`), { ok:[403], extra:(_,r)=>`code=${r.json?.code}` })
 await step('records: retrospective (FE has this call)', call('staff','POST','/vaccination-records/retrospective',{citizenId,vaccineId:ctx.vaccineId,administeredAt:`${plus(-1)}T10:00:00`,dataSource:'PAPER_BOOK'}), { ok:[200,201] })
 if (ctx.recordId) {
   await step('records: invalidate + correction', call('staff','PATCH',`/vaccination-records/${ctx.recordId}/invalidate`,{reason:'smoke test correction'}), { keys:REC })

@@ -102,13 +102,13 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 ### C13 🟠 BE: không có `POST /facilities`
 - FE `createFacility` gọi `POST /facilities` → BE: "Request method 'POST' is not supported". Contract có endpoint này, BE chưa làm.
 
-### C3 (đã xác minh bằng test) 🟠 Path lịch sử tiêm của công dân
+### C3 ✅ (ĐÃ SỬA ở BE, chưa commit) Path lịch sử tiêm của công dân 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
 - **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.
 - **Vì sao BE test "không thấy vấn đề":** BE test theo path của chính nó, nên không thấy lệch với contract.
 - **Hệ quả:** FE gọi path theo contract sẽ 404.
 - **Rủi ro kèm theo:** `SecurityConfig` có `/vaccination-records/**` → `hasRole("MEDICAL_STAFF")`, đứng trước rule `hasAnyRole("CITIZEN","MEDICAL_STAFF")` cho `/citizens/*/vaccination-records`. Rule cho CITIZEN trên path thực tế của BE có thể bị che. **Cần xác minh bằng test:** gọi path trên bằng token CITIZEN, xem 200 hay 403 (xem V1).
-- **Hướng xử lý tạm (FE):** đổi `records.ts` sang path thực tế của BE. Nếu CITIZEN bị 403 thì vấn đề thuộc BE (U1).
+- **Đã sửa (U1 chốt: BE theo contract):** `VaccinationRecordController` bỏ prefix cấp class, endpoint nay ở `/citizens/{id}/vaccination-records`; `test-requests.http` và test controller đã đổi path. FE (`records.ts`) giữ nguyên vì vốn đã đúng contract. Smoke test: CITIZEN xem của mình 200, xem của người khác 403/1006, STAFF xem 200.
 
 ### C4 🟠 Endpoint FE gọi nhưng BE chưa có
 | FE gọi | Dùng ở | Tình trạng BE |
@@ -146,7 +146,7 @@ Cần so response thật với `src/lib/types`:
 
 | # | Câu hỏi | Ảnh hưởng | Ai quyết |
 |---|---|---|---|
-| U1 | Path lịch sử tiêm: FE theo BE (`/vaccination-records/citizens/...`) hay BE đổi theo contract? Và CITIZEN có xem được không (xem C3)? | Trang lịch sử tiêm, dữ liệu cho Advisor | Chủ dự án |
+| U1 ✅ | (Đã chốt: BE theo contract) Path lịch sử tiêm: FE theo BE (`/vaccination-records/citizens/...`) hay BE đổi theo contract? Và CITIZEN có xem được không (xem C3)? | Trang lịch sử tiêm, dữ liệu cho Advisor | Chủ dự án |
 | U2 | Diseases / Manufacturers / Suppliers: BE sẽ thêm controller, hay FE bỏ các phần này? Retrospective có làm ở sprint này không? | VaccineCatalog, BatchIntake | Chủ dự án |
 | U3 | CORS khi deploy: cấu hình ở BE, hay dùng reverse proxy? | Deploy | Chủ dự án |
 | U4 | Contract nào là nguồn đúng khi lệch: `api-contract.md` hay BE thực tế? Đề xuất: BE thực tế là sự thật, cập nhật contract theo sau khi kiểm chứng. | Mọi lệch ở C7 | Chủ dự án |
@@ -219,6 +219,7 @@ _(Điền khi chạy bước 5. Mỗi dòng: ngày · luồng · kết quả · 
 | Ngày | Luồng | Kết quả | Ghi chú |
 |---|---|---|---|
 | 2026-11-06 | Chạy lại sau khi sửa C9/C10 | 46/55 pass | Record vaccination, invalidate, ownership cancel, no-show role đều pass. Còn fail: C3 (path lịch sử CITIZEN), C4/C13 (endpoint thiếu), C11 (validation 500); riêng "appointments: book" là do seed đã có lịch SCHEDULED cho vaccine 1 (script tự chuyển sang vaccine khác). |
+| 2026-11-06 | Chạy lại sau khi sửa C3 | 46/54 pass | Lịch sử tiêm cho CITIZEN/STAFF đúng. Còn fail: diseases/manufacturers/suppliers/retrospective/POST facilities (C4, C13), validation 500 (C11), và "book" do dữ liệu seed (không phải bug). |
 | 2026-11-06 | Smoke script `scripts/smoke.mjs` (53 bước, gọi trực tiếp BE) | 40–41/53 pass | Xem C9–C13. Auth, vaccines CRUD, dose-schedule, facility read/capacity, batches (import/list/recall/409), citizen profile, appointments (book/cancel/history/my/today), advisor (slots/recommendations/FAQ chat) **khớp type FE**. Fail: diseases/manufacturers/suppliers (không có), POST /facilities, validation quá khứ (500), ownership cancel, no-show role, record vaccination (C9), history path CITIZEN (FE path 500, BE path 403), retrospective (không có). |
 
 ---
