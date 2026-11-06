@@ -4,6 +4,31 @@ Tracks remaining frontend work identified in the 2026-07-28 audit (see conversat
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
+## VIỆC CÒN LẠI (cập nhật cuối session 2026-11-06)
+
+Trạng thái: FE xong M1–M6 và README/lint/contract của M7; 11 commit đã push (`main` = `f543090`+). Chỉ còn các việc dưới đây.
+
+### Cần quyết định của chủ dự án (chặn)
+- **Sửa BE (repo đang tạm dừng, không tự làm):** ưu tiên **C15** (BE cho ghi nhận tiêm bằng lô hết hạn — lỗi an toàn), sau đó C11/C12 (validation và đường dẫn lạ trả 500), C4/C13 (thiếu `/diseases`, `/manufacturers`, `/suppliers`, `POST /facilities`, retrospective). Thêm: C14 (JWT/login không có id người dùng — FE đang gọi thêm `/citizens/me`).
+- **Commit BE:** nhánh `fix/auditor-and-appointment-auth` (C9, C10, C3) vẫn **chưa commit**; kèm `Dockerfile`, `docker-compose.yml`, `.env.example`, `.dockerignore` chưa track.
+- **Host BE + SQL Server** (Azure SQL hoãn) và CORS/reverse proxy (U3) — chặn toàn bộ M7 deploy.
+
+### Việc FE còn lại (không bị chặn)
+- Test cho trang/flow (form đặt lịch, luồng ghi nhận tiêm); gắn CI chạy `lint` + `test` + `build`.
+- Kiểm tra bằng trình đọc màn hình và bằng bàn phím từng hộp thoại; đo tương phản bằng công cụ; giảm `text-xs` (~84 chỗ).
+- Walkthrough còn chưa phủ: xác nhận thật của thu hồi lô/đính chính/hủy lịch (mới mở hộp thoại), race condition slot cuối (5.10), refresh giữa bước 2/3 luồng ghi nhận tiêm, advisor gọi LLM thật.
+- Một số trang còn dùng text "Chưa có…" tự viết thay vì `EmptyState` (Home, AdvisorChat, timeline).
+- Dọn dữ liệu thử trong DB Docker local (lô `BATCH-M4-001`, `SMOKE…`, bản ghi tiêm thử — gồm một bản ghi dùng lô hết hạn): chạy lại seed hoặc `docker compose down -v`.
+
+### Khi BE đổi — gỡ workaround ở FE
+- C4: xóa cờ `catalogMissing` (`BatchIntake`) và `diseasesMissing` (`VaccineCatalog`); bật lại UI retrospective/tạo facility (hàm API đã có, comment `BE gap`).
+- C14: bỏ lời gọi `/citizens/me` ở `LoginPage` nếu BE trả `userId`.
+- C15: giữ bộ lọc lô quá hạn ở `BatchSelectStep` làm lớp phòng thêm.
+- C11/C12: `isEndpointMissing` đang coi mọi 500 là "thiếu endpoint" — thu hẹp lại khi BE trả đúng 404.
+
+### Deploy (hoãn)
+Thay `REPLACE-WITH-BE-HOST` trong `vercel.json`, import repo vào Vercel, đặt `VITE_API_URL` nếu cần, kiểm tra SPA rewrite.
+
 ## Phase 0 — Shared foundations
 - [x] `src/lib/api/diseases.ts` — list/create/update
 - [x] `src/lib/api/manufacturers.ts` — list/create/update
@@ -33,15 +58,15 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] `routes/admin/CapacityConfig.tsx`
 - [x] `routes/admin/Overview.tsx` — stat tiles + FEFO/recall warnings, no charting lib added
 
-## Phase 3.5 — Integration with real BE (2026-11-06) — các mục `[ ]` bên dưới được triển khai ở M1–M4
+## Phase 3.5 — Integration with real BE (2026-11-06) — xong ở M1–M4
 - [x] `client.ts`: baseURL `/api` (Vite proxy in dev, Vercel rewrite in prod); reads `res.data.result` (BE envelope is `{code,message,result}`, NOT `data`)
 - [x] `BatchStatus` = `ACTIVE | DEPLETED | EXPIRED | RECALLED` (BE uses DEPLETED)
 - [x] `npm run build` passes clean; `scripts/smoke.mjs` runs 46/54 against local Docker BE
-- [ ] **Interceptor 401 must skip `/auth/login` and `/auth/register`** (wrong password currently reloads the page) — C5
-- [ ] **Client-side validation** for dates / required fields: BE returns 500/9999 for DTO validation errors (C11)
-- [ ] **Graceful degrade** for endpoints the BE lacks (C4/C13): `/diseases`, `/manufacturers`, `/suppliers`, `POST /facilities`, `POST /vaccination-records/retrospective` → VaccineCatalog/BatchIntake/facility-create must not break; BE returns 500 (not 404) for unknown paths so detect by failure, not status
-- [ ] **Browser walkthrough of every page against the live local BE** — never done; only API-level checks exist
-- [ ] Remove/hide `recordRetrospective` usage until BE implements it
+- [x] **Interceptor 401 must skip `/auth/login` and `/auth/register`** (wrong password currently reloads the page) — C5
+- [x] **Client-side validation** for dates / required fields: BE returns 500/9999 for DTO validation errors (C11)
+- [x] **Graceful degrade** for endpoints the BE lacks (C4/C13): `/diseases`, `/manufacturers`, `/suppliers`, `POST /facilities`, `POST /vaccination-records/retrospective` → VaccineCatalog/BatchIntake/facility-create must not break; BE returns 500 (not 404) for unknown paths so detect by failure, not status
+- [x] **Browser walkthrough of every page against the live local BE** — never done; only API-level checks exist
+- [x] Remove/hide `recordRetrospective` usage until BE implements it
 
 ## Kế hoạch hoàn thiện FE theo mốc (lập 2026-11-06)
 
@@ -101,7 +126,7 @@ Chạy Docker BE + `npm run dev`; đi từng luồng, ghi lỗi vào bảng dư�
 
 ### M6 — Tự động hóa kiểm thử (tùy chọn, sau M4)
 - [x] vitest + React Testing Library (`npm test`): `validators`, `errorMessages`, `client` (bóc envelope, Bearer, interceptor 401 gồm ngoại lệ login/register), `ProtectedRoute`, `authStore` — 5 file, 35 test
-- [ ] Giữ `scripts/smoke.mjs` làm kiểm tra API; ghi lại kết quả sau mỗi lần BE đổi (đã chạy lại 2026-11-06 sau M1–M5: 48/55, 7 fail đều là lỗi BE đã biết)
+- [~] Giữ `scripts/smoke.mjs` làm kiểm tra API (việc lặp lại, không có điểm kết thúc); ghi lại kết quả sau mỗi lần BE đổi (đã chạy lại 2026-11-06 sau M1–M5: 48/55, 7 fail đều là lỗi BE đã biết)
 
 - **Trạng thái M6 (2026-11-06):** `npm test` pass 35/35, `tsc` + `build` pass (file test nằm trong `src/`, import tường minh từ `vitest` nên không cần types toàn cục). Đã kiểm tra test có bắt được lỗi: bỏ ngoại lệ `/auth/*` khỏi interceptor → 2 test fail; đổi `todayLocal()` sang UTC → fail dưới `TZ=UTC` (setup ghim `TZ=Asia/Ho_Chi_Minh` để CI chạy giống máy dev). **Chưa có:** test cho trang/flow (form đặt lịch, luồng ghi nhận tiêm), chưa gắn CI; walkthrough trình duyệt vẫn là thủ công (script Playwright nằm ngoài repo).
 
@@ -118,9 +143,9 @@ M1 → (M2, M3 song song) → M4 → M5 → M6 → M7. M1 làm trước vì M2�
 C4/C13 endpoint thiếu · C11/C12 mã lỗi validation/404 · U5 endpoint tra cứu citizen / đơn vị hành chính / lịch sử capacity.
 
 ## Phase 4 — Polish (đã gộp vào M5/M6 ở trên)
-- [ ] Accessibility pass (large text/contrast, keyboard focus) for elderly persona
-- [ ] Confirm all high-consequence actions (cancel/invalidate/recall) have friction/confirmation — done for recall (typed confirmation) and cancel/invalidate (mandatory reason); revisit once real usage surfaces more high-risk actions
-- [ ] Optional: add vitest + React Testing Library
+- [x] Accessibility pass (large text/contrast, keyboard focus) for elderly persona — xong ở M5 (còn kiểm tra trình đọc màn hình/bàn phím từng hộp thoại, xem danh sách bên dưới)
+- [x] Confirm all high-consequence actions (cancel/invalidate/recall) have friction/confirmation — done for recall (typed confirmation) and cancel/invalidate (mandatory reason); revisit once real usage surfaces more high-risk actions
+- [x] Optional: add vitest + React Testing Library — xong ở M6
 
 ## Verification done so far
 - `npx tsc --noEmit` — passes clean

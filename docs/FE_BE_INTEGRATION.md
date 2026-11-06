@@ -10,6 +10,10 @@ Legend: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong
 
 ---
 
+> **Trạng thái cuối session 2026-11-06:** các bước 3–7 của FE đã xong (trừ deploy). Việc còn lại và các quyết định đang chờ nằm ở `FRONTEND_PROGRESS.md` mục "VIỆC CÒN LẠI". Lệch mới phát hiện: C14, C15.
+
+---
+
 ## 1. Quyết định đã chốt
 
 | # | Quyết định | Ngày |
@@ -167,18 +171,18 @@ Cần so response thật với `src/lib/types`:
 
 ### Bước 3 — Cấu hình kết nối ở FE
 Mục tiêu: FE gọi được BE thật, không bị chặn CORS, không 404 vì context path.
-- [ ] 3.1 Tạo `.env.example` (`VITE_API_URL=/api`) và thêm `.env` vào `.gitignore` nếu chưa có
-- [ ] 3.2 `vite.config.ts`: thêm `server.proxy` — `/api` → `http://localhost:8080`, rewrite `/api` thành `/vaccination`
-- [ ] 3.3 `client.ts`: `baseURL = import.meta.env.VITE_API_URL ?? '/api'`
-- [ ] 3.4 Khai báo kiểu `import.meta.env` trong `vite-env.d.ts`
-- [ ] 3.5 Kiểm tra: `npm run dev`, gọi `POST /auth/login` từ trình duyệt, token về được
+- [x] 3.1 Tạo `.env.example` (`VITE_API_URL=/api`) và thêm `.env` vào `.gitignore` nếu chưa có
+- [x] 3.2 `vite.config.ts`: thêm `server.proxy` — `/api` → `http://localhost:8080`, rewrite `/api` thành `/vaccination`
+- [x] 3.3 `client.ts`: `baseURL = import.meta.env.VITE_API_URL ?? '/api'`
+- [x] 3.4 Khai báo kiểu `import.meta.env` trong `vite-env.d.ts`
+- [x] 3.5 Kiểm tra: `npm run dev`, gọi `POST /auth/login` từ trình duyệt, token về được
 - **Xong khi:** đăng nhập thật thành công từ giao diện, DevTools không báo CORS.
 
 ### Bước 4 — Hành vi chung của client
-- [ ] 4.1 Interceptor 401 bỏ qua `/auth/login`, `/auth/register` (C5)
-- [ ] 4.2 Hàm đọc lỗi chịu được cả dạng `{code,message}` và `ApiResponse` (C6)
-- [ ] 4.3 Các màn gọi endpoint chưa có ở BE (C4) xử lý 404 gọn, không vỡ trang
-- [ ] 4.4 `records.ts`: đổi path lịch sử tiêm theo BE (C3), ghi chú tại chỗ gọi
+- [x] 4.1 Interceptor 401 bỏ qua `/auth/login`, `/auth/register` (C5)
+- [x] 4.2 Hàm đọc lỗi chịu được cả dạng `{code,message}` và `ApiResponse` (C6)
+- [x] 4.3 Các màn gọi endpoint chưa có ở BE (C4) xử lý 404 gọn, không vỡ trang
+- [x] 4.4 `records.ts`: đổi path lịch sử tiêm theo BE (C3), ghi chú tại chỗ gọi
 - **Xong khi:** đăng nhập sai hiện thông báo tiếng Việt; trang admin mở được dù thiếu disease/manufacturer/supplier.
 
 ### Bước 5 — Smoke test theo luồng (cần trả lời U6 trước)
@@ -198,21 +202,21 @@ Mỗi bước tạo dữ liệu cho bước sau; ghi kết quả vào mục 6.
 | 5.10 | Race condition slot cuối | 2 CITIZEN | 409 |
 
 ### Bước 6 — Đối chiếu type và contract
-- [ ] 6.1 So response thật với `src/lib/types` (C7), sửa type
-- [ ] 6.2 Sửa lỗi build có sẵn (`BatchCard.tsx` enum, `vite.config.ts` thiếu `@types/node`)
-- [ ] 6.3 Cập nhật `api-contract.md` theo BE thực tế (nếu chốt U4)
+- [x] 6.1 So response thật với `src/lib/types` (C7), sửa type
+- [x] 6.2 Sửa lỗi build có sẵn (`BatchCard.tsx` enum, `vite.config.ts` thiếu `@types/node`)
+- [x] 6.3 Cập nhật `api-contract.md` theo BE thực tế (nếu chốt U4)
 
-### Bước 7 — Polish (Phase 4 cũ)
-- [ ] Accessibility cho persona người cao tuổi
-- [ ] Rà soát các hành động rủi ro cao
-- [ ] Tùy chọn: vitest + React Testing Library
+### Bước 7 — Polish (Phase 4 cũ) — xong ở M5/M6, chi tiết và việc còn lại: `FRONTEND_PROGRESS.md` mục "VIỆC CÒN LẠI"
+- [x] Accessibility cho persona người cao tuổi
+- [x] Rà soát các hành động rủi ro cao
+- [x] Tùy chọn: vitest + React Testing Library
 
 ### Việc BE (chỉ khi chủ dự án chốt, không làm trước)
 - [x] **B0** `AuditorAware<Long>` (C9) — nhánh BE `fix/auditor-and-appointment-auth`, chưa commit
 - [x] **B0b** Chặn cancel lịch người khác, rule `no-show` (C10) — cùng nhánh, chưa commit
 - [ ] **B0c** Mapping validation/404 trong `GlobalExceptionHandler` (C11, C12)
 - [ ] **B0d** `POST /facilities` (C13)
-- [ ] B1 Path/rule lịch sử tiêm (U1)
+- [x] B1 Path/rule lịch sử tiêm (U1) — đã sửa ở BE (C3), chưa commit
 - [ ] B2 Controller diseases/manufacturers/suppliers (U2)
 - [ ] B3 CORS cho deploy (U3)
 - [ ] B4 Dọn `SecurityConfig` (C8)
