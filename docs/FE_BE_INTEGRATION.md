@@ -38,6 +38,7 @@ Tài khoản seed (mật khẩu `password`): ADMIN `0901000001`, STAFF `09020000
 - [x] Bước 3 xong: `client.ts` dùng `/api`, proxy dev trong `vite.config.ts`, `.env.example`, `vercel.json`
 - [x] `npm run build` pass (đã cài `@types/node`, sửa `DEPLETED`)
 - [x] Docker local chạy được; login thật qua proxy Vite thành công (ADMIN/STAFF/CITIZEN)
+- [x] Smoke test script chạy (kết quả ở mục 6)
 - [ ] Tạo repo GitHub rỗng (private) và push — **chờ URL**
 - [ ] **Chọn nơi host BE + SQL Server** — chưa quyết, đang chặn deploy thật
 - [ ] Thay `REPLACE-WITH-BE-HOST` trong `vercel.json` bằng host BE thật
@@ -79,7 +80,29 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 ### C0 🔴 (ĐÃ SỬA) Envelope response
 - BE trả `{code, message, result}`; FE đọc `res.data.data` nên mọi API sẽ trả `undefined`. Đã sửa `client.ts` và `types/api.ts`. `api-contract.md` vẫn ghi dạng cũ, cần cập nhật (bước 6.3).
 
-### C3 🟠 Path lịch sử tiêm của công dân
+### C9 🔴 BE: ghi nhận tiêm luôn lỗi 500 (`created_by` NULL)
+- `POST /vaccination-records` → 500. Log: `Cannot insert the value NULL into column 'created_by'`.
+- Nguyên nhân (đọc code BE): `JpaConfig` có `@EnableJpaAuditing` nhưng **không có bean `AuditorAware`**, nên `@CreatedBy` (ở `VaccinationRecord`, `VaccinationReaction`) không bao giờ được điền. Unit test mock tầng service nên không bắt được.
+- Hệ quả: luồng chính của nghiệp vụ (staff ghi nhận tiêm), invalidate/đính chính, lịch sử tiêm đều không dùng được. **Chặn smoke test các bước sau đó.**
+- Cần sửa ở BE (B1): thêm `AuditorAware<Long>` lấy user id từ `SecurityContext`.
+
+### C10 🔴 BE: lỗ hổng phân quyền
+- `PATCH /appointments/{id}/cancel`: một CITIZEN hủy được lịch của CITIZEN khác (trả 200, contract yêu cầu 403/mã 1006).
+- `PATCH /appointments/{id}/no-show`: CITIZEN gọi được (trả 200), vì `SecurityConfig` không có rule cho path này.
+- FE không thể chặn thay BE. Cần sửa ở BE (B2).
+
+### C11 🟠 BE: lỗi validation DTO trả 500
+- Ví dụ `preferredDate` quá khứ → HTTP 500, code 9999. `GlobalExceptionHandler.handleValidation` chỉ map khi `defaultMessage` trùng tên `ErrorCode`; message mặc định của `@FutureOrPresent` thì không → rơi về `UNCATEGORIZED`.
+- FE phải validate phía client (ngày, trường bắt buộc) vì không thể dựa vào mã lỗi này.
+
+### C12 🟠 BE: đường dẫn không tồn tại trả 500 thay vì 404
+- `NoResourceFoundException` và `HttpRequestMethodNotSupportedException` rơi vào handler `Exception` → 500/9999.
+- FE không phân biệt được "chưa có endpoint" với "BE lỗi". Với C4, FE đang xử lý theo hướng: mọi lỗi khi tải diseases/manufacturers/suppliers đều hiện "chưa hỗ trợ".
+
+### C13 🟠 BE: không có `POST /facilities`
+- FE `createFacility` gọi `POST /facilities` → BE: "Request method 'POST' is not supported". Contract có endpoint này, BE chưa làm.
+
+### C3 (đã xác minh bằng test) 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
 - **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.
 - **Vì sao BE test "không thấy vấn đề":** BE test theo path của chính nó, nên không thấy lệch với contract.
@@ -177,6 +200,10 @@ Mỗi bước tạo dữ liệu cho bước sau; ghi kết quả vào mục 6.
 - [ ] Tùy chọn: vitest + React Testing Library
 
 ### Việc BE (chỉ khi chủ dự án chốt, không làm trước)
+- [ ] **B0 (chặn)** `AuditorAware<Long>` để `created_by` được điền (C9)
+- [ ] **B0b** Chặn cancel lịch của người khác, rule `no-show` chỉ MEDICAL_STAFF (C10)
+- [ ] **B0c** Mapping validation/404 trong `GlobalExceptionHandler` (C11, C12)
+- [ ] **B0d** `POST /facilities` (C13)
 - [ ] B1 Path/rule lịch sử tiêm (U1)
 - [ ] B2 Controller diseases/manufacturers/suppliers (U2)
 - [ ] B3 CORS cho deploy (U3)
@@ -191,7 +218,7 @@ _(Điền khi chạy bước 5. Mỗi dòng: ngày · luồng · kết quả · 
 
 | Ngày | Luồng | Kết quả | Ghi chú |
 |---|---|---|---|
-| | | | |
+| 2026-11-06 | Smoke script `scripts/smoke.mjs` (53 bước, gọi trực tiếp BE) | 40–41/53 pass | Xem C9–C13. Auth, vaccines CRUD, dose-schedule, facility read/capacity, batches (import/list/recall/409), citizen profile, appointments (book/cancel/history/my/today), advisor (slots/recommendations/FAQ chat) **khớp type FE**. Fail: diseases/manufacturers/suppliers (không có), POST /facilities, validation quá khứ (500), ownership cancel, no-show role, record vaccination (C9), history path CITIZEN (FE path 500, BE path 403), retrospective (không có). |
 
 ---
 
