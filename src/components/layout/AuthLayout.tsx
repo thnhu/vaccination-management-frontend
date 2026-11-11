@@ -83,7 +83,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <aside className="hidden h-screen flex-col items-center justify-center gap-10 self-start bg-primary-700 px-12 py-12 text-white lg:sticky lg:top-0 lg:flex">
         <VaccineIllustration />
         <div className="max-w-md text-center">
-          <p className="text-3xl font-bold leading-tight">
+          <p className="text-3xl font-bold leading-tight text-balance">
             Sổ tiêm chủng điện tử của cả gia đình
           </p>
           <p className="mt-3 text-base text-primary-100">
@@ -93,7 +93,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex items-start justify-center bg-gray-50 px-4 py-6 sm:items-center sm:py-10 lg:px-12">
-        <div className="flex w-full max-w-sm flex-col rounded-2xl border border-gray-200 bg-white px-6 py-10 sm:px-10">
+        <div className="flex w-full max-w-sm flex-col rounded-xl border border-gray-200 bg-white px-6 py-10 sm:px-10">
           {children}
         </div>
       </div>

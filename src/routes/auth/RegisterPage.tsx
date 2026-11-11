@@ -61,12 +61,12 @@ export default function RegisterPage() {
         </div>
         <div>
           <p className="text-sm font-bold text-gray-900">Sổ Tiêm Chủng</p>
-          <p className="text-xs text-gray-500">Cổng công dân</p>
+          <p className="text-sm text-gray-500">Cổng công dân</p>
         </div>
       </div>
 
       <div className="mt-10">
-        <h1 className="text-3xl font-bold text-gray-900">Tạo tài khoản</h1>
+        <h1 className="text-3xl font-bold text-balance text-gray-900">Tạo tài khoản</h1>
         <p className="mt-2 text-sm text-gray-500">
           Dùng số điện thoại để đăng ký.
         </p>
@@ -92,7 +92,7 @@ export default function RegisterPage() {
               value={form[name]}
               onChange={onChange}
               required={required}
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+              className="w-full rounded-lg border border-gray-400 px-3.5 py-2 text-sm"
             />
           </div>
         ))}
@@ -100,15 +100,15 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 w-full rounded-xl bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+          className="mt-2 w-full rounded-lg bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
         >
           {loading ? 'Đang tạo tài khoản…' : 'Đăng ký'}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-gray-500">
+      <p className="mt-4 text-center text-sm text-gray-500">
         Đã có tài khoản?{' '}
-        <Link to="/login" className="font-semibold text-primary-600 hover:underline">
+        <Link to="/login" className="inline-block px-2 py-3 font-semibold text-primary-600 hover:underline">
           Đăng nhập
         </Link>
       </p>

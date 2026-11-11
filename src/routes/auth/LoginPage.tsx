@@ -49,13 +49,13 @@ export default function LoginPage() {
         </div>
         <div>
           <p className="text-sm font-bold text-gray-900">Sổ Tiêm Chủng</p>
-          <p className="text-xs text-gray-500">Cổng công dân</p>
+          <p className="text-sm text-gray-500">Cổng công dân</p>
         </div>
       </div>
 
       {/* Heading */}
       <div className="mt-10">
-        <h1 className="text-3xl font-bold leading-tight text-gray-900">
+        <h1 className="text-3xl font-bold text-balance leading-tight text-gray-900">
           Đăng nhập
         </h1>
         <p className="mt-2 text-sm text-gray-500">
@@ -76,7 +76,7 @@ export default function LoginPage() {
           <label htmlFor="login-phone" className="mb-2 block text-sm font-semibold text-gray-700">
             Số điện thoại
           </label>
-          <div className="flex items-center gap-3 rounded-xl border border-gray-300 px-3.5 py-2 focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-100">
+          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-gray-400 px-3.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-600">
             <span className="text-sm font-medium text-gray-500">VN</span>
             <input
               id="login-phone"
@@ -85,7 +85,7 @@ export default function LoginPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0912 345 678"
-              className="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-300"
+              className="min-h-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-gray-500"
               required
             />
           </div>
@@ -105,26 +105,23 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+            className="w-full rounded-lg border border-gray-400 px-3.5 py-2 text-sm"
             required
           />
         </div>
 
-        {/* Spacer pushes button down */}
-        <div className="flex-1" />
-
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 w-full rounded-xl bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+          className="mt-2 w-full rounded-lg bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
         >
           {loading ? 'Đang đăng nhập…' : 'Tiếp tục'}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-gray-500">
+      <p className="mt-4 text-center text-sm text-gray-500">
         Chưa có tài khoản?{' '}
-        <Link to="/register" className="font-semibold text-primary-600 hover:underline">
+        <Link to="/register" className="inline-block px-2 py-3 font-semibold text-primary-600 hover:underline">
           Đăng ký
         </Link>
       </p>
