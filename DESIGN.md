@@ -101,9 +101,9 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 
 ## 7. Điều hướng
 
-- **Công dân, mobile (< 768px):** thanh điều hướng dưới cố định, 4 mục + "Thêm": *Trang chủ, Đặt lịch, Lịch hẹn, Sổ tiêm*, mục thứ 5 "Thêm" mở danh sách (Danh sách vắc xin, Tư vấn AI, Hồ sơ, Đăng xuất). Mỗi mục cao ≥ 56px, icon 24px + nhãn 14–16px luôn hiện, mục đang chọn có nền `primary-50` + chữ đậm (không chỉ đổi màu). Nội dung chừa `padding-bottom` + safe-area.
+- **Công dân, mobile (< 768px):** thanh điều hướng dưới cố định, 4 mục + "Thêm": *Trang chủ, Đặt lịch, Lịch hẹn, Sổ tiêm*, mục thứ 5 "Thêm" mở bảng trượt từ dưới (Tư vấn AI, Hồ sơ, Đăng xuất). "Đặt lịch" dẫn tới danh sách vắc xin nên không cần mục riêng; mục đang chọn có thanh chỉ báo 4px phía trên. Mỗi mục cao ≥ 56px, icon 24px + nhãn 14–16px luôn hiện, mục đang chọn có nền `primary-50` + chữ đậm (không chỉ đổi màu). Nội dung chừa `padding-bottom` + safe-area.
 - **Nhân viên/Quản trị, mobile:** thanh trên với nút Menu mở ngăn kéo (drawer) từ trái, có lớp phủ, đóng bằng Esc/chạm ngoài, trả focus về nút Menu.
-- **Desktop (≥ 768px):** thanh bên trái 256px, mục cao ≥ 44px, icon + chữ, hiện tên người dùng + vai trò.
+- **Desktop (≥ 768px):** thanh bên trái 256px, mục cao ≥ 44px, icon + chữ, hiện vai trò (tên người dùng **hoãn**: token đăng nhập không chứa tên, xem C14; cần gọi thêm API hồ sơ).
 - Tiêu đề trang là `h1` duy nhất; có "skip link" tới nội dung chính.
 
 ## 8. Khả năng truy cập (bắt buộc)
