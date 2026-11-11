@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { CheckCircle2 } from 'lucide-react'
 import { getMyProfile, updateMyProfile, type CitizenProfileResponse } from '@/lib/api/citizens'
 import type { Gender } from '@/lib/types/enums'
 import { formatDateVN } from '@/lib/utils/dateUtils'
@@ -22,8 +23,27 @@ export default function MyProfile() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+  const errorRef = useRef<HTMLDivElement>(null)
+  const savedRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
+    document.title = 'Hồ sơ cá nhân – Sổ Tiêm Chủng'
+  }, [])
+
+  // Move focus to a save error so keyboard / screen-reader users notice it.
+  useEffect(() => {
+    if (saveError) errorRef.current?.focus()
+  }, [saveError])
+
+  // Success message may sit below the fold on mobile: bring it into view.
+  useEffect(() => {
+    if (saved) savedRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [saved])
+
+  useEffect(() => {
+    setLoading(true)
+    setLoadError('')
     getMyProfile()
       .then((p) => {
         setProfile(p)
@@ -32,9 +52,9 @@ export default function MyProfile() {
         setProvinceCode(p.provinceCode ?? '')
         setWardCode(p.wardCode ?? '')
       })
-      .catch(() => setLoadError('Không thể tải hồ sơ. Vui lòng thử lại.'))
+      .catch(() => setLoadError('Không tải được hồ sơ. Kiểm tra kết nối mạng rồi thử lại.'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [reloadKey])
 
   async function handleSave() {
     setSaving(true)
@@ -58,88 +78,123 @@ export default function MyProfile() {
 
   if (loading) {
     return (
-      <LoadingState />
+      <div className="max-w-md">
+        <LoadingState label="Đang tải hồ sơ…" rows={3} />
+      </div>
     )
   }
 
   if (loadError || !profile) {
     return (
-      <ErrorBanner className="max-w-lg" message={loadError || 'Không tìm thấy hồ sơ.'} />
+      <div className="max-w-md">
+        <ErrorBanner
+          message={loadError || 'Không tìm thấy hồ sơ.'}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      </div>
     )
   }
 
+  const inputClass = 'mt-1.5 min-h-11 w-full rounded-lg border border-gray-400 bg-white px-4 text-base'
+
   return (
-    <div className="max-w-lg">
-      <h1 className="text-2xl font-bold text-gray-900">Hồ sơ cá nhân</h1>
-      <p className="mt-1 text-sm text-gray-500">Xem và cập nhật thông tin theo Nghị định 13.</p>
+    <div className="max-w-md">
+      <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Hồ sơ cá nhân</h1>
+      <p className="mt-1 text-base text-gray-500">Xem và cập nhật thông tin theo Nghị định 13.</p>
 
       {/* Read-only identity (from users table, not editable here) */}
-      <div className="mt-5 rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
-        {(
-          [
-            ['Họ và tên', profile.fullName],
-            ['Số điện thoại', profile.phone],
-            ['Email', profile.email ?? '—'],
-            ['CMND/CCCD', profile.idCardNumber ?? '—'],
-            ['Ngày sinh', formatDateVN(profile.dateOfBirth)],
-          ] as [string, string][]
-        ).map(([label, value]) => (
-          <div key={label} className="flex justify-between px-5 py-3 text-sm">
-            <span className="text-gray-500">{label}</span>
-            <span className="font-medium text-gray-900">{value}</span>
-          </div>
-        ))}
-      </div>
+      <section aria-labelledby="profile-identity" className="mt-6">
+        <h2 id="profile-identity" className="text-lg font-semibold text-gray-900">Thông tin định danh</h2>
+        <p className="mt-0.5 text-sm text-gray-500">Các thông tin này không thể tự thay đổi tại đây.</p>
+        <dl className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
+          {(
+            [
+              ['Họ và tên', profile.fullName],
+              ['Số điện thoại', profile.phone],
+              ['Email', profile.email ?? 'Chưa có'],
+              ['CMND/CCCD', profile.idCardNumber ?? 'Chưa có'],
+              ['Ngày sinh', formatDateVN(profile.dateOfBirth)],
+            ] as [string, string][]
+          ).map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+              <dt className="text-sm text-gray-500">{label}</dt>
+              <dd className={`break-words text-base sm:text-right ${value === 'Chưa có' ? 'text-gray-500' : 'font-semibold text-gray-900'}`}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {/* Editable fields */}
-      <div className="mt-5 space-y-4">
-        <div>
-          <label htmlFor="myprofile-1" className="mb-1.5 block text-sm font-semibold text-gray-700">Giới tính</label>
-          <select id="myprofile-1"
-            value={gender}
-            onChange={(e) => setGender(e.target.value as Gender)}
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-          >
-            {(Object.keys(GENDER_LABEL) as Gender[]).map((g) => (
-              <option key={g} value={g}>{GENDER_LABEL[g]}</option>
-            ))}
-          </select>
-        </div>
+      <form
+        onSubmit={(e) => { e.preventDefault(); void handleSave() }}
+        aria-labelledby="profile-edit"
+        className="mt-8"
+      >
+        <h2 id="profile-edit" className="text-lg font-semibold text-gray-900">Thông tin có thể cập nhật</h2>
 
-        <div>
-          <label htmlFor="myprofile-2" className="mb-1.5 block text-sm font-semibold text-gray-700">Địa chỉ</label>
-          <input id="myprofile-2"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+        <div className="mt-3 space-y-6">
+          <div>
+            <label htmlFor="profile-gender" className="block text-base font-medium text-gray-900">Giới tính</label>
+            <select
+              id="profile-gender"
+              value={gender}
+              onChange={(e) => { setGender(e.target.value as Gender); setSaved(false) }}
+              className={inputClass}
+            >
+              {(Object.keys(GENDER_LABEL) as Gender[]).map((g) => (
+                <option key={g} value={g}>{GENDER_LABEL[g]}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="profile-address" className="block text-base font-medium text-gray-900">Địa chỉ</label>
+            <input
+              id="profile-address"
+              value={address}
+              onChange={(e) => { setAddress(e.target.value); setSaved(false) }}
+              autoComplete="street-address"
+              className={inputClass}
+            />
+          </div>
+
+          <AdminUnitPicker
+            provinceCode={provinceCode}
+            wardCode={wardCode}
+            provinceName={profile.provinceName}
+            wardName={profile.wardName}
+            onChange={({ provinceCode, wardCode }) => { setProvinceCode(provinceCode); setWardCode(wardCode); setSaved(false) }}
           />
         </div>
 
-        <AdminUnitPicker
-          provinceCode={provinceCode}
-          wardCode={wardCode}
-          provinceName={profile.provinceName}
-          wardName={profile.wardName}
-          onChange={({ provinceCode, wardCode }) => { setProvinceCode(provinceCode); setWardCode(wardCode) }}
-        />
-      </div>
+        {saveError && (
+          <div ref={errorRef} tabIndex={-1} aria-label="Lỗi khi lưu hồ sơ" className="mt-5 focus:outline-none">
+            <ErrorBanner message={saveError} />
+          </div>
+        )}
+        {/* Live region always mounted so screen readers announce the text when it appears. */}
+        <p
+          ref={savedRef}
+          tabIndex={-1}
+          role="status"
+          className={saved ? 'mt-5 flex items-center gap-2 rounded-xl border border-success-line bg-success-soft px-4 py-3 text-base font-medium text-success focus:outline-none' : 'sr-only'}
+        >
+          {saved && (
+            <>
+              <CheckCircle2 size={20} strokeWidth={1.75} aria-hidden="true" />
+              Đã cập nhật hồ sơ.
+            </>
+          )}
+        </p>
 
-      {saveError && (
-        <ErrorBanner message={saveError} className="mt-4" />
-      )}
-      {saved && (
-        <div className="mt-4 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-700">
-          Đã cập nhật hồ sơ.
-        </div>
-      )}
-
-      <button
-        onClick={handleSave}
-        disabled={saving}
-        className="mt-5 w-full rounded-xl bg-primary-600 py-3 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-40"
-      >
-        {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
-      </button>
+        <button
+          type="submit"
+          disabled={saving}
+          className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+        >
+          {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
+        </button>
+      </form>
     </div>
   )
 }
