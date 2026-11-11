@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { CheckCircle2, ChevronDown, Info, Minus, Plus, TriangleAlert } from 'lucide-react'
 import { getAllVaccines, getVaccine, createVaccine, deactivateVaccine, addDoseSchedule, assignDisease } from '@/lib/api/vaccines'
 import { getAllDiseases } from '@/lib/api/diseases'
 import type { VaccineSummary, VaccineResponse } from '@/lib/types/vaccine'
@@ -6,63 +7,133 @@ import type { DiseaseResponse } from '@/lib/api/diseases'
 import type { VaccineCategory } from '@/lib/types/enums'
 import { apiErrorMessage, isEndpointMissing } from '@/lib/utils/errorMessages'
 import { isNonNegativeInt, isPositiveInt } from '@/lib/utils/validators'
-import ErrorBanner from '@/components/ui/ErrorBanner'
-import LoadingState from '@/components/ui/LoadingState'
+import { Badge } from '@/components/domain/StatusBadge'
 import EmptyState from '@/components/ui/EmptyState'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import FieldError from '@/components/ui/FieldError'
+import LoadingState from '@/components/ui/LoadingState'
+import Modal from '@/components/ui/Modal'
 
 const CATEGORIES: VaccineCategory[] = ['CHILD', 'ADULT', 'PREGNANT_WOMEN', 'ELDERLY', 'ALL_AGES']
+const CATEGORY_LABEL: Record<VaccineCategory, string> = {
+  CHILD: 'Trẻ em',
+  ADULT: 'Người lớn',
+  PREGNANT_WOMEN: 'Phụ nữ mang thai',
+  ELDERLY: 'Người cao tuổi',
+  ALL_AGES: 'Mọi lứa tuổi',
+}
+
+const control = 'mt-1.5 min-h-11 w-full rounded-lg border border-gray-400 bg-white px-4 text-base'
+const primaryBtn =
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-700'
+const secondaryBtn =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-4 text-base font-semibold text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-500'
+
+function StatusChip({ active }: { active: boolean }) {
+  return active ? (
+    <Badge label="Đang cung cấp" tone="success" Icon={CheckCircle2} />
+  ) : (
+    <Badge label="Ngừng cung cấp" tone="neutral" Icon={Minus} />
+  )
+}
 
 export default function VaccineCatalog() {
   const [vaccines, setVaccines] = useState<VaccineSummary[]>([])
   const [diseases, setDiseases] = useState<DiseaseResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+  const [notice, setNotice] = useState('')
 
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [detail, setDetail] = useState<VaccineResponse | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState(false)
+  const latestDetailId = useRef<number | null>(null)
 
   const [showCreate, setShowCreate] = useState(false)
   const [newName, setNewName] = useState('')
   const [newCategory, setNewCategory] = useState<VaccineCategory>('CHILD')
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState('')
+  const nameRef = useRef<HTMLInputElement>(null)
+  const createBtnRef = useRef<HTMLButtonElement>(null)
 
   const [doseNumber, setDoseNumber] = useState('')
   const [daysAfter, setDaysAfter] = useState('')
   const [selectedDiseaseId, setSelectedDiseaseId] = useState('')
   const [diseasesMissing, setDiseasesMissing] = useState(false)
   const [actionError, setActionError] = useState('')
+  const [doseError, setDoseError] = useState('')
+  const [daysError, setDaysError] = useState('')
+  const [diseaseError, setDiseaseError] = useState('')
+  const [diseasesLoadFailed, setDiseasesLoadFailed] = useState(false)
   const [actionBusy, setActionBusy] = useState(false)
+  const doseRef = useRef<HTMLInputElement>(null)
+
+  const [deactivateTarget, setDeactivateTarget] = useState<VaccineResponse | null>(null)
+  const [deactivateOpener, setDeactivateOpener] = useState<HTMLElement | null>(null)
+
+  useEffect(() => {
+    document.title = 'Danh mục vắc xin – Sổ Tiêm Chủng'
+  }, [])
 
   function load() {
     setLoading(true)
+    setError('')
     getAllVaccines()
       .then(setVaccines)
-      .catch(() => setError('Không thể tải danh mục vaccine.'))
+      .catch(() => setError('Không tải được danh mục vắc xin. Kiểm tra kết nối mạng rồi thử lại.'))
       .finally(() => setLoading(false))
 
     // BE gap C4: /diseases does not exist yet. Only the "assign disease" picker needs it, so load it
     // separately and hide the picker on failure. Remove diseasesMissing once the BE adds the controller.
     getAllDiseases()
-      .then((d) => { setDiseases(d); setDiseasesMissing(false) })
-      .catch((err) => { if (isEndpointMissing(err)) setDiseasesMissing(true) })
+      .then((d) => { setDiseases(d); setDiseasesMissing(false); setDiseasesLoadFailed(false) })
+      .catch((err) => {
+        if (isEndpointMissing(err)) setDiseasesMissing(true)
+        else setDiseasesLoadFailed(true)
+      })
   }
 
-  useEffect(load, [])
+  useEffect(load, [reloadKey])
 
-  async function toggleExpand(id: number) {
+  useEffect(() => {
+    if (showCreate) nameRef.current?.focus()
+  }, [showCreate])
+
+  async function loadDetail(id: number) {
+    setDetail(null)
+    setDetailError(false)
+    setDetailLoading(true)
+    latestDetailId.current = id
+    try {
+      const d = await getVaccine(id)
+      if (latestDetailId.current === id) setDetail(d)
+    } catch {
+      if (latestDetailId.current === id) setDetailError(true)
+    } finally {
+      if (latestDetailId.current === id) setDetailLoading(false)
+    }
+  }
+
+  function toggleExpand(id: number) {
     if (expandedId === id) {
       setExpandedId(null)
       setDetail(null)
       return
     }
-    setExpandedId(id)
+    // Inputs are shared between panels: never carry a half-typed value over to another vaccine.
+    setDoseNumber('')
+    setDaysAfter('')
+    setSelectedDiseaseId('')
     setActionError('')
-    try {
-      setDetail(await getVaccine(id))
-    } catch {
-      setDetail(null)
-    }
+    setDoseError('')
+    setDaysError('')
+    setDiseaseError('')
+    setNotice('')
+    setExpandedId(id)
+    void loadDetail(id)
   }
 
   async function refreshDetail(id: number) {
@@ -76,9 +147,11 @@ export default function VaccineCatalog() {
     setCreateError('')
     try {
       await createVaccine({ name: newName.trim(), category: newCategory })
+      setNotice(`Đã tạo vắc xin ${newName.trim()}.`)
       setNewName('')
       setShowCreate(false)
       load()
+      setTimeout(() => createBtnRef.current?.focus(), 0)
     } catch (err: unknown) {
       setCreateError(apiErrorMessage(err))
     } finally {
@@ -86,28 +159,41 @@ export default function VaccineCatalog() {
     }
   }
 
-  async function handleDeactivate(id: number) {
+  async function handleDeactivate(target: VaccineResponse) {
     setActionBusy(true)
     setActionError('')
     try {
-      await deactivateVaccine(id)
-      await refreshDetail(id)
+      await deactivateVaccine(target.id)
+      setDeactivateTarget(null)
+      await refreshDetail(target.id)
+      setNotice(`Đã ngừng cung cấp vắc xin ${target.name}.`)
+      // The "deactivate" button disappears: continue from the vaccine's own heading.
+      setTimeout(() => document.getElementById(`vc-head-${target.id}`)?.focus(), 0)
     } catch (err: unknown) {
       setActionError(apiErrorMessage(err))
+      setDeactivateTarget(null)
     } finally {
       setActionBusy(false)
     }
   }
 
   async function handleAddDose(id: number) {
+    setDoseError('')
+    setDaysError('')
     const n = Number(doseNumber)
-    if (!doseNumber) return
+    if (!doseNumber.trim()) {
+      setDoseError('Nhập số mũi, ví dụ 2.')
+      doseRef.current?.focus()
+      return
+    }
     if (!isPositiveInt(doseNumber)) {
-      setActionError('Số mũi phải là số nguyên dương.')
+      setDoseError('Số mũi phải là số nguyên dương, ví dụ 2.')
+      doseRef.current?.focus()
       return
     }
     if (daysAfter && !isNonNegativeInt(daysAfter)) {
-      setActionError('Số ngày sau mũi trước phải là số nguyên không âm.')
+      setDaysError('Số ngày phải là số nguyên không âm, ví dụ 30.')
+      document.getElementById(`vc-days-${id}`)?.focus()
       return
     }
     setActionBusy(true)
@@ -117,6 +203,8 @@ export default function VaccineCatalog() {
       setDoseNumber('')
       setDaysAfter('')
       await refreshDetail(id)
+      setNotice(`Đã thêm mũi ${n} vào phác đồ.`)
+      doseRef.current?.focus()
     } catch (err: unknown) {
       setActionError(apiErrorMessage(err))
     } finally {
@@ -126,13 +214,19 @@ export default function VaccineCatalog() {
 
   async function handleAssignDisease(id: number) {
     const diseaseId = Number(selectedDiseaseId)
-    if (!diseaseId) return
+    if (!diseaseId) {
+      setDiseaseError('Chọn bệnh cần gán.')
+      document.getElementById(`vc-disease-${id}`)?.focus()
+      return
+    }
+    setDiseaseError('')
     setActionBusy(true)
     setActionError('')
     try {
       await assignDisease(id, diseaseId)
       setSelectedDiseaseId('')
       await refreshDetail(id)
+      setNotice('Đã gán bệnh phòng ngừa cho vắc xin.')
     } catch (err: unknown) {
       setActionError(apiErrorMessage(err))
     } finally {
@@ -141,159 +235,330 @@ export default function VaccineCatalog() {
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="max-w-3xl">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Danh mục vaccine</h1>
-          <p className="mt-1 text-sm text-gray-500">Quản lý vaccine, phác đồ và bệnh phòng ngừa.</p>
+          <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Danh mục vắc xin</h1>
+          <p className="mt-1 text-base text-gray-500">Quản lý vắc xin, phác đồ tiêm và bệnh được phòng ngừa.</p>
         </div>
         <button
-          onClick={() => setShowCreate((s) => !s)}
-          className="rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
+          ref={createBtnRef}
+          type="button"
+          onClick={() => { setShowCreate((s) => !s); setNotice('') }}
+          aria-expanded={showCreate}
+          aria-controls="vc-create"
+          className={`${primaryBtn} w-full sm:w-auto`}
         >
-          + Tạo vaccine
+          <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+          Tạo vắc xin
         </button>
       </div>
 
+      <p
+        role="status"
+        className={notice ? 'mt-5 flex items-start gap-2 rounded-xl border border-success-line bg-success-soft px-4 py-3 text-base font-medium text-success' : 'sr-only'}
+      >
+        {notice && <CheckCircle2 size={20} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />}
+        {notice}
+      </p>
+
       {showCreate && (
-        <div className="mt-4 rounded-xl border border-gray-200 bg-white p-5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <input
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="Tên vaccine"
-              className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100 sm:col-span-2"
-            />
-            <select
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value as VaccineCategory)}
-              className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
-            >
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+        <form
+          id="vc-create"
+          onSubmit={(e) => { e.preventDefault(); void handleCreate() }}
+          noValidate
+          aria-labelledby="vc-create-title"
+          className="mt-5 rounded-xl border border-gray-200 bg-white p-4 lg:p-6"
+        >
+          <h2 id="vc-create-title" className="text-lg font-semibold text-gray-900">Tạo vắc xin mới</h2>
+          <div className="mt-3 space-y-5">
+            <div>
+              <label htmlFor="vc-name" className="block text-base font-medium text-gray-900">
+                Tên vắc xin <span className="font-normal text-gray-700">(bắt buộc)</span>
+              </label>
+              <input
+                id="vc-name"
+                ref={nameRef}
+                value={newName}
+                onChange={(e) => { setNewName(e.target.value); setCreateError('') }}
+                aria-required="true"
+                aria-describedby="vc-create-hint"
+                autoComplete="off"
+                className={control}
+              />
+            </div>
+            <div>
+              <label htmlFor="vc-category" className="block text-base font-medium text-gray-900">
+                Nhóm đối tượng <span className="font-normal text-gray-700">(bắt buộc)</span>
+              </label>
+              <select
+                id="vc-category"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value as VaccineCategory)}
+                className={control}
+              >
+                {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
+              </select>
+            </div>
           </div>
-          {createError && <p role="alert" className="mt-2 text-sm text-red-600">{createError}</p>}
-          <button
-            onClick={handleCreate}
-            disabled={!newName.trim() || creating}
-            className="mt-3 rounded-xl bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-40"
-          >
-            {creating ? 'Đang tạo...' : 'Lưu vaccine'}
-          </button>
-        </div>
+          {createError && (
+            <div className="mt-4">
+              <ErrorBanner message={createError} />
+            </div>
+          )}
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => { setShowCreate(false); setCreateError(''); createBtnRef.current?.focus() }} className={`${secondaryBtn} min-h-12`}>
+              Hủy
+            </button>
+            <button type="submit" disabled={!newName.trim() || creating} aria-describedby="vc-create-hint" className={primaryBtn}>
+              {creating ? 'Đang tạo…' : 'Lưu vắc xin'}
+            </button>
+          </div>
+          <p id="vc-create-hint" className="mt-2 min-h-5 text-sm text-gray-700">{!newName.trim() ? 'Nhập tên vắc xin để lưu.' : ''}</p>
+        </form>
       )}
 
       {loading && (
-        <LoadingState />
+        <div className="mt-5">
+          <LoadingState label="Đang tải danh mục…" rows={3} />
+        </div>
       )}
 
-      {error && <ErrorBanner message={error} className="mt-5" />}
+      {error && (
+        <div className="mt-5">
+          <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+        </div>
+      )}
 
       {!loading && !error && (
-        <div className="mt-5 space-y-2">
-          {vaccines.map((v) => (
-            <div key={v.id} className="rounded-xl border border-gray-200 bg-white">
-              <button
-                onClick={() => toggleExpand(v.id)}
-                className="flex w-full items-center justify-between px-5 py-4 text-left"
-              >
-                <div>
-                  <p className="font-semibold text-gray-900">{v.name}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">{v.category} · {v.totalDoses} mũi</p>
-                </div>
-                <span className={`text-xs font-semibold ${v.active ? 'text-green-600' : 'text-gray-500'}`}>
-                  {v.active ? 'ACTIVE' : 'INACTIVE'}
-                </span>
-              </button>
-
-              {expandedId === v.id && detail && (
-                <div className="border-t border-gray-100 p-5">
-                  {actionError && <p role="alert" className="mb-3 text-sm text-red-600">{actionError}</p>}
-
-                  {/* Dose schedule */}
-                  <h3 className="text-sm font-semibold text-gray-900">Phác đồ liều</h3>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {detail.doseSchedules.map((s) => (
-                      <span key={s.doseNumber} className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
-                        Mũi {s.doseNumber}{s.daysAfterPrevious ? ` · +${s.daysAfterPrevious} ngày` : ''}
+        <ul className="mt-6 space-y-3">
+          {[...vaccines].sort((a, b) => Number(b.active) - Number(a.active)).map((v) => {
+            const open = expandedId === v.id
+            return (
+              <li key={v.id} className="rounded-xl border border-gray-200 bg-white">
+                <h2 className="text-base">
+                  <button
+                    type="button"
+                    id={`vc-head-${v.id}`}
+                    onClick={() => toggleExpand(v.id)}
+                    aria-expanded={open}
+                    aria-controls={`vc-panel-${v.id}`}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl p-4 text-left hover:bg-gray-50 lg:px-6"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-lg font-semibold text-gray-900">{v.name}</span>
+                      <span className="mt-0.5 block text-base text-gray-700">
+                        {CATEGORY_LABEL[v.category]} · {v.totalDoses} mũi
                       </span>
-                    ))}
-                    {detail.doseSchedules.length === 0 && <span className="text-xs text-gray-500">Chưa có mũi nào.</span>}
-                  </div>
-                  <div className="mt-2 flex gap-2">
-                    <input
-                      value={doseNumber}
-                      onChange={(e) => setDoseNumber(e.target.value)}
-                      placeholder="Số mũi"
-                      type="number"
-                      className="w-24 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+                      <span className="mt-2 flex">
+                        <StatusChip active={v.active} />
+                      </span>
+                    </span>
+                    <ChevronDown
+                      size={22}
+                      strokeWidth={1.75}
+                      className={`shrink-0 text-gray-700 transition-transform ${open ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
                     />
-                    <input
-                      value={daysAfter}
-                      onChange={(e) => setDaysAfter(e.target.value)}
-                      placeholder="Số ngày sau mũi trước (bỏ trống nếu mũi 1)"
-                      type="number"
-                      className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
-                    />
-                    <button
-                      onClick={() => handleAddDose(v.id)}
-                      disabled={actionBusy || !doseNumber}
-                      className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
-                    >
-                      + Thêm
-                    </button>
-                  </div>
+                  </button>
+                </h2>
 
-                  {/* Diseases */}
-                  <h3 className="mt-5 text-sm font-semibold text-gray-900">Bệnh phòng ngừa</h3>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {detail.diseases.map((d) => (
-                      <span key={d.id} className="rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700">{d.name}</span>
-                    ))}
-                    {detail.diseases.length === 0 && <span className="text-xs text-gray-500">Chưa gán bệnh nào.</span>}
-                  </div>
-                  {diseasesMissing ? (
-                    <p className="mt-2 text-xs text-gray-500">Danh mục bệnh chưa được hệ thống hỗ trợ nên chưa thể gán bệnh.</p>
-                  ) : (
-                  <div className="mt-2 flex gap-2">
-                    <select
-                      value={selectedDiseaseId}
-                      onChange={(e) => setSelectedDiseaseId(e.target.value)}
-                      className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
-                    >
-                      <option value="">Chọn bệnh...</option>
-                      {diseases.filter((d) => !detail.diseases.some((dd) => dd.id === d.id)).map((d) => (
-                        <option key={d.id} value={d.id}>{d.name}</option>
-                      ))}
-                    </select>
-                    <button
-                      onClick={() => handleAssignDisease(v.id)}
-                      disabled={actionBusy || !selectedDiseaseId}
-                      className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
-                    >
-                      + Gán
-                    </button>
-                  </div>
-                  )}
+                {open && (
+                  <div id={`vc-panel-${v.id}`} className="border-t border-gray-200 p-4 lg:p-6">
+                    {detailLoading && <LoadingState label="Đang tải chi tiết…" rows={1} />}
 
-                  {detail.active && (
-                    <button
-                      onClick={() => handleDeactivate(v.id)}
-                      disabled={actionBusy}
-                      className="mt-5 text-sm font-semibold text-red-600 hover:underline"
-                    >
-                      Ngừng cung cấp vaccine này
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+                    {detailError && (
+                      <ErrorBanner message="Không tải được chi tiết vắc xin." onRetry={() => void loadDetail(v.id)} />
+                    )}
+
+                    {detail && detail.id === v.id && (
+                      <>
+                        {notice && (
+                          <p aria-hidden="true" className="mb-4 flex items-start gap-2 rounded-xl border border-success-line bg-success-soft px-4 py-3 text-base font-medium text-success">
+                            <CheckCircle2 size={20} strokeWidth={1.75} className="mt-0.5 shrink-0" />
+                            {notice}
+                          </p>
+                        )}
+                        {actionError && (
+                          <div className="mb-4">
+                            <ErrorBanner message={actionError} />
+                          </div>
+                        )}
+
+                        {/* Dose schedule */}
+                        <h3 className="text-lg font-semibold text-gray-900">Phác đồ tiêm</h3>
+                        {detail.doseSchedules.length === 0 ? (
+                          <p className="mt-2 text-base text-gray-700">Chưa có mũi nào trong phác đồ.</p>
+                        ) : (
+                          <ul className="mt-2 flex flex-wrap gap-2">
+                            {detail.doseSchedules.map((s) => (
+                              <li key={s.doseNumber} className="rounded-lg border border-gray-200 bg-gray-100 px-3 py-1 text-base text-gray-900">
+                                Mũi {s.doseNumber}
+                                {s.daysAfterPrevious ? ` · sau mũi trước ${s.daysAfterPrevious} ngày` : ''}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div>
+                            <label htmlFor={`vc-dose-${v.id}`} className="block text-base font-medium text-gray-900">
+                              Mũi số <span className="font-normal text-gray-700">(bắt buộc)</span>
+                            </label>
+                            <p id={`vc-dose-hint-${v.id}`} className="mt-0.5 text-sm text-gray-700">Số thứ tự mũi, ví dụ 2.</p>
+                            <input
+                              id={`vc-dose-${v.id}`}
+                              ref={doseRef}
+                              value={doseNumber}
+                              onChange={(e) => { setDoseNumber(e.target.value); setDoseError('') }}
+                              inputMode="numeric"
+                              autoComplete="off"
+                              aria-required="true"
+                              aria-invalid={doseError ? true : undefined}
+                              aria-describedby={`vc-dose-hint-${v.id}${doseError ? ` vc-dose-error-${v.id}` : ''}`}
+                              className={control}
+                            />
+                            <FieldError id={`vc-dose-error-${v.id}`} message={doseError} />
+                          </div>
+                          <div>
+                            <label htmlFor={`vc-days-${v.id}`} className="block text-base font-medium text-gray-900">
+                              Cách mũi trước (ngày) <span className="font-normal text-gray-700">(tùy chọn)</span>
+                            </label>
+                            <p id={`vc-days-hint-${v.id}`} className="mt-0.5 text-sm text-gray-700">Bỏ trống nếu là mũi 1.</p>
+                            <input
+                              id={`vc-days-${v.id}`}
+                              value={daysAfter}
+                              onChange={(e) => { setDaysAfter(e.target.value); setDaysError('') }}
+                              inputMode="numeric"
+                              autoComplete="off"
+                              aria-invalid={daysError ? true : undefined}
+                              aria-describedby={`vc-days-hint-${v.id}${daysError ? ` vc-days-error-${v.id}` : ''}`}
+                              className={control}
+                            />
+                            <FieldError id={`vc-days-error-${v.id}`} message={daysError} />
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleAddDose(v.id)}
+                          aria-disabled={actionBusy}
+                          className={`${secondaryBtn} mt-3 w-full sm:w-auto`}
+                        >
+                          <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+                          Thêm mũi vào phác đồ
+                        </button>
+
+                        {/* Diseases */}
+                        <h3 className="mt-8 text-lg font-semibold text-gray-900">Bệnh được phòng ngừa</h3>
+                        {detail.diseases.length === 0 ? (
+                          <p className="mt-2 text-base text-gray-700">Chưa gán bệnh nào.</p>
+                        ) : (
+                          <ul className="mt-2 flex flex-wrap gap-2">
+                            {detail.diseases.map((d) => (
+                              <li key={d.id} className="rounded-lg border border-info-line bg-info-soft px-3 py-1 text-base text-info">
+                                {d.name}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {diseasesMissing ? (
+                          <p className="mt-3 flex items-start gap-2 rounded-lg bg-gray-100 px-3 py-2.5 text-base text-gray-700">
+                            <Info size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-info" aria-hidden="true" />
+                            Danh mục bệnh chưa được hệ thống hỗ trợ nên chưa gán được bệnh.
+                          </p>
+                        ) : (
+                          <div className="mt-3">
+                            <label htmlFor={`vc-disease-${v.id}`} className="block text-base font-medium text-gray-900">Gán thêm bệnh</label>
+                            <select
+                              id={`vc-disease-${v.id}`}
+                              value={selectedDiseaseId}
+                              onChange={(e) => { setSelectedDiseaseId(e.target.value); setDiseaseError('') }}
+                              aria-invalid={diseaseError ? true : undefined}
+                              aria-describedby={diseaseError ? `vc-disease-error-${v.id}` : undefined}
+                              className={control}
+                            >
+                              <option value="">Chọn bệnh…</option>
+                              {diseases.filter((d) => !detail.diseases.some((dd) => dd.id === d.id)).map((d) => (
+                                <option key={d.id} value={d.id}>{d.name}</option>
+                              ))}
+                            </select>
+                            <FieldError id={`vc-disease-error-${v.id}`} message={diseaseError} />
+                            {diseasesLoadFailed && (
+                              <p className="mt-2 text-sm text-gray-700">Không tải được danh sách bệnh để gán. Tải lại trang để thử lại.</p>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleAssignDisease(v.id)}
+                              aria-disabled={actionBusy}
+                              className={`${secondaryBtn} mt-3 w-full sm:w-auto`}
+                            >
+                              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+                              Gán bệnh
+                            </button>
+                          </div>
+                        )}
+
+                        {detail.active && (
+                          <div className="mt-8 border-t border-gray-200 pt-4">
+                            <button
+                              type="button"
+                              onClick={(e) => { setDeactivateOpener(e.currentTarget); setDeactivateTarget(detail) }}
+                              disabled={actionBusy}
+                              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-danger px-4 text-base font-semibold text-danger hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                            >
+                              Ngừng cung cấp vắc xin này
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </li>
+            )
+          })}
 
           {vaccines.length === 0 && (
-            <EmptyState title="Chưa có vaccine nào trong danh mục." hint="Dùng nút “Tạo vaccine” để thêm vaccine đầu tiên." />
+            <li>
+              <EmptyState title="Chưa có vắc xin nào trong danh mục." hint="Bấm “Tạo vắc xin” để thêm vắc xin đầu tiên." />
+            </li>
           )}
-        </div>
+        </ul>
+      )}
+
+      {deactivateTarget && (
+        <Modal
+          labelledBy="deact-title"
+          describedBy="deact-desc"
+          onClose={() => { if (!actionBusy) setDeactivateTarget(null) }}
+          returnFocusTo={deactivateOpener}
+        >
+          <h2 id="deact-title" className="flex items-center gap-2 text-xl font-semibold text-danger">
+            <TriangleAlert size={22} strokeWidth={1.75} aria-hidden="true" />
+            Ngừng cung cấp {deactivateTarget.name}?
+          </h2>
+          <p id="deact-desc" className="mt-2 text-base text-gray-700">
+            Vắc xin này sẽ không còn xuất hiện trong danh sách đặt lịch của công dân. Giao diện này chưa có nút cung cấp lại, nên{' '}
+            <strong className="font-semibold text-gray-900">chưa thể hoàn tác</strong>.
+          </p>
+          <div className="mt-5 flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => { if (!actionBusy) setDeactivateTarget(null) }}
+              className={`${secondaryBtn} min-h-12 w-full`}
+            >
+              Không, giữ nguyên
+            </button>
+            <button
+              type="button"
+              onClick={() => { if (!actionBusy) void handleDeactivate(deactivateTarget) }}
+              aria-disabled={actionBusy}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-danger px-5 text-base font-semibold text-white hover:opacity-90 aria-disabled:cursor-not-allowed aria-disabled:opacity-80"
+            >
+              {actionBusy ? 'Đang xử lý…' : 'Xác nhận ngừng cung cấp'}
+            </button>
+          </div>
+        </Modal>
       )}
     </div>
   )
