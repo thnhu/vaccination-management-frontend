@@ -51,12 +51,16 @@ export default function RegisterPage() {
     { name: 'password',  label: 'Mật khẩu',            type: 'password', required: true },
     { name: 'email',     label: 'Email (tùy chọn)',    type: 'email',    required: false },
   ] as const
+  const hints: Record<string, string> = {
+    phone: 'Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.',
+    password: 'Tối thiểu 8 ký tự.',
+  }
 
   return (
     <AuthLayout>
       {/* Logo */}
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-xl font-bold text-white">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-xl font-bold text-white" aria-hidden="true">
           +
         </div>
         <div>
@@ -92,15 +96,21 @@ export default function RegisterPage() {
               value={form[name]}
               onChange={onChange}
               required={required}
+              aria-describedby={hints[name] ? `reg-${name}-hint` : undefined}
               className="w-full rounded-lg border border-gray-400 px-3.5 py-2 text-sm"
             />
+            {hints[name] && (
+              <p id={`reg-${name}-hint`} className="mt-1.5 text-sm text-gray-500">
+                {hints[name]}
+              </p>
+            )}
           </div>
         ))}
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 w-full rounded-lg bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+          className="mt-2 h-12 w-full rounded-lg bg-primary-600 text-base font-semibold text-white transition hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-600"
         >
           {loading ? 'Đang tạo tài khoản…' : 'Đăng ký'}
         </button>
@@ -108,7 +118,7 @@ export default function RegisterPage() {
 
       <p className="mt-4 text-center text-sm text-gray-500">
         Đã có tài khoản?{' '}
-        <Link to="/login" className="inline-block px-2 py-3 font-semibold text-primary-600 hover:underline">
+        <Link to="/login" className="inline-flex min-h-11 items-center font-semibold text-primary-600 hover:underline">
           Đăng nhập
         </Link>
       </p>

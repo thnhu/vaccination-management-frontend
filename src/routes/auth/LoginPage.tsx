@@ -44,7 +44,7 @@ export default function LoginPage() {
     <AuthLayout>
       {/* Logo */}
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-xl font-bold text-white">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-xl font-bold text-white" aria-hidden="true">
           +
         </div>
         <div>
@@ -59,7 +59,7 @@ export default function LoginPage() {
           Đăng nhập
         </h1>
         <p className="mt-2 text-sm text-gray-500">
-          Dùng số điện thoại và mật khẩu đã đăng ký.
+          Nhập số điện thoại và mật khẩu của bạn.
         </p>
       </div>
 
@@ -77,7 +77,7 @@ export default function LoginPage() {
             Số điện thoại
           </label>
           <div className="flex min-h-11 items-center gap-3 rounded-lg border border-gray-400 px-3.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-600">
-            <span className="text-sm font-medium text-gray-500">VN</span>
+            <span className="text-sm font-medium text-gray-500" aria-hidden="true">VN</span>
             <input
               id="login-phone"
               autoComplete="tel"
@@ -86,10 +86,11 @@ export default function LoginPage() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0912 345 678"
               className="min-h-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-gray-500"
+              aria-describedby="login-phone-hint"
               required
             />
           </div>
-          <p className="mt-1.5 text-xs text-gray-500">
+          <p id="login-phone-hint" className="mt-1.5 text-sm text-gray-500">
             Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.
           </p>
         </div>
@@ -104,7 +105,6 @@ export default function LoginPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
             className="w-full rounded-lg border border-gray-400 px-3.5 py-2 text-sm"
             required
           />
@@ -113,7 +113,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 w-full rounded-lg bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+          className="mt-2 h-12 w-full rounded-lg bg-primary-600 text-base font-semibold text-white transition hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-600"
         >
           {loading ? 'Đang đăng nhập…' : 'Tiếp tục'}
         </button>
@@ -121,7 +121,7 @@ export default function LoginPage() {
 
       <p className="mt-4 text-center text-sm text-gray-500">
         Chưa có tài khoản?{' '}
-        <Link to="/register" className="inline-block px-2 py-3 font-semibold text-primary-600 hover:underline">
+        <Link to="/register" className="inline-flex min-h-11 items-center font-semibold text-primary-600 hover:underline">
           Đăng ký
         </Link>
       </p>

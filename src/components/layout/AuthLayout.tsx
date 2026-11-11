@@ -93,9 +93,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex items-start justify-center bg-gray-50 px-4 py-6 sm:items-center sm:py-10 lg:px-12">
-        <div className="flex w-full max-w-sm flex-col rounded-xl border border-gray-200 bg-white px-6 py-10 sm:px-10">
+        <main className="flex w-full max-w-sm flex-col rounded-xl border border-gray-200 bg-white px-6 py-10 sm:px-10">
           {children}
-        </div>
+        </main>
       </div>
     </div>
   )

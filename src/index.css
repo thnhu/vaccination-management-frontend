@@ -93,9 +93,11 @@ body {
 }
 
 /* Clearly visible keyboard focus everywhere */
-:focus-visible {
-  outline: 3px solid var(--color-primary-600);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
 }
 
 /* Touch targets >= 44px (DESIGN.md §5: every screen, not only touch devices) */
