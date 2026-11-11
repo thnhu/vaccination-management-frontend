@@ -65,6 +65,7 @@ export default function DoseScheduleStepper({
             noteClass = 'text-success'
           } else if (isNext && locked) {
             Icon = Lock
+            title = `Mũi ${s.doseNumber} — mũi kế tiếp`
             circle = 'border-warning-line bg-warning-soft text-warning'
             note = `Còn ${earliestDate ? daysUntil(earliestDate) : '?'} ngày nữa mới đủ điều kiện`
             noteClass = 'text-warning'

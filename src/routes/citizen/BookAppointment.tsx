@@ -74,10 +74,17 @@ export default function BookAppointment() {
   const [success, setSuccess] = useState<AppointmentResponse | null>(null)
 
   const errorRef = useRef<HTMLDivElement>(null)
+  const dateRef = useRef<HTMLInputElement>(null)
+  const successRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    document.title = 'Đặt lịch tiêm – Sổ Tiêm Chủng'
-  }, [])
+    document.title = vaccine ? `Đặt lịch ${vaccine.name} – Sổ Tiêm Chủng` : 'Đặt lịch tiêm – Sổ Tiêm Chủng'
+  }, [vaccine])
+
+  // On success the form disappears: move focus to the confirmation heading.
+  useEffect(() => {
+    if (success) successRef.current?.focus()
+  }, [success])
 
   // Move focus to the error so keyboard/screen-reader users notice it (DESIGN.md §6).
   useEffect(() => {
@@ -170,7 +177,7 @@ export default function BookAppointment() {
       <div className="mx-auto max-w-md">
         <div role="status" className="rounded-xl border border-success-line bg-success-soft p-6 text-center">
           <CheckCircle2 size={44} strokeWidth={1.75} className="mx-auto text-success" aria-hidden="true" />
-          <h1 className="mt-3 text-2xl font-bold text-success">Đặt lịch thành công</h1>
+          <h1 ref={successRef} tabIndex={-1} className="mt-3 text-2xl font-bold text-success focus:outline-none">Đặt lịch thành công</h1>
           <p className="mt-1 text-base text-gray-700">Lịch hẹn của bạn đã được ghi nhận.</p>
         </div>
 
@@ -243,9 +250,9 @@ export default function BookAppointment() {
       ) : (
         <>
           {/* Step 1: facility */}
-          <fieldset>
+          <fieldset aria-describedby="book-facility-hint">
             <legend className="text-lg font-semibold text-gray-900">1. Chọn cơ sở tiêm</legend>
-            <p className="mb-3 mt-0.5 text-sm text-gray-500">Chỉ hiển thị cơ sở đang nhận lịch.</p>
+            <p id="book-facility-hint" className="mb-3 mt-0.5 text-sm text-gray-500">Chỉ hiển thị cơ sở đang nhận lịch.</p>
             <div className="space-y-2">
               {facilities.map((f) => {
                 const selected = selectedFacilityId === f.id
@@ -290,6 +297,7 @@ export default function BookAppointment() {
             </p>
             <input
               id="book-date"
+              ref={dateRef}
               type="date"
               min={minDate}
               value={selectedDate}
@@ -315,7 +323,7 @@ export default function BookAppointment() {
                   <p className="mt-0.5">Vui lòng chọn ngày khác hoặc cơ sở khác.</p>
                   <button
                     type="button"
-                    onClick={() => { setSelectedDate(''); setSubmitError(null) }}
+                    onClick={() => { setSelectedDate(''); setSubmitError(null); dateRef.current?.focus() }}
                     className={`${linkBtn} mt-1`}
                   >
                     Chọn ngày khác
@@ -345,7 +353,7 @@ export default function BookAppointment() {
                   <p className="mt-0.5">Vui lòng thử ngày khác hoặc cơ sở khác.</p>
                   <button
                     type="button"
-                    onClick={() => { setSelectedDate(''); setSubmitError(null) }}
+                    onClick={() => { setSelectedDate(''); setSubmitError(null); dateRef.current?.focus() }}
                     className={`${linkBtn} mt-1`}
                   >
                     Chọn ngày khác
@@ -373,17 +381,17 @@ export default function BookAppointment() {
             >
               {submitting ? 'Đang xử lý…' : 'Xác nhận đặt lịch'}
             </button>
-            {!canSubmit && !submitting && (
-              <p id="book-submit-hint" className="mt-2 text-sm text-gray-500">
-                {selectedFacilityId === null && selectedDate === ''
-                  ? 'Chọn cơ sở và ngày để tiếp tục.'
-                  : selectedFacilityId === null
-                  ? 'Chọn cơ sở tiêm để tiếp tục.'
-                  : selectedDate === ''
-                  ? 'Chọn ngày để tiếp tục.'
-                  : 'Ngày đã chọn chưa hợp lệ.'}
-              </p>
-            )}
+            <p id="book-submit-hint" role="status" className="mt-2 text-sm text-gray-500">
+              {canSubmit || submitting
+                ? ''
+                : selectedFacilityId === null && selectedDate === ''
+                ? 'Chọn cơ sở và ngày để tiếp tục.'
+                : selectedFacilityId === null
+                ? 'Chọn cơ sở tiêm để tiếp tục.'
+                : selectedDate === ''
+                ? 'Chọn ngày để tiếp tục.'
+                : 'Ngày đã chọn chưa hợp lệ.'}
+            </p>
           </div>
         </>
       )}
