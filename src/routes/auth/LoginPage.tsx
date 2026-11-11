@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth/useAuth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import type { UserRole } from '@/lib/types/enums'
+import AuthLayout from '@/components/layout/AuthLayout'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -40,8 +41,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-start justify-center bg-gray-50 px-4 py-6 sm:items-center sm:py-10">
-    <div className="flex w-full max-w-md flex-col rounded-2xl border border-gray-200 bg-white px-6 py-8 sm:px-8">
+    <AuthLayout>
       {/* Logo */}
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-xl font-bold text-white">
@@ -128,7 +128,6 @@ export default function LoginPage() {
           Đăng ký
         </Link>
       </p>
-    </div>
-    </div>
+    </AuthLayout>
   )
 }
