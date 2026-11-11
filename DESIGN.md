@@ -81,7 +81,7 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 |---|---|
 | Vùng bấm | tối thiểu **44×44px** (mọi màn hình, không chỉ cảm ứng) |
 | Nút | cao **48px**, padding ngang 20px, chữ 16–18px đậm 600, bo 10px. Nút chính chiếm đủ ngang trên mobile |
-| Ô nhập | cao **48px**, viền `border-strong` 1.5px, nền trắng, chữ 18px; nhãn luôn hiện phía trên (không thay nhãn bằng placeholder) |
+| Ô nhập | cao **44px** (tối thiểu), viền `border-strong`, nền trắng, chữ 16px, khoảng cách giữa các trường 24px (thoáng, ô không to); nhãn luôn hiện phía trên (không thay nhãn bằng placeholder) |
 | Focus | vòng 3px `primary-600` + offset 2px, mọi phần tử tương tác, không bao giờ `outline: none` |
 | Icon | bộ SVG nét 1.75px (Lucide, ISC) kích thước 20/24px; icon trang trí `aria-hidden`, icon mang nghĩa luôn đi kèm chữ |
 
@@ -91,7 +91,7 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 - **Badge trạng thái** — chip tròn, icon 16px + chữ 16px/500, nền và viền theo bảng màu §2. Không xuống dòng (`whitespace-nowrap`); nếu hẹp thì badge xuống dưới thay vì co chữ. Bộ trạng thái chuẩn: *Đã tiêm, Đã đặt lịch, Sắp đến hạn, Quá hạn, Đã hủy, Hợp lệ, Vô hiệu, Đã thu hồi, Đang hoạt động*.
 - **Thẻ** — nền trắng, viền `gray-200`, bo 14px, padding 16 (mobile) / 24 (desktop), không bóng. Tiêu đề thẻ ≤ 1 dòng; hành động chính của thẻ ở dưới, đủ 44px.
 - **Danh sách vs bảng** — dữ liệu ≤ 5 cột trên desktop dùng bảng; **trên mobile luôn chuyển thành thẻ/dose row**, không cuộn ngang.
-- **Bề rộng** — nội dung form/ô nhập/nút tối đa **448px** (`max-w-md`); trang nội dung chính tối đa 1120px; không bao giờ để ô nhập hay nút rộng theo cả màn hình desktop.
+- **Bề rộng** — card đăng nhập/đăng ký tối đa **384px** (`max-w-sm`) đặt ở nửa phải, nửa trái là hình minh họa **ghim cố định** (sticky) khi cuộn; nội dung form khác tối đa **448px**; trang nội dung chính tối đa 1120px; không bao giờ để ô nhập hay nút rộng theo cả màn hình desktop.
 - **Form** — một cột, nhãn trên ô, gợi ý (helper) dưới nhãn, lỗi **ngay dưới ô** với icon + chữ màu `danger` nói rõ cách sửa ("Số điện thoại gồm 10 chữ số, bắt đầu bằng 0"). Kiểm tra khi rời ô; khi gửi lỗi, đưa focus vào ô lỗi đầu tiên. Nút bị khóa phải có dòng giải thích lý do. Ô ngày dùng `type=date` nhưng hiển thị hướng dẫn định dạng `dd/mm/yyyy`; ô chọn dùng `select` gốc với chữ ≥ 18px.
 - **Thông báo** — `ErrorBanner`/`Notice` có icon + tiêu đề ngắn + cách xử lý + (nếu có) nút "Thử lại"; `role="alert"` cho lỗi, `role="status"` cho thành công. Không chỉ toast tự tắt cho thông tin quan trọng.
 - **Trạng thái trang** — *loading*: khung xương (skeleton) cùng hình dạng nội dung + chữ "Đang tải…" cho trình đọc màn hình; *rỗng*: câu giải thích + một hành động tiếp theo ("Chưa có lịch hẹn. Đặt lịch tiêm"); *lỗi*: như thông báo, có "Thử lại".

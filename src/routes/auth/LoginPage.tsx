@@ -71,12 +71,12 @@ export default function LoginPage() {
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
         <div>
-          <label htmlFor="login-phone" className="mb-1.5 block text-sm font-semibold text-gray-700">
+          <label htmlFor="login-phone" className="mb-2 block text-sm font-semibold text-gray-700">
             Số điện thoại
           </label>
-          <div className="flex items-center gap-3 rounded-xl border border-gray-300 px-4 py-3 focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-100">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-300 px-3.5 py-2 focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-100">
             <span className="text-sm font-medium text-gray-500">VN</span>
             <input
               id="login-phone"
@@ -85,7 +85,7 @@ export default function LoginPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0912 345 678"
-              className="flex-1 bg-transparent text-base outline-none placeholder:text-gray-300"
+              className="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-300"
               required
             />
           </div>
@@ -95,7 +95,7 @@ export default function LoginPage() {
         </div>
 
         <div>
-          <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold text-gray-700">
+          <label htmlFor="login-password" className="mb-2 block text-sm font-semibold text-gray-700">
             Mật khẩu
           </label>
           <input
@@ -105,7 +105,7 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-base outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+            className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
             required
           />
         </div>
@@ -116,13 +116,13 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-6 w-full rounded-xl bg-primary-600 py-4 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+          className="mt-2 w-full rounded-xl bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
         >
           {loading ? 'Đang đăng nhập…' : 'Tiếp tục'}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-gray-500">
+      <p className="mt-6 text-center text-sm text-gray-500">
         Chưa có tài khoản?{' '}
         <Link to="/register" className="font-semibold text-primary-600 hover:underline">
           Đăng ký

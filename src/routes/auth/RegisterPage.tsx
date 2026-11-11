@@ -78,10 +78,10 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
         {fields.map(({ name, label, type, required }) => (
           <div key={name}>
-            <label htmlFor={`reg-${name}`} className="mb-1.5 block text-sm font-semibold text-gray-700">
+            <label htmlFor={`reg-${name}`} className="mb-2 block text-sm font-semibold text-gray-700">
               {label}
             </label>
             <input
@@ -92,7 +92,7 @@ export default function RegisterPage() {
               value={form[name]}
               onChange={onChange}
               required={required}
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-base outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+              className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
             />
           </div>
         ))}
@@ -100,13 +100,13 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-4 w-full rounded-xl bg-primary-600 py-4 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+          className="mt-2 w-full rounded-xl bg-primary-600 py-3 text-base font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
         >
           {loading ? 'Đang tạo tài khoản…' : 'Đăng ký'}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-gray-500">
+      <p className="mt-6 text-center text-sm text-gray-500">
         Đã có tài khoản?{' '}
         <Link to="/login" className="font-semibold text-primary-600 hover:underline">
           Đăng nhập
