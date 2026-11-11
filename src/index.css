@@ -1,38 +1,108 @@
 @import "tailwindcss";
 
+/* Font: Be Vietnam Pro, self-hosted (DESIGN.md §3). Only latin + vietnamese subsets. */
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/latin-500.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/latin-700.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-700.css";
+
+/*
+ * Design tokens — see DESIGN.md. Do not use raw hex in components.
+ * The default Tailwind gray/green/amber/red/blue ramps are remapped so that
+ * existing classes pick up the new palette while screens are redone one by one.
+ */
 @theme {
-  --color-primary-50: #f0f9fb;
-  --color-primary-100: #d9f0f5;
-  --color-primary-200: #b3e1eb;
-  --color-primary-300: #7dcadb;
-  --color-primary-400: #42adc4;
-  --color-primary-500: #2791a8;
-  --color-primary-600: #17708a;
-  --color-primary-700: #175f76;
-  --color-primary-800: #1a4f61;
-  --color-primary-900: #1a4252;
-  --color-primary-950: #0b2b37;
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type scale: body content >= 16px (text-xs is for non-essential notes only) */
+  --text-xs: 0.875rem;   --text-xs--line-height: 1.45;
+  --text-sm: 1rem;       --text-sm--line-height: 1.55;
+  --text-base: 1.125rem; --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;    --text-lg--line-height: 1.5;
+  --text-xl: 1.5rem;     --text-xl--line-height: 1.35;
+  --text-2xl: 1.75rem;   --text-2xl--line-height: 1.25;
+  --text-3xl: 2.125rem;  --text-3xl--line-height: 1.2;
+
+  /* Accent: deep teal ("bìa sổ") */
+  --color-primary-50: #E3F3F1;
+  --color-primary-100: #C9E8E4;
+  --color-primary-200: #9FD3CD;
+  --color-primary-300: #6DB8B0;
+  --color-primary-400: #3A978F;
+  --color-primary-500: #1A7D77;
+  --color-primary-600: #0B6B66;
+  --color-primary-700: #095853;
+  --color-primary-800: #0A4743;
+  --color-primary-900: #0A3936;
+  --color-primary-950: #05221F;
+
+  /* Neutrals: cool teal-tinted */
+  --color-gray-50: #F5F9F8;
+  --color-gray-100: #EAF1F0;
+  --color-gray-200: #D5E2E0;
+  --color-gray-300: #B9CBC8;
+  --color-gray-400: #738D8A;
+  --color-gray-500: #4A5D60;
+  --color-gray-600: #3A4B4E;
+  --color-gray-700: #2B3D40;
+  --color-gray-800: #1F3235;
+  --color-gray-900: #14282B;
+  --color-gray-950: #0D1C1E;
+
+  --color-canvas: #F5F9F8;
+  --color-surface: #FFFFFF;
+  --color-ink: #14282B;
+  --color-border-strong: #738D8A;
+
+  /* Semantic status colors: always pair with icon + text */
+  --color-success: #16694A;  --color-success-soft: #E5F4EC;  --color-success-line: #A9D9C0;
+  --color-warning: #7A4300;  --color-warning-soft: #FFF1D6;  --color-warning-line: #EBC98A;
+  --color-danger:  #B3261E;  --color-danger-soft:  #FDE8E6;  --color-danger-line:  #F0B3AE;
+  --color-info:    #1F5FA8;  --color-info-soft:    #E4EFFB;  --color-info-line:    #A9C7EA;
+  --color-neutral: #3F5154;  --color-neutral-soft: #E8EEEE;  --color-neutral-line: #C6D3D2;
+
+  /* Legacy ramps -> semantic values (text steps 600/700 pass AA on their 50 backgrounds) */
+  --color-green-50: #E5F4EC;  --color-green-100: #CFEBDC;  --color-green-200: #A9D9C0;
+  --color-green-500: #1E8A5F; --color-green-600: #16694A;  --color-green-700: #16694A;  --color-green-800: #0F5238;
+  --color-amber-50: #FFF1D6;  --color-amber-100: #FCE5B8;  --color-amber-200: #EBC98A;
+  --color-amber-500: #B26A00; --color-amber-600: #7A4300;  --color-amber-700: #7A4300;  --color-amber-800: #5E3300;
+  --color-red-50: #FDE8E6;    --color-red-100: #FAD3CF;    --color-red-200: #F0B3AE;
+  --color-red-500: #D13A30;   --color-red-600: #B3261E;    --color-red-700: #B3261E;    --color-red-800: #8C1D17;
+  --color-blue-50: #E4EFFB;   --color-blue-100: #CFE2F6;   --color-blue-200: #A9C7EA;
+  --color-blue-500: #2E73C0;  --color-blue-600: #1F5FA8;   --color-blue-700: #1F5FA8;   --color-blue-800: #184A84;
+
+  --shadow-overlay: 0 8px 24px rgb(20 40 43 / 0.12);
 }
 
-/* M5 accessibility — elderly persona (docs/vx_persona_journey.md) */
 html {
-  /* 18px base: every Tailwind rem-based size scales up with it */
-  font-size: 112.5%;
+  font-size: 100%; /* 16px; the scale above sets real sizes */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Clearly visible keyboard focus everywhere */
 :focus-visible {
-  outline: 3px solid var(--color-primary-500);
+  outline: 3px solid var(--color-primary-600);
   outline-offset: 2px;
 }
 
-/* Touch targets >= 44px on touch devices */
-@media (pointer: coarse) {
-  button,
-  select,
-  input:not([type='radio']):not([type='checkbox']) {
-    min-height: 44px;
-  }
+/* Touch targets >= 44px (DESIGN.md §5: every screen, not only touch devices) */
+button,
+select,
+input:not([type='radio']):not([type='checkbox']) {
+  min-height: 44px;
 }
 
 @media (prefers-reduced-motion: reduce) {

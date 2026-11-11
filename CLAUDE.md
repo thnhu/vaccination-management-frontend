@@ -32,3 +32,6 @@ Seed accounts (password `password`): ADMIN 0901000001 · STAFF 0902000001 · CIT
 - Don't work around a BE bug in FE silently — comment at the call site and add a line to the doc.
 - Don't commit/push or touch the BE repo without the user's say-so. Never put secrets in the repo (`.env` is gitignored; BE `application.properties` is gitignored).
 - Reply to the user in Vietnamese.
+
+## UI
+- Mọi thay đổi UI phải tuân theo `DESIGN.md`. Chỉ sửa giao diện, không đổi logic. Kế hoạch: `docs/UI_REDESIGN.md`, audit: `docs/ui-audit/REPORT.md`. Branch `ui-redesign`.
