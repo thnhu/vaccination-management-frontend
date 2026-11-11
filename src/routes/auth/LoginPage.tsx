@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { login } from '@/lib/api/auth'
 import { getMyProfile } from '@/lib/api/citizens'
 import { useAuth } from '@/lib/auth/useAuth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
+import FieldError from '@/components/ui/FieldError'
+import { validatePhone, validateRequired } from '@/lib/utils/validators'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import type { UserRole } from '@/lib/types/enums'
 import AuthLayout from '@/components/layout/AuthLayout'
@@ -15,9 +17,26 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [errors, setErrors] = useState<{ phone?: string; password?: string }>({})
+  const phoneRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    document.title = 'Đăng nhập – Sổ Tiêm Chủng'
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    const next = {
+      phone: validatePhone(phone) || undefined,
+      password: validateRequired(password, 'mật khẩu') || undefined,
+    }
+    setErrors(next)
+    if (next.phone || next.password) {
+      setError('')
+      ;(next.phone ? phoneRef : passwordRef).current?.focus()
+      return
+    }
     setError('')
     setLoading(true)
     try {
@@ -49,7 +68,7 @@ export default function LoginPage() {
         </div>
         <div>
           <p className="text-sm font-bold text-gray-900">Sổ Tiêm Chủng</p>
-          <p className="text-sm text-gray-500">Cổng công dân</p>
+          <p className="text-sm text-gray-500">Đăng nhập hệ thống</p>
         </div>
       </div>
 
@@ -71,28 +90,30 @@ export default function LoginPage() {
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+      <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-6">
         <div>
           <label htmlFor="login-phone" className="mb-2 block text-sm font-semibold text-gray-700">
             Số điện thoại
           </label>
-          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-gray-400 px-3.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-600">
+          <div className={`flex min-h-11 items-center gap-3 rounded-lg border px-3.5 ${errors.phone ? 'border-red-700' : 'border-gray-400'} focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-600`}>
             <span className="text-sm font-medium text-gray-500" aria-hidden="true">VN</span>
             <input
               id="login-phone"
+              ref={phoneRef}
+              aria-invalid={errors.phone ? true : undefined}
               autoComplete="tel"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0912 345 678"
               className="min-h-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-gray-500"
-              aria-describedby="login-phone-hint"
-              required
+              aria-describedby={errors.phone ? 'login-phone-err' : 'login-phone-hint'}
             />
           </div>
-          <p id="login-phone-hint" className="mt-1.5 text-sm text-gray-500">
-            Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.
-          </p>
+          <FieldError id="login-phone-err" message={errors.phone} />
+          {!errors.phone && <p id="login-phone-hint" className="mt-1.5 text-sm text-gray-500">
+            Số điện thoại gồm 10–15 chữ số, ví dụ 0912345678.
+          </p>}
         </div>
 
         <div>
@@ -101,13 +122,16 @@ export default function LoginPage() {
           </label>
           <input
             id="login-password"
+            ref={passwordRef}
+            aria-invalid={errors.password ? true : undefined}
+            aria-describedby={errors.password ? 'login-password-err' : undefined}
             autoComplete="current-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-gray-400 px-3.5 py-2 text-sm"
-            required
+            className={`w-full rounded-lg border px-3.5 py-2 text-sm ${errors.password ? 'border-red-700' : 'border-gray-400'}`}
           />
+          <FieldError id="login-password-err" message={errors.password} />
         </div>
 
         <button

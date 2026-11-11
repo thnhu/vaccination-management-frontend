@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { register } from '@/lib/api/auth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
+import FieldError from '@/components/ui/FieldError'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
-import { firstError, validateEmail, validatePassword, validatePhone, validateRequired } from '@/lib/utils/validators'
+import { validateEmail, validatePassword, validatePhone, validateRequired } from '@/lib/utils/validators'
 import AuthLayout from '@/components/layout/AuthLayout'
 
 export default function RegisterPage() {
@@ -11,6 +12,12 @@ export default function RegisterPage() {
   const [form, setForm] = useState({ phone: '', password: '', fullName: '', email: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({})
+
+  useEffect(() => {
+    document.title = 'Đăng ký – Sổ Tiêm Chủng'
+  }, [])
 
   function onChange(e: React.ChangeEvent<HTMLInputElement>) {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
@@ -18,14 +25,17 @@ export default function RegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const invalid = firstError(
-      validateRequired(form.fullName, 'họ và tên'),
-      validatePhone(form.phone),
-      validatePassword(form.password),
-      validateEmail(form.email),
-    )
-    if (invalid) {
-      setError(invalid)
+    const found: Record<string, string> = {
+      fullName: validateRequired(form.fullName, 'họ và tên'),
+      phone: validatePhone(form.phone),
+      password: validatePassword(form.password),
+      email: validateEmail(form.email),
+    }
+    const invalidFields = Object.keys(found).filter((k) => found[k])
+    setErrors(found)
+    if (invalidFields.length > 0) {
+      setError('')
+      inputRefs.current[invalidFields[0]]?.focus()
       return
     }
     setError('')
@@ -52,7 +62,7 @@ export default function RegisterPage() {
     { name: 'email',     label: 'Email (tùy chọn)',    type: 'email',    required: false },
   ] as const
   const hints: Record<string, string> = {
-    phone: 'Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.',
+    phone: 'Số điện thoại gồm 10–15 chữ số, ví dụ 0912345678.',
     password: 'Tối thiểu 8 ký tự.',
   }
 
@@ -65,7 +75,7 @@ export default function RegisterPage() {
         </div>
         <div>
           <p className="text-sm font-bold text-gray-900">Sổ Tiêm Chủng</p>
-          <p className="text-sm text-gray-500">Cổng công dân</p>
+          <p className="text-sm text-gray-500">Đăng ký tài khoản</p>
         </div>
       </div>
 
@@ -82,8 +92,8 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
-        {fields.map(({ name, label, type, required }) => (
+      <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-6">
+        {fields.map(({ name, label, type }) => (
           <div key={name}>
             <label htmlFor={`reg-${name}`} className="mb-2 block text-sm font-semibold text-gray-700">
               {label}
@@ -95,11 +105,13 @@ export default function RegisterPage() {
               type={type}
               value={form[name]}
               onChange={onChange}
-              required={required}
-              aria-describedby={hints[name] ? `reg-${name}-hint` : undefined}
-              className="w-full rounded-lg border border-gray-400 px-3.5 py-2 text-sm"
+              ref={(el) => { inputRefs.current[name] = el }}
+              aria-invalid={errors[name] ? true : undefined}
+              aria-describedby={errors[name] ? `reg-${name}-err` : hints[name] ? `reg-${name}-hint` : undefined}
+              className={`w-full rounded-lg border px-3.5 py-2 text-sm ${errors[name] ? 'border-red-700' : 'border-gray-400'}`}
             />
-            {hints[name] && (
+            <FieldError id={`reg-${name}-err`} message={errors[name]} />
+            {!errors[name] && hints[name] && (
               <p id={`reg-${name}-hint`} className="mt-1.5 text-sm text-gray-500">
                 {hints[name]}
               </p>
