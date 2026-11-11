@@ -1,11 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ArrowLeft, IdCard } from 'lucide-react'
 import { getTodayAppointments } from '@/lib/api/appointments'
 import type { AppointmentSummary } from '@/lib/types/appointment'
 import { formatDateVN } from '@/lib/utils/dateUtils'
 import StatusBadge from '@/components/domain/StatusBadge'
 import { useRecordFlow } from './recordFlowStorage'
+import FlowSteps from './FlowSteps'
+import ErrorBanner from '@/components/ui/ErrorBanner'
 import LoadingState from '@/components/ui/LoadingState'
+
+const primaryBtn =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700'
+const secondaryBtn =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
 
 export default function VerifyPatientStep({ appointmentId }: { appointmentId: number }) {
   const navigate = useNavigate()
@@ -13,86 +21,134 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
   const [appointment, setLocalAppointment] = useState<AppointmentSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [retryable, setRetryable] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [checked, setChecked] = useState(false)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    document.title = 'Ghi nhận tiêm – Bước 1: Xác minh bệnh nhân – Sổ Tiêm Chủng'
+  }, [])
 
   useEffect(() => {
     if (!appointmentId) {
       navigate('/staff/queue', { replace: true })
       return
     }
+    setLoading(true)
+    setError('')
     getTodayAppointments()
       .then((list) => {
         const found = list.find((a) => a.id === appointmentId)
         if (!found) {
-          setError('Không tìm thấy lịch hẹn này trong danh sách hôm nay — có thể đã được xử lý.')
+          setRetryable(false)
+          setError('Không tìm thấy lịch hẹn này trong danh sách hôm nay. Có thể lịch hẹn đã được xử lý.')
         } else {
           setLocalAppointment(found)
         }
       })
-      .catch(() => setError('Không thể tải thông tin lịch hẹn. Vui lòng thử lại.'))
+      .catch(() => {
+        setRetryable(true)
+        setError('Không tải được thông tin lịch hẹn. Kiểm tra kết nối mạng rồi thử lại.')
+      })
       .finally(() => setLoading(false))
-  }, [appointmentId, navigate])
+  }, [appointmentId, navigate, reloadKey])
+
+  // Entering a step: put screen-reader / keyboard focus on its heading.
+  useEffect(() => {
+    if (!loading) headingRef.current?.focus()
+  }, [loading])
 
   function handleConfirm() {
-    if (!appointment) return
+    if (!appointment || !checked) return
     setAppointment(appointment)
     setStep(2)
   }
 
   return (
-    <div className="max-w-lg">
-      <p className="text-sm font-semibold text-primary-600">Bước 1/3</p>
-      <h1 className="mt-1 text-2xl font-bold text-gray-900">Xác minh bệnh nhân</h1>
+    <div className="max-w-2xl">
+      <FlowSteps current={1} />
+      <h1 ref={headingRef} tabIndex={-1} className="mt-5 text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">
+        Xác minh bệnh nhân
+      </h1>
 
       {loading && (
-        <div className="mt-5 space-y-3">
-          <LoadingState />
+        <div className="mt-5">
+          <LoadingState label="Đang tải lịch hẹn…" rows={1} />
         </div>
       )}
 
       {error && (
-        <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
-          {error}
+        <div className="mt-5">
+          <ErrorBanner message={error} onRetry={retryable ? () => setReloadKey((k) => k + 1) : undefined} />
           <button
+            type="button"
             onClick={() => navigate('/staff/queue')}
-            className="mt-2 block font-medium text-primary-600 hover:underline"
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary-600 hover:underline"
           >
-            ← Về danh sách hôm nay
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+            Về danh sách hôm nay
           </button>
         </div>
       )}
 
       {!loading && !error && appointment && (
         <>
-          <div className="mt-5 rounded-xl border border-gray-200 bg-white p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <span className="font-mono text-xs uppercase tracking-widest text-gray-500">
-                APPOINTMENT #{appointment.id}
-              </span>
+          <section aria-label="Thông tin lịch hẹn" className="mt-5 rounded-xl border border-gray-200 bg-white p-4 lg:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <p className="text-lg font-semibold text-gray-900">{appointment.vaccineName}</p>
               <StatusBadge status={appointment.status} />
             </div>
-            <p className="mt-3 text-lg font-bold text-gray-900">{appointment.vaccineName}</p>
-            <p className="mt-1 text-sm text-gray-500">
-              {appointment.facilityName} · Ngày hẹn {formatDateVN(appointment.preferredDate)}
+            <dl className="mt-3 space-y-1 text-base">
+              <div className="flex gap-2">
+                <dt className="text-gray-500">Lịch hẹn số</dt>
+                <dd className="font-medium text-gray-900">{appointment.id}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="text-gray-500">Cơ sở</dt>
+                <dd className="font-medium text-gray-900">{appointment.facilityName}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="text-gray-500">Ngày hẹn</dt>
+                <dd className="font-medium text-gray-900">{formatDateVN(appointment.preferredDate)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div role="note" className="mt-4 flex items-start gap-3 rounded-xl border border-warning-line bg-warning-soft p-4 text-base text-gray-900">
+            <IdCard size={22} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
+            <p>
+              <span className="font-semibold text-warning">Đối chiếu trực tiếp trước khi xác nhận.</span> Kiểm tra
+              CMND/CCCD và họ tên của người đến tiêm. Hệ thống chưa hiển thị tên công dân trong danh sách hôm nay.
             </p>
           </div>
 
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
-            Vui lòng đối chiếu thông tin bệnh nhân trực tiếp (CMND/CCCD, tên) trước khi xác nhận — hệ thống hiện chưa
-            trả về tên công dân ở danh sách hôm nay.
-          </div>
+          <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3 text-base text-gray-900">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-primary-600"
+            />
+            <span>Tôi đã đối chiếu CMND/CCCD và họ tên của người đến tiêm.</span>
+          </label>
 
-          <div className="mt-6 flex gap-3">
-            <button
-              onClick={() => navigate('/staff/queue')}
-              className="flex-1 rounded-xl border border-gray-300 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              ← Quay lại
+          <p id="verify-hint" role="status" className="mt-4 text-sm text-gray-500">
+            {!checked ? 'Tick vào ô đối chiếu ở trên để tiếp tục.' : ''}
+          </p>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={() => navigate('/staff/queue')} className={secondaryBtn}>
+              <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+              Quay lại
             </button>
             <button
+              type="button"
               onClick={handleConfirm}
-              className="flex-1 rounded-xl bg-primary-600 py-3 text-sm font-semibold text-white hover:bg-primary-700"
+              aria-disabled={!checked}
+              aria-describedby="verify-hint"
+              className={`${primaryBtn} ${!checked ? 'cursor-not-allowed bg-gray-200 text-gray-500 hover:bg-gray-200' : ''}`}
             >
-              Xác nhận đúng bệnh nhân →
+              Xác nhận đúng bệnh nhân
             </button>
           </div>
         </>

@@ -1,105 +1,140 @@
+import { Ban, Check, Clock, TriangleAlert, Package, Star, type LucideIcon } from 'lucide-react'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
 import { formatDateVN } from '@/lib/utils/dateUtils'
-import StatusBadge from './StatusBadge'
+import { todayLocal } from '@/lib/utils/validators'
+import StatusBadge, { Badge } from './StatusBadge'
 
 interface Props {
   batch: VaccineBatchResponse
   selectable?: boolean
   selected?: boolean
   onSelect?: (batch: VaccineBatchResponse) => void
+  /** Earliest-expiry usable batch: "use this one first". */
   fefo?: boolean
+  /** Radio group name when `selectable` (all cards in one group share it). */
+  groupName?: string
 }
 
 const CARD_STYLE: Record<string, string> = {
-  ACTIVE:    'border-green-200 bg-green-50',
-  EXPIRED:   'border-amber-200 bg-amber-50',
-  RECALLED:  'border-red-200 bg-red-50',
-  DEPLETED:  'border-gray-200 bg-gray-50',
+  ACTIVE:   'border-gray-200 bg-white',
+  EXPIRED:  'border-danger-line bg-danger-soft/40',
+  RECALLED: 'border-danger-line bg-danger-soft/40',
+  DEPLETED: 'border-gray-200 bg-gray-50',
 }
 
 const BAR_COLOR: Record<string, string> = {
-  ACTIVE:    'bg-green-500',
-  EXPIRED:   'bg-amber-400',
-  RECALLED:  'bg-red-400',
-  DEPLETED:  'bg-gray-300',
+  ACTIVE:   'bg-primary-600',
+  EXPIRED:  'bg-danger',
+  RECALLED: 'bg-danger',
+  DEPLETED: 'bg-gray-400',
 }
 
-export default function BatchCard({ batch, selectable, selected, onSelect, fefo }: Props) {
-  const unavailable = batch.status !== 'ACTIVE' || batch.remaining === 0
-  const pct = batch.quantity > 0 ? (batch.remaining / batch.quantity) * 100 : 0
-  const expiredSoon = batch.status === 'ACTIVE' && new Date(batch.expiryDate) <= new Date(Date.now() + 30 * 86400000)
-
+function Note({ Icon, className, children }: { Icon: LucideIcon; className: string; children: React.ReactNode }) {
   return (
+    <p className={`flex items-start gap-2 text-base font-medium ${className}`}>
+      <Icon size={18} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  )
+}
+
+// yyyy-mm-dd -> local midnight (new Date('yyyy-mm-dd') is UTC and can be a day off).
+function localDay(d: string): number {
+  const [y, m, day] = d.slice(0, 10).split('-').map(Number)
+  return new Date(y, m - 1, day).getTime()
+}
+
+export default function BatchCard({ batch, selectable, selected, onSelect, fefo, groupName = 'batch' }: Props) {
+  // BE leaves past-expiry batches ACTIVE (C15): treat a past expiry date as EXPIRED here too.
+  const pastExpiry = batch.expiryDate.slice(0, 10) < todayLocal()
+  const status = batch.status === 'ACTIVE' && pastExpiry ? 'EXPIRED' : batch.status
+  const unavailable = status !== 'ACTIVE' || batch.remaining === 0
+  const pct = batch.quantity > 0 ? (batch.remaining / batch.quantity) * 100 : 0
+  const daysLeft = Math.round((localDay(batch.expiryDate) - localDay(todayLocal())) / 86400000)
+  const expiredSoon = status === 'ACTIVE' && daysLeft >= 0 && daysLeft <= 30
+  const canSelect = !!selectable && !unavailable
+
+  const body = (
     <div
-      onClick={() => !unavailable && selectable && onSelect?.(batch)}
-      className={`rounded-xl border p-5 transition-all
-        ${CARD_STYLE[batch.status] ?? 'border-gray-200 bg-white'}
-        ${selectable && !unavailable ? 'cursor-pointer hover:shadow-md' : ''}
-        ${selectable && unavailable ? 'cursor-not-allowed opacity-60' : ''}
-        ${selected ? 'ring-2 ring-blue-400 ring-offset-1' : ''}
-      `}
+      className={`rounded-xl border p-4 lg:p-5 ${
+        selected
+          ? 'border-primary-600 bg-primary-50 outline outline-2 outline-primary-600'
+          : (CARD_STYLE[status] ?? 'border-gray-200 bg-white')
+      }`}
     >
-      {/* Header row */}
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-xs font-semibold uppercase tracking-wide text-gray-500">
-          {batch.batchNumber}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p className="text-lg font-semibold tabular-nums text-gray-900">Lô {batch.batchNumber}</p>
+        <span className="flex flex-wrap items-center gap-2">
+          {selected && <Badge label="Đã chọn" tone="info" Icon={Check} />}
+          <StatusBadge status={status} />
         </span>
-        <StatusBadge status={batch.status} />
       </div>
 
-      {/* Vaccine info */}
+      <p className="mt-1 text-base text-gray-900">{batch.vaccineName}</p>
+      <p className="text-base text-gray-500">
+        {[batch.manufacturerName, batch.supplierName ? `Nhà cung cấp: ${batch.supplierName}` : null]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+
       <div className="mt-3">
-        <p className="text-lg font-bold text-gray-900">{batch.vaccineName}</p>
-        <p className="text-sm text-gray-500">
-          {[batch.manufacturerName, batch.supplierName ? `NCC: ${batch.supplierName}` : null]
-            .filter(Boolean).join(' · ')}
-        </p>
-      </div>
-
-      {/* Remaining */}
-      <div className="mt-4">
-        <div className="flex items-center justify-between text-sm text-gray-500">
-          <span>Còn lại</span>
-          <span className="font-bold text-gray-900">{batch.remaining} / {batch.quantity}</span>
+        <div className="flex items-center justify-between text-base">
+          <span className="text-gray-500">Còn lại</span>
+          <span className="font-semibold text-gray-900">
+            {batch.remaining} / {batch.quantity} liều
+          </span>
         </div>
-        <div className="mt-1.5 h-1.5 w-full rounded-full bg-gray-200">
-          <div
-            className={`h-1.5 rounded-full transition-all ${BAR_COLOR[batch.status] ?? 'bg-gray-300'}`}
-            style={{ width: `${pct}%` }}
-          />
+        <div className="mt-1.5 h-2 w-full rounded-full bg-gray-200" aria-hidden="true">
+          <div className={`h-2 rounded-full ${BAR_COLOR[status] ?? 'bg-gray-400'}`} style={{ width: `${pct}%` }} />
         </div>
       </div>
 
-      {/* Expiry */}
-      <div className="mt-3 flex items-center justify-between text-sm text-gray-500">
-        <span>Hạn dùng</span>
-        <span className={`font-bold ${expiredSoon || batch.status === 'EXPIRED' ? 'text-red-500' : 'text-gray-900'}`}>
-          {formatDateVN(batch.expiryDate)}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-base">
+        <span className="text-gray-500">Hạn dùng</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <span className={`text-lg font-semibold ${status === 'EXPIRED' ? 'text-danger' : 'text-gray-900'}`}>
+            {formatDateVN(batch.expiryDate)}
+          </span>
+          {expiredSoon && <Badge label="Sắp hết hạn" tone="warning" Icon={Clock} />}
         </span>
       </div>
 
-      {/* Footer message */}
-      <div className="mt-4 border-t border-current/10 pt-3 text-xs">
-        {batch.status === 'ACTIVE' && fefo && (
-          <p className="font-medium text-green-700">↓ Ưu tiên FEFO — hạn gần nhất</p>
-        )}
-        {batch.status === 'EXPIRED' && (
-          <p className="font-medium text-amber-700">⚠ Hết hạn — không được sử dụng</p>
-        )}
-        {batch.status === 'RECALLED' && (
-          <>
-            <p className="font-medium text-red-700">⊖ Đã thu hồi — chặn mọi quầy tiêm</p>
-            {batch.recalledAt && (
-              <p className="mt-1 font-mono text-red-500">
-                recalled_by: {batch.facilityName} · {formatDateVN(batch.recalledAt)}
-              </p>
-            )}
-          </>
-        )}
-        {batch.status === 'DEPLETED' && (
-          <p className="text-gray-500">○ Đã dùng hết — remaining = 0</p>
-        )}
-      </div>
+      {(fefo && status === 'ACTIVE') || status !== 'ACTIVE' ? (
+        <div className="mt-3 space-y-1 border-t border-gray-200 pt-3">
+          {status === 'ACTIVE' && fefo && (
+            <Note Icon={Star} className="text-primary-700">Hạn gần nhất, nên dùng lô này trước</Note>
+          )}
+          {status === 'EXPIRED' && (
+            <Note Icon={TriangleAlert} className="text-danger">Đã hết hạn, không được sử dụng</Note>
+          )}
+          {status === 'RECALLED' && (
+            <Note Icon={Ban} className="text-danger">
+              Đã thu hồi, không được sử dụng
+              {batch.recalledAt && <span className="font-normal"> (ngày {formatDateVN(batch.recalledAt)})</span>}
+            </Note>
+          )}
+          {status === 'DEPLETED' && <Note Icon={Package} className="text-gray-700">Đã dùng hết</Note>}
+        </div>
+      ) : null}
     </div>
+  )
+
+  if (!selectable) return body
+
+  // Selectable cards are a real radio group: keyboard (arrows), screen-reader state, 44px+ target.
+  return (
+    <label className={`block ${canSelect ? 'cursor-pointer' : 'cursor-not-allowed'}`}>
+      <input
+        type="radio"
+        name={groupName}
+        className="peer sr-only"
+        checked={!!selected}
+        disabled={!canSelect}
+        onChange={() => canSelect && onSelect?.(batch)}
+      />
+      <span className="block rounded-xl peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-600">
+        {body}
+      </span>
+    </label>
   )
 }
