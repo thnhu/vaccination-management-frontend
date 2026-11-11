@@ -52,17 +52,17 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 ## 3. Chữ
 
 - **Font: Be Vietnam Pro** (OFL), một họ duy nhất, tự host qua `@fontsource/be-vietnam-pro` (subset `latin` + `vietnamese`, độ đậm 400/500/600/700). Thiết kế riêng cho tiếng Việt nên dấu không bị chồng/lệch. Không dùng monospace; số lô, mã dùng `tabular-nums`.
-- Cỡ nền: `html` = 16px (đã bỏ 112.5%). Thang chữ tự định nghĩa, **nội dung ≥ 16px**:
+- Cỡ nền: `html` = 16px. Đối tượng chính là người dùng phổ thông (không ưu tiên người cao tuổi), nên thang chữ vừa phải: **nội dung 16px, chữ phụ ≥ 14px**:
 
 | Token | Cỡ | Line-height | Dùng cho |
 |---|---|---|---|
-| `text-xs` | 14px | 1.45 | **chỉ** thông tin phụ không quan trọng (ví dụ ghi chú pháp lý); không dùng cho ngày, tên, lô, trạng thái |
-| `text-sm` | 16px | 1.55 | chữ nội dung nhỏ, nhãn form, chip |
-| `text-base` | 18px | 1.6 | chữ nội dung mặc định |
-| `text-lg` | 20px | 1.5 | tên vắc xin trong dose row, tiêu đề thẻ |
-| `text-xl` | 24px | 1.35 | tiêu đề khối |
-| `text-2xl` | 28px | 1.25 | tiêu đề trang (mobile) |
-| `text-3xl` | 34px | 1.2 | tiêu đề trang (desktop), số lớn |
+| `text-xs` | 13px | 1.45 | **chỉ** ghi chú pháp lý/không quan trọng; không dùng cho ngày, tên, lô, trạng thái |
+| `text-sm` | 14px | 1.5 | nhãn form, chip, badge, chữ phụ |
+| `text-base` | 16px | 1.6 | chữ nội dung mặc định, ô nhập |
+| `text-lg` | 17px | 1.5 | tên vắc xin trong dose row, tiêu đề thẻ |
+| `text-xl` | 20px | 1.4 | tiêu đề khối |
+| `text-2xl` | 24px | 1.3 | tiêu đề trang (mobile) |
+| `text-3xl` | 28px | 1.25 | tiêu đề trang (desktop), số lớn |
 
 - Độ đậm: nội dung 400; nhãn/nhấn 500–600; tiêu đề 600–700. Tiêu đề viết hoa chữ đầu (sentence case); **không** IN HOA tracking rộng.
 - Độ dài dòng ≤ 70 ký tự trong đoạn văn.
@@ -87,8 +87,8 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 
 ## 6. Quy tắc component
 
-- **Dose row (dòng ghi tiêm)** — hàng/thẻ: cột trái là ngày (`dd/mm`, năm nhỏ bên dưới), giữa là tên vắc xin (`text-lg` 600), dưới là "Mũi 1 · Lô … · Cơ sở" (16px, `gray-500`), phải là badge trạng thái. Trên mobile xếp dọc: ngày + badge trên cùng một dòng, tên vắc xin dòng kế.
-- **Badge trạng thái** — chip tròn, icon 16px + chữ 16px/500, nền và viền theo bảng màu §2. Không xuống dòng (`whitespace-nowrap`); nếu hẹp thì badge xuống dưới thay vì co chữ. Bộ trạng thái chuẩn: *Đã tiêm, Đã đặt lịch, Sắp đến hạn, Quá hạn, Đã hủy, Hợp lệ, Vô hiệu, Đã thu hồi, Đang hoạt động*.
+- **Dose row (dòng ghi tiêm)** — hàng/thẻ: cột trái là ngày (`dd/mm`, năm nhỏ bên dưới), giữa là tên vắc xin (`text-lg` 600), dưới là "Mũi 1 · Lô … · Cơ sở" (14–16px, `gray-500`), phải là badge trạng thái. Trên mobile xếp dọc: ngày + badge trên cùng một dòng, tên vắc xin dòng kế.
+- **Badge trạng thái** — chip tròn, icon 16px + chữ 14px/500, nền và viền theo bảng màu §2. Không xuống dòng (`whitespace-nowrap`); nếu hẹp thì badge xuống dưới thay vì co chữ. Bộ trạng thái chuẩn: *Đã tiêm, Đã đặt lịch, Sắp đến hạn, Quá hạn, Đã hủy, Hợp lệ, Vô hiệu, Đã thu hồi, Đang hoạt động*.
 - **Thẻ** — nền trắng, viền `gray-200`, bo 14px, padding 16 (mobile) / 24 (desktop), không bóng. Tiêu đề thẻ ≤ 1 dòng; hành động chính của thẻ ở dưới, đủ 44px.
 - **Danh sách vs bảng** — dữ liệu ≤ 5 cột trên desktop dùng bảng; **trên mobile luôn chuyển thành thẻ/dose row**, không cuộn ngang.
 - **Bề rộng** — card đăng nhập/đăng ký tối đa **384px** (`max-w-sm`) đặt ở nửa phải, nửa trái là hình minh họa **ghim cố định** (sticky) khi cuộn; nội dung form khác tối đa **448px**; trang nội dung chính tối đa 1120px; không bao giờ để ô nhập hay nút rộng theo cả màn hình desktop.
@@ -109,7 +109,7 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 ## 8. Khả năng truy cập (bắt buộc)
 
 - Tương phản chữ ≥ 4.5:1 (chữ lớn ≥ 3:1), thành phần UI ≥ 3:1 — đã kiểm cho toàn bộ cặp ở §2.
-- Chữ nội dung ≥ 16px; vùng bấm ≥ 44×44px, khoảng cách giữa hai vùng bấm ≥ 8px.
+- Chữ nội dung 16px, chữ phụ ≥ 14px; vùng bấm ≥ 44×44px, khoảng cách giữa hai vùng bấm ≥ 8px.
 - Không dùng màu làm tín hiệu duy nhất (§2 bảng trạng thái).
 - Điều hướng bàn phím đầy đủ, thứ tự Tab theo thứ tự đọc, focus luôn nhìn thấy.
 - `lang="vi"`, mọi input có `label`, ảnh có `alt` (ảnh trang trí `alt=""`), phản hồi động dùng `aria-live`.
