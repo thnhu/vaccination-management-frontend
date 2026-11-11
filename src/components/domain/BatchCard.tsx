@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Ban, Check, Clock, TriangleAlert, Package, Star, type LucideIcon } from 'lucide-react'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
 import { formatDateVN } from '@/lib/utils/dateUtils'
@@ -13,6 +14,8 @@ interface Props {
   fefo?: boolean
   /** Radio group name when `selectable` (all cards in one group share it). */
   groupName?: string
+  /** Extra action row pinned to the bottom of the card (e.g. a recall button). */
+  footer?: ReactNode
 }
 
 const CARD_STYLE: Record<string, string> = {
@@ -25,7 +28,7 @@ const CARD_STYLE: Record<string, string> = {
 const BAR_COLOR: Record<string, string> = {
   ACTIVE:   'bg-primary-600',
   EXPIRED:  'bg-danger',
-  RECALLED: 'bg-danger',
+  RECALLED: 'bg-gray-400',
   DEPLETED: 'bg-gray-400',
 }
 
@@ -44,7 +47,7 @@ function localDay(d: string): number {
   return new Date(y, m - 1, day).getTime()
 }
 
-export default function BatchCard({ batch, selectable, selected, onSelect, fefo, groupName = 'batch' }: Props) {
+export default function BatchCard({ batch, selectable, selected, onSelect, fefo, groupName = 'batch', footer }: Props) {
   // BE leaves past-expiry batches ACTIVE (C15): treat a past expiry date as EXPIRED here too.
   const pastExpiry = batch.expiryDate.slice(0, 10) < todayLocal()
   const status = batch.status === 'ACTIVE' && pastExpiry ? 'EXPIRED' : batch.status
@@ -56,7 +59,7 @@ export default function BatchCard({ batch, selectable, selected, onSelect, fefo,
 
   const body = (
     <div
-      className={`rounded-xl border p-4 lg:p-5 ${
+      className={`flex h-full flex-col rounded-xl border p-4 lg:p-5 ${
         selected
           ? 'border-primary-600 bg-primary-50 outline outline-2 outline-primary-600'
           : (CARD_STYLE[status] ?? 'border-gray-200 bg-white')
@@ -116,6 +119,8 @@ export default function BatchCard({ batch, selectable, selected, onSelect, fefo,
           {status === 'DEPLETED' && <Note Icon={Package} className="text-gray-700">Đã dùng hết</Note>}
         </div>
       ) : null}
+
+      {footer && <div className="mt-auto pt-4">{footer}</div>}
     </div>
   )
 
