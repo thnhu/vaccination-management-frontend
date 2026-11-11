@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, CalendarCheck, CheckCircle2, Info, TriangleAlert } from 'lucide-react'
 import { getVaccine } from '@/lib/api/vaccines'
 import { getAllFacilities, type FacilityResponse } from '@/lib/api/facilities'
 import { getRecommendations, type RecommendationItem } from '@/lib/api/advisor'
@@ -13,6 +14,7 @@ import { formatDateVN, toInputDate } from '@/lib/utils/dateUtils'
 import { apiErrorMessage, getApiErrorCode } from '@/lib/utils/errorMessages'
 import { todayLocal } from '@/lib/utils/validators'
 import ErrorBanner from '@/components/ui/ErrorBanner'
+import FieldError from '@/components/ui/FieldError'
 import LoadingState from '@/components/ui/LoadingState'
 
 type PageError =
@@ -22,6 +24,32 @@ type PageError =
   | { type: 'series_done' }
   | { type: 'race_condition' }
   | { type: 'generic'; message: string }
+
+const primaryBtn =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+const secondaryBtn =
+  'inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
+const linkBtn = 'inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary-600 hover:underline'
+
+const NOTICE = {
+  danger:  'border-danger-line bg-danger-soft text-danger',
+  info:    'border-info-line bg-info-soft text-info',
+  warning: 'border-warning-line bg-warning-soft text-warning',
+}
+
+// Icon + title + (optional) next step. Colour is never the only signal.
+function Notice({ tone, title, children }: { tone: keyof typeof NOTICE; title: string; children?: ReactNode }) {
+  const Icon = tone === 'info' ? Info : TriangleAlert
+  return (
+    <div role="alert" className={`flex items-start gap-3 rounded-xl border p-4 ${NOTICE[tone]}`}>
+      <Icon size={22} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <div className="min-w-0 text-base">
+        <p className="font-semibold">{title}</p>
+        {children}
+      </div>
+    </div>
+  )
+}
 
 export default function BookAppointment() {
   const navigate = useNavigate()
@@ -36,6 +64,7 @@ export default function BookAppointment() {
   const [completedDoses, setCompletedDoses] = useState<{ doseNumber: number; administeredAt: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [selectedFacilityId, setSelectedFacilityId] = useState<number | null>(null)
   const [selectedDate, setSelectedDate] = useState('')
@@ -44,12 +73,25 @@ export default function BookAppointment() {
   const [submitError, setSubmitError] = useState<PageError | null>(null)
   const [success, setSuccess] = useState<AppointmentResponse | null>(null)
 
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    document.title = 'Đặt lịch tiêm – Sổ Tiêm Chủng'
+  }, [])
+
+  // Move focus to the error so keyboard/screen-reader users notice it (DESIGN.md §6).
+  useEffect(() => {
+    if (submitError) errorRef.current?.focus()
+  }, [submitError])
+
   useEffect(() => {
     if (!vaccineId) {
       navigate('/citizen/vaccines', { replace: true })
       return
     }
 
+    setLoading(true)
+    setLoadError('')
     Promise.all([
       getVaccine(vaccineId),
       getRecommendations(),
@@ -69,14 +111,15 @@ export default function BookAppointment() {
           validForVaccine.map((r) => ({ doseNumber: r.doseNumber, administeredAt: r.administeredAt })),
         )
       })
-      .catch(() => setLoadError('Không thể tải dữ liệu. Vui lòng thử lại.'))
+      .catch(() => setLoadError('Không tải được thông tin đặt lịch. Kiểm tra kết nối mạng rồi thử lại.'))
       .finally(() => setLoading(false))
-  }, [vaccineId, userId, navigate])
+  }, [vaccineId, userId, navigate, reloadKey])
 
   const earliestDate = recommendation?.earliestDate
   const seriesCompleted = recommendation?.status === 'SERIES_COMPLETED'
   // earliestDate from BE is a date; never allow before today (local) — BE rejects past dates with 500 (C11)
   const minDate = earliestDate && toInputDate(earliestDate) > todayLocal() ? toInputDate(earliestDate) : todayLocal()
+  const dateTooEarly = selectedDate !== '' && selectedDate < minDate
   const canSubmit = selectedFacilityId !== null && selectedDate !== '' && selectedDate >= minDate && !submitting
 
   async function handleSubmit() {
@@ -103,20 +146,20 @@ export default function BookAppointment() {
   /* ── Loading ── */
   if (loading) {
     return (
-      <LoadingState />
+      <div className="mx-auto max-w-md">
+        <LoadingState label="Đang tải thông tin đặt lịch…" rows={3} />
+      </div>
     )
   }
 
   if (loadError) {
     return (
-      <div className="max-w-md mx-auto">
-        <ErrorBanner message={loadError} />
-        <button
-          onClick={() => navigate('/citizen/vaccines')}
-          className="mt-4 text-sm text-primary-600 hover:underline"
-        >
-          ← Quay lại danh sách vaccine
-        </button>
+      <div className="mx-auto max-w-md">
+        <ErrorBanner message={loadError} onRetry={() => setReloadKey((k) => k + 1)} />
+        <Link to="/citizen/vaccines" className={`${linkBtn} mt-4`}>
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          Quay lại danh sách vắc xin
+        </Link>
       </div>
     )
   }
@@ -124,44 +167,40 @@ export default function BookAppointment() {
   /* ── Success screen ── */
   if (success) {
     return (
-      <div className="max-w-md mx-auto">
-        <div className="rounded-2xl border border-green-200 bg-green-50 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-600 text-white text-3xl">
-            ✓
-          </div>
-          <h2 className="text-xl font-bold text-green-800">Đặt lịch thành công!</h2>
-          <p className="mt-1 text-sm text-green-600">Lịch hẹn của bạn đã được ghi nhận.</p>
+      <div className="mx-auto max-w-md">
+        <div role="status" className="rounded-xl border border-success-line bg-success-soft p-6 text-center">
+          <CheckCircle2 size={44} strokeWidth={1.75} className="mx-auto text-success" aria-hidden="true" />
+          <h1 className="mt-3 text-2xl font-bold text-success">Đặt lịch thành công</h1>
+          <p className="mt-1 text-base text-gray-700">Lịch hẹn của bạn đã được ghi nhận.</p>
         </div>
 
-        <div className="mt-4 rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
+        <dl className="mt-4 divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
           {(
             [
-              ['Vaccine', success.vaccineName],
+              ['Vắc xin', success.vaccineName],
               ['Cơ sở', success.facilityName],
               ['Ngày hẹn', formatDateVN(success.preferredDate)],
-              ['Trạng thái', 'Đã đặt lịch'],
             ] as [string, string][]
           ).map(([label, value]) => (
-            <div key={label} className="flex justify-between px-5 py-3 text-sm">
-              <span className="text-gray-500">{label}</span>
-              <span className="font-medium text-gray-900">{value}</span>
+            <div key={label} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:justify-between sm:gap-4">
+              <dt className="text-sm text-gray-500">{label}</dt>
+              <dd className="text-base font-semibold text-gray-900 sm:text-right">{value}</dd>
             </div>
           ))}
-        </div>
+          <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <dt className="text-sm text-gray-500">Trạng thái</dt>
+            <dd>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-info-line bg-info-soft px-3 py-1 text-sm font-medium text-info">
+                <CalendarCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+                Đã đặt lịch
+              </span>
+            </dd>
+          </div>
+        </dl>
 
-        <div className="mt-6 flex gap-3">
-          <button
-            onClick={() => navigate('/citizen')}
-            className="flex-1 rounded-xl bg-primary-600 py-3 text-sm font-semibold text-white hover:bg-primary-700"
-          >
-            Về trang chủ
-          </button>
-          <button
-            onClick={() => navigate('/citizen/appointments')}
-            className="flex-1 rounded-xl border border-gray-300 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-          >
-            Xem lịch hẹn
-          </button>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Link to="/citizen/appointments" className={primaryBtn}>Xem lịch hẹn</Link>
+          <Link to="/citizen" className={secondaryBtn}>Về trang chủ</Link>
         </div>
       </div>
     )
@@ -169,176 +208,183 @@ export default function BookAppointment() {
 
   /* ── Main form ── */
   return (
-    <div className="max-w-md mx-auto space-y-6">
-      <button
-        onClick={() => navigate('/citizen/vaccines')}
-        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900"
-      >
-        ← Chọn vaccine khác
-      </button>
+    <div className="mx-auto max-w-md space-y-6">
+      <Link to="/citizen/vaccines" className={linkBtn}>
+        <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+        Chọn vắc xin khác
+      </Link>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">Đặt lịch tiêm</p>
-        <h1 className="mt-1 text-2xl font-bold text-gray-900">{vaccine?.name}</h1>
+        <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">{vaccine?.name}</h1>
         {vaccine?.diseases?.length ? (
-          <p className="mt-0.5 text-sm text-gray-500">
+          <p className="mt-1 text-base text-gray-500">
             Phòng bệnh: {vaccine.diseases.map((d) => d.name).join(', ')}
           </p>
         ) : null}
       </div>
 
-      {/* Dose context stepper */}
       {vaccine?.doseSchedules && vaccine.doseSchedules.length > 0 && (
         <DoseScheduleStepper
           schedules={vaccine.doseSchedules}
           completedDoses={completedDoses}
           earliestDate={earliestDate}
-          vaccineName={vaccine.name}
-          diseaseName={vaccine.diseases?.[0]?.name}
         />
       )}
 
-      {/* Series completed — block form */}
       {seriesCompleted ? (
-        <div className="rounded-xl border border-green-200 bg-green-50 px-5 py-4">
-          <p className="font-semibold text-green-800">Bạn đã hoàn thành toàn bộ phác đồ!</p>
-          <p className="mt-1 text-sm text-green-600">Không cần đặt lịch thêm cho vaccine {vaccine?.name}.</p>
-          <button
-            onClick={() => navigate('/citizen/history')}
-            className="mt-3 text-sm font-medium text-primary-600 hover:underline"
-          >
-            Xem lịch sử tiêm chủng →
-          </button>
+        <div role="status" className="rounded-xl border border-success-line bg-success-soft p-4">
+          <p className="flex items-center gap-2 text-base font-semibold text-success">
+            <CheckCircle2 size={20} strokeWidth={1.75} aria-hidden="true" />
+            Bạn đã hoàn thành toàn bộ phác đồ
+          </p>
+          <p className="mt-1 text-base text-gray-700">Không cần đặt lịch thêm cho {vaccine?.name}.</p>
+          <Link to="/citizen/history" className={`${linkBtn} mt-1`}>Xem lịch sử tiêm chủng</Link>
         </div>
       ) : (
         <>
-          {/* Section 1: Facility */}
-          <section>
-            <h2 className="mb-1 text-sm font-semibold text-gray-900">1. Chọn cơ sở tiêm</h2>
-            <p className="mb-3 text-xs text-gray-500">Chỉ hiển thị cơ sở đang nhận lịch. Cơ sở tạm ngưng đã được ẩn.</p>
+          {/* Step 1: facility */}
+          <fieldset>
+            <legend className="text-lg font-semibold text-gray-900">1. Chọn cơ sở tiêm</legend>
+            <p className="mb-3 mt-0.5 text-sm text-gray-500">Chỉ hiển thị cơ sở đang nhận lịch.</p>
             <div className="space-y-2">
-              {facilities.map((f) => (
-                <label
-                  key={f.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 transition ${
-                    selectedFacilityId === f.id
-                      ? 'border-primary-500 bg-primary-50'
-                      : 'border-gray-200 bg-white hover:border-gray-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="facility"
-                    className="mt-0.5 accent-primary-600"
-                    checked={selectedFacilityId === f.id}
-                    onChange={() => { setSelectedFacilityId(f.id); setSubmitError(null) }}
-                  />
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">{f.name}</p>
-                    <p className="mt-0.5 text-xs text-gray-500">{f.wardName}, {f.provinceName}</p>
-                  </div>
-                </label>
-              ))}
+              {facilities.map((f) => {
+                const selected = selectedFacilityId === f.id
+                return (
+                  <label
+                    key={f.id}
+                    className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border p-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-600 ${
+                      selected ? 'border-primary-600 bg-primary-50' : 'border-gray-400 bg-white hover:bg-gray-100'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="facility"
+                      className="mt-1 h-5 w-5 shrink-0 accent-primary-600"
+                      checked={selected}
+                      onChange={() => { setSelectedFacilityId(f.id); setSubmitError(null) }}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-base font-semibold text-gray-900">{f.name}</span>
+                      <span className="block text-sm text-gray-500">{f.wardName}, {f.provinceName}</span>
+                    </span>
+                  </label>
+                )
+              })}
 
               {facilities.length === 0 && (
-                <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                  Hiện không có cơ sở nào đang nhận lịch.
-                </p>
+                <Notice tone="warning" title="Hiện không có cơ sở nào đang nhận lịch.">
+                  <p className="mt-0.5">Vui lòng quay lại sau.</p>
+                </Notice>
               )}
             </div>
-          </section>
+          </fieldset>
 
-          {/* Section 2: Date */}
-          <section>
-            <h2 className="mb-1 text-sm font-semibold text-gray-900">2. Chọn ngày mong muốn</h2>
-            {earliestDate && (
-              <p className="mb-2.5 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">
-                Đủ điều kiện tiêm từ ngày <strong>{formatDateVN(earliestDate)}</strong>. Các ngày trước sẽ bị khoá.
-              </p>
-            )}
+          {/* Step 2: date */}
+          <div>
+            <label htmlFor="book-date" className="text-lg font-semibold text-gray-900">2. Chọn ngày mong muốn</label>
+            <p id="book-date-hint" className="mb-3 mt-0.5 text-sm text-gray-500">
+              {earliestDate
+                ? `Bạn đủ điều kiện tiêm từ ${formatDateVN(earliestDate)}; các ngày trước đó không chọn được.`
+                : 'Chọn từ hôm nay trở đi.'}{' '}
+              Định dạng ngày/tháng/năm.
+            </p>
             <input
+              id="book-date"
               type="date"
               min={minDate}
               value={selectedDate}
               onChange={(e) => { setSelectedDate(e.target.value); setSubmitError(null) }}
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-100"
+              aria-describedby={dateTooEarly ? 'book-date-hint book-date-error' : 'book-date-hint'}
+              aria-invalid={dateTooEarly || undefined}
+              className="min-h-12 w-full rounded-lg border border-gray-400 bg-white px-4 text-base"
             />
-          </section>
+            {dateTooEarly && (
+              <FieldError id="book-date-error" message={`Chọn ngày từ ${formatDateVN(minDate)} trở đi.`} />
+            )}
+            {selectedDate !== '' && !dateTooEarly && (
+              <p className="mt-2 text-sm text-gray-500">
+                Ngày đã chọn: <span className="font-semibold text-gray-900">{formatDateVN(selectedDate)}</span>
+              </p>
+            )}
+          </div>
 
-          {/* Inline error */}
           {submitError && (
-            <div
-              className={`rounded-xl px-5 py-4 text-sm ${
-                submitError.type === 'existing_appt'
-                  ? 'border border-blue-200 bg-blue-50'
-                  : submitError.type === 'race_condition'
-                  ? 'border border-orange-200 bg-orange-50'
-                  : 'border border-red-200 bg-red-50'
-              }`}
-            >
+            <div ref={errorRef} tabIndex={-1} className="focus:outline-none">
               {submitError.type === 'slot_full' && (
-                <>
-                  <p className="font-semibold text-red-800">Ngày này đã hết chỗ tại cơ sở đã chọn.</p>
-                  <p className="mt-1 text-red-600">Vui lòng chọn ngày khác hoặc cơ sở khác.</p>
+                <Notice tone="danger" title="Ngày này đã hết chỗ tại cơ sở đã chọn.">
+                  <p className="mt-0.5">Vui lòng chọn ngày khác hoặc cơ sở khác.</p>
                   <button
+                    type="button"
                     onClick={() => { setSelectedDate(''); setSubmitError(null) }}
-                    className="mt-2 text-xs font-medium text-primary-600 hover:underline"
+                    className={`${linkBtn} mt-1`}
                   >
                     Chọn ngày khác
                   </button>
-                </>
+                </Notice>
               )}
               {submitError.type === 'existing_appt' && (
-                <>
-                  <p className="font-semibold text-blue-800">Bạn đã có lịch hẹn đang chờ cho vaccine này.</p>
-                  <p className="mt-1 text-blue-600">Vui lòng hủy lịch cũ trước khi đặt lịch mới.</p>
-                  <button
-                    onClick={() => navigate('/citizen/appointments')}
-                    className="mt-2 text-xs font-medium text-primary-600 hover:underline"
-                  >
-                    Xem lịch hẹn của tôi →
-                  </button>
-                </>
+                <Notice tone="info" title="Bạn đã có lịch hẹn đang chờ cho vắc xin này.">
+                  <p className="mt-0.5">Hãy hủy lịch cũ trước khi đặt lịch mới.</p>
+                  <Link to="/citizen/appointments" className={`${linkBtn} mt-1`}>Xem lịch hẹn của tôi</Link>
+                </Notice>
               )}
               {submitError.type === 'interval' && (
-                <>
-                  <p className="font-semibold text-red-800">Chưa đủ khoảng cách giữa các mũi.</p>
+                <Notice tone="danger" title="Chưa đủ khoảng cách giữa các mũi.">
                   {earliestDate && (
-                    <p className="mt-1 text-red-600">
+                    <p className="mt-0.5">
                       Ngày sớm nhất có thể tiêm: <strong>{formatDateVN(earliestDate)}</strong>
                     </p>
                   )}
-                </>
+                </Notice>
               )}
               {submitError.type === 'series_done' && (
-                <p className="font-semibold text-red-800">Bạn đã hoàn thành toàn bộ phác đồ cho vaccine này.</p>
+                <Notice tone="danger" title="Bạn đã hoàn thành toàn bộ phác đồ cho vắc xin này." />
               )}
               {submitError.type === 'race_condition' && (
-                <>
-                  <p className="font-semibold text-orange-800">Rất tiếc, chỗ vừa hết ngay khi bạn xác nhận.</p>
-                  <p className="mt-1 text-orange-600">Vui lòng thử ngày khác hoặc cơ sở khác.</p>
+                <Notice tone="warning" title="Rất tiếc, chỗ vừa hết ngay khi bạn xác nhận.">
+                  <p className="mt-0.5">Vui lòng thử ngày khác hoặc cơ sở khác.</p>
                   <button
+                    type="button"
                     onClick={() => { setSelectedDate(''); setSubmitError(null) }}
-                    className="mt-2 text-xs font-medium text-primary-600 hover:underline"
+                    className={`${linkBtn} mt-1`}
                   >
-                    Xem ngày khác
+                    Chọn ngày khác
                   </button>
-                </>
+                </Notice>
               )}
-              {submitError.type === 'generic' && (
-                <p className="text-red-800">{submitError.message}</p>
-              )}
+              {submitError.type === 'generic' && <Notice tone="danger" title={submitError.message} />}
             </div>
           )}
 
-          {/* Submit button */}
-          <button
-            onClick={handleSubmit}
-            disabled={!canSubmit}
-            className="w-full rounded-xl bg-primary-600 py-4 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {submitting ? 'Đang xử lý...' : 'Xác nhận đặt lịch'}
-          </button>
+          <div>
+            {canSubmit && selectedFacilityId !== null && (
+              <p className="mb-3 text-base text-gray-700">
+                Tiêm <strong>{vaccine?.name}</strong> tại{' '}
+                <strong>{facilities.find((f) => f.id === selectedFacilityId)?.name}</strong>, ngày{' '}
+                <strong>{formatDateVN(selectedDate)}</strong>.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={!canSubmit}
+              aria-describedby={!canSubmit && !submitting ? 'book-submit-hint' : undefined}
+              className={primaryBtn}
+            >
+              {submitting ? 'Đang xử lý…' : 'Xác nhận đặt lịch'}
+            </button>
+            {!canSubmit && !submitting && (
+              <p id="book-submit-hint" className="mt-2 text-sm text-gray-500">
+                {selectedFacilityId === null && selectedDate === ''
+                  ? 'Chọn cơ sở và ngày để tiếp tục.'
+                  : selectedFacilityId === null
+                  ? 'Chọn cơ sở tiêm để tiếp tục.'
+                  : selectedDate === ''
+                  ? 'Chọn ngày để tiếp tục.'
+                  : 'Ngày đã chọn chưa hợp lệ.'}
+              </p>
+            )}
+          </div>
         </>
       )}
     </div>
