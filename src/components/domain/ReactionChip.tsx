@@ -1,34 +1,34 @@
+import { CheckCircle2, Eye, Info, OctagonAlert, TriangleAlert, type LucideIcon } from 'lucide-react'
 import type { VaccinationReaction } from '@/lib/types/record'
+import type { ReactionSeverity } from '@/lib/types/enums'
 
-const SEVERITY_CONFIG = {
-  MILD:     { dot: 'bg-green-500',  badge: 'bg-green-100 text-green-700',  pill: 'border-gray-200 bg-white' },
-  MODERATE: { dot: 'bg-amber-500',  badge: 'bg-amber-100 text-amber-700',  pill: 'border-gray-200 bg-white' },
-  SEVERE:   { dot: 'bg-red-500',    badge: 'bg-red-100 text-red-700',      pill: 'border-red-400 bg-white'  },
+// Severity = word + icon + colour. Never colour alone, never the raw enum.
+const SEVERITY: Record<ReactionSeverity, { label: string; classes: string; Icon: LucideIcon }> = {
+  MILD:     { label: 'Nhẹ',  classes: 'border-gray-200 bg-white text-gray-900',               Icon: Info },
+  MODERATE: { label: 'Vừa',  classes: 'border-warning-line bg-warning-soft text-warning',     Icon: TriangleAlert },
+  SEVERE:   { label: 'Nặng', classes: 'border-danger-line bg-danger-soft text-danger',        Icon: OctagonAlert },
 }
 
-interface Props {
-  reaction: VaccinationReaction
-}
-
-export default function ReactionChip({ reaction }: Props) {
-  const cfg = SEVERITY_CONFIG[reaction.severity] ?? SEVERITY_CONFIG.MILD
+export default function ReactionChip({ reaction }: { reaction: VaccinationReaction }) {
+  const cfg = SEVERITY[reaction.severity] ?? SEVERITY.MILD
   const resolved = !!reaction.resolvedAt
-  const isSevere = reaction.severity === 'SEVERE'
+  const SeverityIcon = cfg.Icon
 
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${cfg.pill}`}>
-      {isSevere && <span title="Phản ứng nặng — cần theo dõi">⚠️</span>}
-      <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
-      <span className={`font-medium ${isSevere ? 'text-red-700' : 'text-gray-800'}`}>
+    <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-3 py-2 text-sm ${cfg.classes}`}>
+      <span className="inline-flex items-center gap-1.5 font-medium">
+        <SeverityIcon size={16} strokeWidth={1.75} aria-hidden="true" />
         {reaction.symptom}
       </span>
-      <span className={`rounded px-1.5 py-0.5 text-xs font-semibold uppercase ${cfg.badge}`}>
-        {reaction.severity}
-      </span>
+      <span className="whitespace-nowrap text-gray-700">Mức {cfg.label.toLowerCase()}</span>
       {resolved ? (
-        <span className="text-xs text-gray-500">✓ đã khỏi</span>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-success">
+          <CheckCircle2 size={16} strokeWidth={1.75} aria-hidden="true" /> Đã khỏi
+        </span>
       ) : (
-        <span className="text-xs italic text-gray-500">đang theo dõi</span>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-info">
+          <Eye size={16} strokeWidth={1.75} aria-hidden="true" /> Đang theo dõi
+        </span>
       )}
     </span>
   )

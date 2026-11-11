@@ -1,82 +1,89 @@
+import { ArrowDown } from 'lucide-react'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
-import { formatDateTimeVN } from '@/lib/utils/dateUtils'
+import { formatDateVN } from '@/lib/utils/dateUtils'
 import StatusBadge from './StatusBadge'
 import ReactionChip from './ReactionChip'
+
+function timeVN(dateStr: string): string {
+  return new Date(dateStr).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+}
 
 interface Props {
   record: VaccinationRecordResponse
   replacedBy?: VaccinationRecordResponse
 }
 
+/** One vaccination record as a "dose row" (DESIGN.md §6). Invalid records stay readable: badge + reason, no strike-through. */
 export default function RecordLineage({ record, replacedBy }: Props) {
   const isInvalid = record.status === 'INVALID'
+  const [dd, mm, yyyy] = formatDateVN(record.administeredAt).split('/')
 
   return (
     <div className="space-y-2">
-      {/* Record card */}
-      <div className={`rounded-xl border p-5 ${isInvalid ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'}`}>
-        {/* Card header */}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <span className="font-mono text-xs uppercase tracking-widest text-gray-500">
-            RECORD #{record.id} · {isInvalid ? 'bản gốc' : record.replacesRecordId ? 'bản đính chính' : 'bản ghi'}
-          </span>
-          <StatusBadge status={record.status} />
+      <article
+        aria-label={`${record.vaccineName}, mũi ${record.doseNumber}, ngày ${formatDateVN(record.administeredAt)}${isInvalid ? ', đã vô hiệu' : ''}`}
+        className={`rounded-xl border p-4 lg:p-6 ${isInvalid ? 'border-danger-line border-l-4 bg-danger-soft/40' : 'border-gray-200 bg-white'}`}
+      >
+        {/* Mobile: date + badge on one row, details below. Desktop: date | details | badge. */}
+        <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-2 sm:grid-cols-[6rem_1fr_auto]">
+          <time dateTime={record.administeredAt} aria-label={formatDateVN(record.administeredAt)} className="block">
+            <span aria-hidden="true" className="block text-2xl font-bold leading-none text-gray-900">{dd}/{mm}</span>
+            <span aria-hidden="true" className="mt-1 block text-sm text-gray-500">{yyyy}</span>
+          </time>
+
+          <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+            <p className="text-lg font-semibold text-gray-900">
+              {record.vaccineName} <span className="text-gray-700">· Mũi {record.doseNumber}</span>
+            </p>
+            <p className="mt-0.5 text-base text-gray-900">
+              Lô <span className="font-semibold">{record.batchNumber}</span>
+            </p>
+            <p className="text-base text-gray-500">
+              {record.facilityName} · lúc {timeVN(record.administeredAt)}
+            </p>
+            {isInvalid && (
+              <p className="mt-2 text-base font-medium text-danger">
+                Bản ghi này đã bị vô hiệu hóa và không thể chỉnh sửa. Bản gốc vẫn được lưu lại.
+              </p>
+            )}
+          </div>
+
+          <StatusBadge status={record.status} className="sm:col-start-3 sm:row-start-1" />
         </div>
 
-        {/* Vaccine + dose */}
-        <div className="mt-3 flex items-start justify-between">
-          <p className={`text-base font-bold ${isInvalid ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
-            {record.vaccineName} · Mũi {record.doseNumber}
-          </p>
-          <p className={`text-sm ${isInvalid ? 'text-gray-500 line-through' : 'text-gray-600'}`}>
-            {formatDateTimeVN(record.administeredAt)}
-          </p>
-        </div>
-
-        {/* Batch + staff */}
-        <p className={`mt-1 text-sm ${isInvalid ? 'text-gray-500 line-through' : ''}`}>
-          Lô:{' '}
-          <span className={`font-medium ${!isInvalid ? 'text-teal-700' : ''}`}>
-            {record.batchNumber}
-          </span>
-          {' '}· {record.facilityName}
-        </p>
-
-        {/* Reactions */}
         {record.reactions.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {record.reactions.map((r) => <ReactionChip key={r.id} reaction={r} />)}
+          <div className="mt-4 border-t border-gray-200 pt-3">
+            <p id={`reactions-${record.id}`} className="mb-2 text-base font-medium text-gray-900">
+              Phản ứng sau tiêm{isInvalid && <span className="font-normal text-gray-700"> (theo bản ghi đã vô hiệu)</span>}
+            </p>
+            <ul aria-labelledby={`reactions-${record.id}`} className="flex flex-wrap gap-2">
+              {record.reactions.map((r) => (
+                <li key={r.id}>
+                  <ReactionChip reaction={r} />
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
-        {/* Correction reason box */}
         {record.correctionReason && (
-          <div className="mt-3 rounded-lg border border-red-200 bg-white px-3 py-2">
-            <span className="font-mono text-xs text-gray-500">Lý do đính chính: </span>
-            <span className="text-xs text-gray-700">{record.correctionReason}</span>
-          </div>
-        )}
-
-        {/* Immutability note */}
-        {isInvalid && (
-          <p className="mt-3 text-xs text-gray-500">
-            Bản ghi này đã bị vô hiệu hóa và không thể chỉnh sửa.
+          <p className="mt-4 border-l-4 border-gray-400 pl-3 text-base text-gray-700">
+            <span className="font-medium text-gray-900">Lý do đính chính:</span> {record.correctionReason}
           </p>
         )}
 
-        {/* Correction note */}
         {!isInvalid && record.replacesRecordId && (
-          <p className="mt-3 text-xs text-gray-500">
-            ↳ Thay thế bản ghi #{record.replacesRecordId} (bản gốc vẫn được lưu lại)
+          <p className="mt-3 text-base text-gray-700">
+            Bản ghi này thay thế bản ghi số {record.replacesRecordId}. Bản gốc vẫn được lưu lại.
           </p>
         )}
-      </div>
+      </article>
 
-      {/* Lineage connector */}
       {replacedBy && (
         <>
-          <p className="pl-2 font-mono text-xs text-teal-600">
-            ↓ replaces_record_id: {record.id} · được thay thế bởi
+          <p className="flex items-center gap-1.5 pl-2 text-base text-gray-700">
+            <ArrowDown size={18} strokeWidth={1.75} aria-hidden="true" />
+            Được thay thế bởi bản ghi sau
           </p>
           <RecordLineage record={replacedBy} />
         </>
