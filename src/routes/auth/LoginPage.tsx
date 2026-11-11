@@ -40,7 +40,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white px-6 py-8">
+    <div className="flex min-h-screen items-start justify-center bg-gray-50 px-4 py-6 sm:items-center sm:py-10">
+    <div className="flex w-full max-w-md flex-col rounded-2xl border border-gray-200 bg-white px-6 py-8 sm:px-8">
       {/* Logo */}
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-xl font-bold text-white">
@@ -127,6 +128,7 @@ export default function LoginPage() {
           Đăng ký
         </Link>
       </p>
+    </div>
     </div>
   )
 }

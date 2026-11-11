@@ -27,43 +27,43 @@
   --text-2xl: 1.75rem;   --text-2xl--line-height: 1.25;
   --text-3xl: 2.125rem;  --text-3xl--line-height: 1.2;
 
-  /* Accent: deep teal ("bìa sổ") */
-  --color-primary-50: #E3F3F1;
-  --color-primary-100: #C9E8E4;
-  --color-primary-200: #9FD3CD;
-  --color-primary-300: #6DB8B0;
-  --color-primary-400: #3A978F;
-  --color-primary-500: #1A7D77;
-  --color-primary-600: #0B6B66;
-  --color-primary-700: #095853;
-  --color-primary-800: #0A4743;
-  --color-primary-900: #0A3936;
-  --color-primary-950: #05221F;
+  /* Accent: medical blue */
+  --color-primary-50: #E8F1FC;
+  --color-primary-100: #D0E3F8;
+  --color-primary-200: #A6C8F0;
+  --color-primary-300: #74A6E4;
+  --color-primary-400: #437FD0;
+  --color-primary-500: #2569C4;
+  --color-primary-600: #1559B7;
+  --color-primary-700: #0F4691;
+  --color-primary-800: #0D386F;
+  --color-primary-900: #0C2E59;
+  --color-primary-950: #071B36;
 
-  /* Neutrals: cool teal-tinted */
-  --color-gray-50: #F5F9F8;
-  --color-gray-100: #EAF1F0;
-  --color-gray-200: #D5E2E0;
-  --color-gray-300: #B9CBC8;
-  --color-gray-400: #738D8A;
-  --color-gray-500: #4A5D60;
-  --color-gray-600: #3A4B4E;
-  --color-gray-700: #2B3D40;
-  --color-gray-800: #1F3235;
-  --color-gray-900: #14282B;
-  --color-gray-950: #0D1C1E;
+  /* Neutrals: cool blue-gray */
+  --color-gray-50: #F6F9FC;
+  --color-gray-100: #EDF1F6;
+  --color-gray-200: #DAE1EA;
+  --color-gray-300: #BCC7D5;
+  --color-gray-400: #7385A0;
+  --color-gray-500: #4B5B70;
+  --color-gray-600: #3A485B;
+  --color-gray-700: #2B374A;
+  --color-gray-800: #1E283A;
+  --color-gray-900: #121B2B;
+  --color-gray-950: #0B1220;
 
-  --color-canvas: #F5F9F8;
+  --color-canvas: #F6F9FC;
   --color-surface: #FFFFFF;
-  --color-ink: #14282B;
-  --color-border-strong: #738D8A;
+  --color-ink: #121B2B;
+  --color-border-strong: #7385A0;
 
   /* Semantic status colors: always pair with icon + text */
   --color-success: #16694A;  --color-success-soft: #E5F4EC;  --color-success-line: #A9D9C0;
   --color-warning: #7A4300;  --color-warning-soft: #FFF1D6;  --color-warning-line: #EBC98A;
   --color-danger:  #B3261E;  --color-danger-soft:  #FDE8E6;  --color-danger-line:  #F0B3AE;
-  --color-info:    #1F5FA8;  --color-info-soft:    #E4EFFB;  --color-info-line:    #A9C7EA;
-  --color-neutral: #3F5154;  --color-neutral-soft: #E8EEEE;  --color-neutral-line: #C6D3D2;
+  --color-info:    #1559B7;  --color-info-soft:    #E8F1FC;  --color-info-line:    #A6C8F0;
+  --color-neutral: #3F4F63;  --color-neutral-soft: #EAEFF5;  --color-neutral-line: #C9D3DF;
 
   /* Legacy ramps -> semantic values (text steps 600/700 pass AA on their 50 backgrounds) */
   --color-green-50: #E5F4EC;  --color-green-100: #CFEBDC;  --color-green-200: #A9D9C0;
@@ -72,10 +72,10 @@
   --color-amber-500: #B26A00; --color-amber-600: #7A4300;  --color-amber-700: #7A4300;  --color-amber-800: #5E3300;
   --color-red-50: #FDE8E6;    --color-red-100: #FAD3CF;    --color-red-200: #F0B3AE;
   --color-red-500: #D13A30;   --color-red-600: #B3261E;    --color-red-700: #B3261E;    --color-red-800: #8C1D17;
-  --color-blue-50: #E4EFFB;   --color-blue-100: #CFE2F6;   --color-blue-200: #A9C7EA;
-  --color-blue-500: #2E73C0;  --color-blue-600: #1F5FA8;   --color-blue-700: #1F5FA8;   --color-blue-800: #184A84;
+  --color-blue-50: #E8F1FC;   --color-blue-100: #D0E3F8;   --color-blue-200: #A6C8F0;
+  --color-blue-500: #2569C4;  --color-blue-600: #1559B7;   --color-blue-700: #1559B7;   --color-blue-800: #0F4691;
 
-  --shadow-overlay: 0 8px 24px rgb(20 40 43 / 0.12);
+  --shadow-overlay: 0 8px 24px rgb(18 27 43 / 0.12);
 }
 
 html {

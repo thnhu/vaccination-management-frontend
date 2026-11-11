@@ -5,9 +5,11 @@
 
 ## 1. Ý tưởng chủ đạo
 
+> Cập nhật sau góp ý: màu nhấn đổi từ xanh ngọc sang **xanh dương** (chuẩn thị giác y tế); xanh lá chỉ còn dùng cho trạng thái "thành công/đã tiêm". Form đăng nhập/đăng ký và mọi form độc lập **không kéo giãn toàn màn hình**: tối đa 448px, canh giữa trên desktop.
+
 **Cuốn sổ tiêm chủng.** Người Việt quen với sổ tiêm chủng giấy: bìa xanh, từng dòng ghi *ngày – tên vắc xin – mũi số – số lô – cơ sở*. App là phiên bản số của cuốn sổ đó: bình tĩnh, đáng tin, đọc lướt được.
 
-- Nền giấy trắng xanh nhạt, mực gần đen xanh, **một màu nhấn duy nhất: xanh ngọc đậm** (màu bìa sổ). Không gradient, không đổ bóng trang trí.
+- Nền trắng pha xanh dương rất nhạt, mực gần đen xanh navy, **một màu nhấn duy nhất: xanh dương y tế**. Không gradient, không đổ bóng trang trí.
 - **Một thứ đáng nhớ:** dòng ghi tiêm (*dose row*) — ngày to bên trái, tên vắc xin đậm, mũi/lô/cơ sở bên dưới, trạng thái bên phải kèm icon. Mọi danh sách (lịch hẹn, sổ tiêm, hàng đợi, lô) dùng cùng nhịp đọc này. Phần còn lại giữ yên tĩnh.
 - Tránh "AI slop": không thẻ bo tròn đồng loạt kèm bóng xám, không nhãn IN HOA tracking rộng phía trên mọi tiêu đề, không chữ monospace cho dữ liệu thường, không mũi tên `→` gắn mọi nút, không accent một chữ trong tiêu đề.
 
@@ -15,25 +17,25 @@
 
 Tỷ lệ tương phản đo bằng công thức WCAG (script ở Pha 2, kết quả bên dưới).
 
-### Trung tính (đã đổi cả thang `gray-*` của Tailwind sang tông xanh-xám)
+### Trung tính (đã đổi cả thang `gray-*` của Tailwind sang tông xanh dương-xám)
 
 | Token | Hex | Dùng cho |
 |---|---|---|
-| `--color-canvas` (`gray-50`) | `#F5F9F8` | nền trang |
+| `--color-canvas` (`gray-50`) | `#F6F9FC` | nền trang |
 | `--color-surface` | `#FFFFFF` | thẻ, ô nhập, thanh điều hướng |
-| `gray-100` | `#EAF1F0` | nền vùng phụ, hover |
-| `gray-200` | `#D5E2E0` | viền trang trí (thẻ, đường kẻ) |
-| `--color-border-strong` (`gray-400`) | `#738D8A` | **viền ô nhập, checkbox** (3.56:1 trên trắng, đạt 3:1 cho thành phần UI) |
-| `gray-500` | `#4A5D60` | chữ phụ (6.9:1 trên trắng, 6.5:1 trên canvas) |
-| `gray-900` / `--color-ink` | `#14282B` | chữ chính (14.5:1) |
+| `gray-100` | `#EDF1F6` | nền vùng phụ, hover |
+| `gray-200` | `#DAE1EA` | viền trang trí (thẻ, đường kẻ) |
+| `--color-border-strong` (`gray-400`) | `#7385A0` | **viền ô nhập, checkbox** (3.76:1 trên trắng, đạt 3:1 cho thành phần UI) |
+| `gray-500` | `#4B5B70` | chữ phụ (6.9:1 trên trắng, 6.6:1 trên canvas) |
+| `gray-900` / `--color-ink` | `#121B2B` | chữ chính (16.3:1) |
 
 ### Màu nhấn
 
 | Token | Hex | Ghi chú |
 |---|---|---|
-| `primary-600` | `#0B6B66` | nút chính, liên kết, mục đang chọn. Chữ trắng trên nền này 6.35:1 |
-| `primary-700` | `#095853` | hover/active (8.3:1 với chữ trắng) |
-| `primary-50` | `#E3F3F1` | nền mục đang chọn, nền nhấn nhẹ (chữ `primary-600` trên nền này 5.55:1) |
+| `primary-600` | `#1559B7` | nút chính, liên kết, mục đang chọn. Chữ trắng trên nền này 6.68:1 |
+| `primary-700` | `#0F4691` | hover/active (9.1:1 với chữ trắng) |
+| `primary-50` | `#E8F1FC` | nền mục đang chọn, nền nhấn nhẹ (chữ `primary-600` trên nền này 5.86:1) |
 
 ### Màu trạng thái — luôn **icon + chữ + màu**, không bao giờ chỉ màu
 
@@ -42,8 +44,8 @@ Tỷ lệ tương phản đo bằng công thức WCAG (script ở Pha 2, kết q
 | Thành công / đã xong | `#16694A` | `#E5F4EC` | `#A9D9C0` | dấu tích trong vòng tròn | 5.86 | Đã tiêm, Hợp lệ, Hoạt động |
 | Sắp đến / cần chú ý | `#7A4300` | `#FFF1D6` | `#EBC98A` | đồng hồ | 7.15 | Sắp đến hạn, lô sắp hết hạn |
 | Lỗi / quá hạn / nguy hiểm | `#B3261E` | `#FDE8E6` | `#F0B3AE` | tam giác chấm than | 5.56 | Quá hạn, Vô hiệu, Đã thu hồi, lỗi |
-| Thông tin / đã đặt | `#1F5FA8` | `#E4EFFB` | `#A9C7EA` | lịch | 5.53 | Đã đặt lịch, thông tin |
-| Trung tính / đã hủy | `#3F5154` | `#E8EEEE` | `#C6D3D2` | dấu gạch | 7.11 | Đã hủy, Không hoạt động |
+| Thông tin / đã đặt | `#1559B7` | `#E8F1FC` | `#A6C8F0` | lịch | 5.86 | Đã đặt lịch, thông tin |
+| Trung tính / đã hủy | `#3F4F63` | `#EAEFF5` | `#C9D3DF` | dấu gạch | 7.24 | Đã hủy, Không hoạt động |
 
 Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `warning`, `danger`, `info`, `neutral`). Các thang `green-*`, `amber-*`, `red-*`, `blue-*` cũ của Tailwind được ánh xạ về cùng giá trị để code cũ không lệch tông trong lúc làm lại từng màn.
 
@@ -70,7 +72,7 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 
 - Thang khoảng cách 4px: `1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48`. Lề trang mobile 16px, desktop 32px. Giữa các khối cùng cấp 24px; giữa nhóm 32–48px.
 - Bo góc có thứ bậc (không một giá trị cho mọi thứ): ô nhập/nút **10px** (`rounded-lg`), thẻ/khối **14px** (`rounded-xl`), chip trạng thái **tròn đầy**, bảng/danh sách liền khối 14px ngoài + đường kẻ trong.
-- Đổ bóng: **không** dùng bóng cho thẻ thường (phân tách bằng viền `gray-200` + nền trắng trên canvas). Chỉ drawer/menu/modal có một bóng nhẹ `0 8px 24px rgb(20 40 43 / 0.12)`.
+- Đổ bóng: **không** dùng bóng cho thẻ thường (phân tách bằng viền `gray-200` + nền trắng trên canvas). Chỉ drawer/menu/modal có một bóng nhẹ `0 8px 24px rgb(18 27 43 / 0.12)`.
 - Chuyển động: chỉ `120–200ms` cho hover/focus/mở-đóng; không animation vào trang, không parallax; tắt hết khi `prefers-reduced-motion`.
 
 ## 5. Kích thước thành phần
@@ -89,6 +91,7 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 - **Badge trạng thái** — chip tròn, icon 16px + chữ 16px/500, nền và viền theo bảng màu §2. Không xuống dòng (`whitespace-nowrap`); nếu hẹp thì badge xuống dưới thay vì co chữ. Bộ trạng thái chuẩn: *Đã tiêm, Đã đặt lịch, Sắp đến hạn, Quá hạn, Đã hủy, Hợp lệ, Vô hiệu, Đã thu hồi, Đang hoạt động*.
 - **Thẻ** — nền trắng, viền `gray-200`, bo 14px, padding 16 (mobile) / 24 (desktop), không bóng. Tiêu đề thẻ ≤ 1 dòng; hành động chính của thẻ ở dưới, đủ 44px.
 - **Danh sách vs bảng** — dữ liệu ≤ 5 cột trên desktop dùng bảng; **trên mobile luôn chuyển thành thẻ/dose row**, không cuộn ngang.
+- **Bề rộng** — nội dung form/ô nhập/nút tối đa **448px** (`max-w-md`); trang nội dung chính tối đa 1120px; không bao giờ để ô nhập hay nút rộng theo cả màn hình desktop.
 - **Form** — một cột, nhãn trên ô, gợi ý (helper) dưới nhãn, lỗi **ngay dưới ô** với icon + chữ màu `danger` nói rõ cách sửa ("Số điện thoại gồm 10 chữ số, bắt đầu bằng 0"). Kiểm tra khi rời ô; khi gửi lỗi, đưa focus vào ô lỗi đầu tiên. Nút bị khóa phải có dòng giải thích lý do. Ô ngày dùng `type=date` nhưng hiển thị hướng dẫn định dạng `dd/mm/yyyy`; ô chọn dùng `select` gốc với chữ ≥ 18px.
 - **Thông báo** — `ErrorBanner`/`Notice` có icon + tiêu đề ngắn + cách xử lý + (nếu có) nút "Thử lại"; `role="alert"` cho lỗi, `role="status"` cho thành công. Không chỉ toast tự tắt cho thông tin quan trọng.
 - **Trạng thái trang** — *loading*: khung xương (skeleton) cùng hình dạng nội dung + chữ "Đang tải…" cho trình đọc màn hình; *rỗng*: câu giải thích + một hành động tiếp theo ("Chưa có lịch hẹn. Đặt lịch tiêm"); *lỗi*: như thông báo, có "Thử lại".
