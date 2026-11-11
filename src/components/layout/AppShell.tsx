@@ -5,7 +5,7 @@ import { logout } from '@/lib/api/auth'
 
 const NAV_CITIZEN = [
   { to: '/citizen',              label: 'Trang chủ',        end: true },
-  { to: '/citizen/vaccines',     label: 'Danh sách vaccine', end: false },
+  { to: '/citizen/vaccines',     label: 'Danh sách vắc xin', end: false },
   { to: '/citizen/book',         label: 'Đặt lịch tiêm',    end: false },
   { to: '/citizen/appointments', label: 'Lịch hẹn của tôi', end: false },
   { to: '/citizen/history',      label: 'Lịch sử tiêm',     end: false },
@@ -89,7 +89,7 @@ export default function AppShell() {
               end={end}
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
-                `block rounded-lg px-3 py-2 text-sm transition-colors ${
+                `block min-h-11 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                   isActive
                     ? 'bg-primary-50 font-semibold text-primary-700'
                     : 'text-gray-600 hover:bg-gray-100'
