@@ -114,6 +114,9 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 - Seed có lô hạn 31/08 và 30/09/2026 vẫn `ACTIVE` với ngày hiện tại 06/11/2026; không có job chuyển `EXPIRED`, và **đã xác nhận (2026-11-06): `POST /vaccination-records` với lô hết hạn 31/08/2026 vẫn trả 201** — BE không chặn lô quá hạn khi ghi nhận tiêm (lỗi an toàn nghiêm trọng: có thể tiêm vaccine hết hạn). FE chỉ che được ở giao diện, không thay thế được kiểm tra ở BE.
 - **FE:** `BatchSelectStep` lọc lô quá hạn. **BE cần** chặn lô quá hạn trong `recordVaccination` (mã lỗi mới, vd 5003/5010) và/hoặc job chuyển `EXPIRED`. Chưa sửa vì BE đang tạm dừng (D2).
 
+### C16 🟡 BE: `AppointmentSummary` thiếu tên bệnh nhân và giờ hẹn (phát hiện khi làm lại UI Staff Queue)
+- `GET /appointments/today` chỉ trả `id, vaccineName, facilityName, preferredDate, status`. Nhân viên y tế không đối chiếu được người thật, chỉ có "Lịch hẹn số N". FE hiển thị đúng những gì có; **BE cần** thêm `citizenName` (và giờ hẹn nếu có khung giờ) vào summary của staff.
+
 ### C3 ✅ (ĐÃ SỬA ở BE, chưa commit) Path lịch sử tiêm của công dân 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
 - **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.
