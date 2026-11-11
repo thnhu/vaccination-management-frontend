@@ -36,7 +36,7 @@ export default function RecordLineage({ record, replacedBy }: Props) {
               {record.vaccineName} <span className="text-gray-700">· Mũi {record.doseNumber}</span>
             </p>
             <p className="mt-0.5 text-base text-gray-900">
-              Lô <span className="font-semibold">{record.batchNumber}</span>
+              Lô <span className="text-lg font-semibold">{record.batchNumber}</span>
             </p>
             <p className="text-base text-gray-500">
               {record.facilityName} · lúc {timeVN(record.administeredAt)}
