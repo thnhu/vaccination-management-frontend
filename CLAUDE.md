@@ -35,3 +35,4 @@ Seed accounts (password `password`): ADMIN 0901000001 · STAFF 0902000001 · CIT
 
 ## UI
 - Mọi thay đổi UI phải tuân theo `DESIGN.md`. Chỉ sửa giao diện, không đổi logic. Kế hoạch: `docs/UI_REDESIGN.md`, audit: `docs/ui-audit/REPORT.md`. Branch `ui-redesign`.
+- Tiến độ redesign: login, register, Citizen Home xong (xem `docs/FRONTEND_PROGRESS.md` → "UI REDESIGN"); màn kế tiếp: Citizen Vaccines. Icon: `lucide-react`. Dừng và chờ user xác nhận sau mỗi màn.

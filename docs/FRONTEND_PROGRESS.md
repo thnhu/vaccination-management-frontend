@@ -4,6 +4,23 @@ Tracks remaining frontend work identified in the 2026-07-28 audit (see conversat
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
+## UI REDESIGN (branch `ui-redesign`, kế hoạch `UI_REDESIGN.md`, cập nhật 2026-11-11)
+
+Chỉ sửa giao diện, theo `DESIGN.md`. Chưa merge vào `main`, chưa push.
+
+- [x] Pha 1 — audit (`docs/ui-audit/REPORT.md`, ảnh trước ở `docs/ui-audit/`)
+- [x] Pha 2 — `DESIGN.md` + theme (Be Vietnam Pro, token màu ngữ nghĩa, accent xanh dương)
+- Pha 3 — từng màn (mỗi màn: chụp mobile 390 + desktop 1440 → `ui-reviewer` + `a11y-auditor` → sửa → lint/build/test → commit):
+  - [x] `/login`, `/register` (`20bcffe`, `d08df89`, `53faf84`): lỗi theo từng ô + chuyển focus, kiểm tra SĐT/mật khẩu phía client ở login, `<title>` riêng, `<main>`, nút 48px
+  - [x] Citizen Home (`6bfdfe3`): `StatusBadge`/`Badge` icon + chữ + màu, thẻ dose-row, loading skeleton, rỗng, lỗi có "Thử lại", dùng `Link` thay `button`
+  - [ ] Còn lại theo thứ tự: Citizen Vaccines → **Book** → Appointments → **History** → Profile → Advisor → Staff (Queue, Record 3 bước, Correction) → Admin (Overview, Inventory, Batch intake, Capacity, Vaccine catalog)
+  - [ ] Pha 4 — rà soát toàn app, cập nhật REPORT.md (trước/sau). Ảnh sau: `docs/ui-audit/after/`
+- Đã quyết: dùng `lucide-react` làm bộ icon (không cài shadcn/ui).
+- Thay đổi dùng chung cần để ý khi làm màn tiếp: `StatusBadge` (đổi `EXPIRED` sang màu nguy hiểm, `NO_SHOW` sang trung tính), `LoadingState` (skeleton, prop `rows`), `ErrorBanner` (có icon), `FieldError` (mới), quy tắc `:focus-visible` toàn cục nằm trong `@layer base` (`src/index.css`).
+- Thay đổi hành vi nhỏ ngoài giao diện (đã báo user): login kiểm tra SĐT/mật khẩu trước khi gọi API; Home hiện lỗi + "Thử lại" thay vì nuốt lỗi.
+- Chưa quyết: tự đánh dấu "Quá hạn" cho lịch hẹn đã qua ngày nhưng còn `SCHEDULED` (logic); lời chào kèm tên (cần gọi API hồ sơ); nút "Đặt lịch tiêm" ở Home đang trỏ `/citizen/vaccines`.
+- Ghi chú công cụ: Playwright không nằm trong project; script chụp nằm ở scratchpad (cài `playwright-core` + `@axe-core/playwright` ngoài repo, dùng `chrome.exe` của `~/AppData/Local/ms-playwright/chromium-1228`). Chụp citizen cần BE chạy + seed (`0903000001`/`password`).
+
 ## VIỆC CÒN LẠI (cập nhật cuối session 2026-11-06)
 
 Trạng thái: FE xong M1–M6 và README/lint/contract của M7; 11 commit đã push (`main` = `f543090`+). Chỉ còn các việc dưới đây.
