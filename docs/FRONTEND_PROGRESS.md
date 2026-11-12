@@ -10,7 +10,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] P1 — FE với API sẵn có: `PublicLayout` + trang chủ `/` (`284e7ef`) · `/vaccines` + `/citizen/vaccines` dùng chung `VaccineBrowser` (`f549be3`) · `/vaccines/:id` (`c8751d0`) · `/facilities` (`1f842b6`)
 - [x] P2 — BE (`e18eb25` + `06959ae`, nhánh BE `feature/public-catalog`, **đã push**; kèm sửa C23 lộ lô)
 - [~] P3 — FE nối dữ liệu mới: [x] chi tiết vắc xin kiểu VNVC + giá/nơi tiêm + "Đặt lịch tại đây" chọn sẵn cơ sở, thẻ có giá/nước SX/tuổi (`c6f5a91`) · [x] `/facilities/:id` (chưa commit) · [x] form admin: nội dung vắc xin + NSX từ `GET /manufacturers` (`15b9b46`), giờ mở cửa ở `CapacityConfig` (chưa commit)
-- [ ] P4 — nội dung, test, review
+- [~] P4 — [x] title/meta description/favicon + quét axe 11 URL × 2 viewport sạch (sửa `label-content-name-mismatch` ở nút "Đặt lịch tại đây"; chưa commit) · [ ] nội dung y khoa cần người chuyên môn duyệt · [ ] `seed.sql` thêm cột mới (BE, hỏi user) · [ ] kiểm tra bằng trình đọc màn hình thật
 
 ### ▶ SESSION SAU BẮT ĐẦU TỪ ĐÂY (ghi 2026-11-12)
 Trạng thái: FE `homepage` = `c6f5a91` (đã push). BE `feature/public-catalog` = `06959ae` (đã push), tách từ `fix/auditor-and-appointment-auth` = `d5d2dbb` (đã push). Chưa merge/PR. Docker BE local đang chạy code `feature/public-catalog`; DB local đã nạp `seed-catalog-demo.sql` (Bexsero id 20007 + nội dung 5 vắc xin + lô còn hạn ở 3 cơ sở).

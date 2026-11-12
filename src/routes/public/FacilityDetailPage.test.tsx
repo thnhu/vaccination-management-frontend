@@ -32,7 +32,7 @@ describe('FacilityDetailPage', () => {
     renderAt('/facilities/7')
     expect(await screen.findByRole('heading', { level: 1, name: 'Trung tâm Ba Đình' })).toBeInTheDocument()
     expect(await screen.findByText('850.000 đ')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Đặt lịch tiêm Bexsero tại Trung tâm Ba Đình/ }))
+    expect(screen.getByRole('link', { name: /Đặt lịch tại đây để tiêm Bexsero tại Trung tâm Ba Đình/ }))
       .toHaveAttribute('href', '/citizen/book?vaccineId=3&facilityId=7')
   })
 

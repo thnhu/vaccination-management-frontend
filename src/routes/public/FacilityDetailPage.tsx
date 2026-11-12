@@ -1,3 +1,4 @@
+import { useMetaDescription } from '@/lib/hooks/useMetaDescription'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { isAxiosError } from 'axios'
@@ -66,6 +67,7 @@ export default function FacilityDetailPage() {
   }, [load])
 
   const ok = load.state === 'ok' ? load.facility : null
+  useMetaDescription(ok ? `${ok.name}: địa chỉ, giờ mở cửa, số điện thoại và các vắc xin đang có kèm giá.` : undefined)
 
   return (
     <div className={container}>
@@ -160,11 +162,11 @@ export default function FacilityDetailPage() {
                             {price && <p className="text-lg font-semibold tabular-nums text-gray-900">{price}</p>}
                             <Link
                               to={`/citizen/book?vaccineId=${v.vaccineId}&facilityId=${ok.id}`}
-                              aria-label={`Đặt lịch tiêm ${v.vaccineName} tại ${ok.name}`}
                               className={secondaryBtn}
                             >
                               <CalendarPlus size={20} strokeWidth={1.75} aria-hidden="true" />
-                              Đặt lịch tại đây
+                              Đặt lịch tại đây{' '}
+                              <span className="sr-only">để tiêm {v.vaccineName} tại {ok.name}</span>
                             </Link>
                           </div>
                         </li>

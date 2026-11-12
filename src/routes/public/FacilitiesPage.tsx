@@ -1,3 +1,4 @@
+import { useMetaDescription } from '@/lib/hooks/useMetaDescription'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
@@ -16,6 +17,7 @@ const linkBtn = 'inline-flex min-h-11 items-center gap-1.5 font-semibold text-pr
  * (`?q=`, `?province=`) like the vaccine catalogue.
  */
 export default function FacilitiesPage() {
+  useMetaDescription('Danh sách cơ sở tiêm chủng theo tỉnh, thành phố: địa chỉ, giờ mở cửa, số điện thoại và chỉ đường.')
   const [params, setParams] = useSearchParams()
   const [reloadKey, setReloadKey] = useState(0)
   const facilities = useFacilities(reloadKey)

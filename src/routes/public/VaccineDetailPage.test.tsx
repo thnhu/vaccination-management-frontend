@@ -86,7 +86,7 @@ describe('VaccineDetailPage', () => {
     renderAt('/vaccines/3')
     expect(await screen.findByRole('heading', { level: 3, name: 'Cơ sở B' })).toBeInTheDocument()
     expect(screen.getByText('7:30–17:00')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Đặt lịch tiêm Engerix-B tại Cơ sở B' }))
+    expect(screen.getByRole('link', { name: 'Đặt lịch tại đây để tiêm Engerix-B tại Cơ sở B' }))
       .toHaveAttribute('href', '/citizen/book?vaccineId=3&facilityId=2')
   })
 

@@ -1,3 +1,4 @@
+import { useMetaDescription } from '@/lib/hooks/useMetaDescription'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { isAxiosError } from 'axios'
@@ -82,6 +83,9 @@ export default function VaccineDetailPage() {
       .catch(() => { if (!cancelled) setAvailability('unavailable') })
     return () => { cancelled = true }
   }, [vaccineId, reloadKey])
+
+  const v = load.state === 'ok' ? load.vaccine : null
+  useMetaDescription(v ? v.description || `Vắc xin ${v.name}: bệnh phòng ngừa, đối tượng, phác đồ, nơi tiêm và giá tham khảo.` : undefined)
 
   useEffect(() => {
     document.title =
@@ -335,10 +339,10 @@ function VaccineDetail({ vaccine, availability }: { vaccine: VaccineResponse; av
                           {vaccine.active && (
                             <Link
                               to={`${bookHref}&facilityId=${a.facilityId}`}
-                              aria-label={`Đặt lịch tiêm ${vaccine.name} tại ${a.facilityName}`}
                               className={secondaryBtn}
                             >
-                              Đặt lịch tại đây
+                              Đặt lịch tại đây{' '}
+                              <span className="sr-only">để tiêm {vaccine.name} tại {a.facilityName}</span>
                             </Link>
                           )}
                         </div>
