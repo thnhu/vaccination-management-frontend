@@ -69,7 +69,7 @@ for (const [role, phone] of [['admin','0901000001'],['staff','0902000001'],['cit
   tokens[role] = r.json?.result?.token
 }
 await step('auth: wrong password -> 401 with code 1003', call(null,'POST','/auth/login',{phone:'0903000001',password:'x'}), { ok:[401], extra:(_, r)=> `code=${r.json?.code}` })
-await step('auth: register new citizen', call(null,'POST','/auth/register',{phone:`09${stamp}1`.slice(0,10),password:'password123',fullName:'Smoke Test',email:`smoke${stamp}@example.com`}), { ok:[200,201] })
+await step('auth: register new citizen', call(null,'POST','/auth/register',{phone:`09${stamp}1`.slice(0,10),password:'password123',fullName:'Smoke Test',email:`smoke${stamp}@example.com`,dateOfBirth:'1992-02-02',gender:'FEMALE',idCardNumber:`00${stamp}`.padStart(12,'0').slice(-12),provinceCode:'01'}), { ok:[200,201] })
 await step('auth: logout', call('citizen','POST','/auth/logout'), { ok:[200,201,204] })
 
 // ---------- 2. Public reads + admin catalog ----------

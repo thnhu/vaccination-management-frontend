@@ -26,6 +26,18 @@ export function validateEmail(email: string): string {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? '' : 'Email không hợp lệ.'
 }
 
+export function validateDateOfBirth(dob: string): string {
+  if (!dob) return 'Vui lòng chọn ngày sinh.'
+  if (dob >= todayLocal()) return 'Ngày sinh phải trước hôm nay.'
+  if (dob < '1900-01-01') return 'Ngày sinh không hợp lệ.'
+  return ''
+}
+
+export function validateIdCard(id: string): string {
+  if (!id.trim()) return 'Vui lòng nhập số CCCD.'
+  return /^\d{12}$/.test(id.trim()) ? '' : 'Số CCCD gồm đúng 12 chữ số.'
+}
+
 export function validateRequired(value: string, label: string): string {
   return value.trim() ? '' : `Vui lòng nhập ${label}.`
 }

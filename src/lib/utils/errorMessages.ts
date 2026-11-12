@@ -1,5 +1,10 @@
 const ERROR_MESSAGES: Record<number, string> = {
   1001: 'Số điện thoại này đã được đăng ký.',
+  1009: 'Ngày sinh không hợp lệ.',
+  1010: 'Vui lòng chọn giới tính.',
+  1011: 'Số CCCD gồm đúng 12 chữ số.',
+  1012: 'Số CCCD này đã được đăng ký.',
+  1013: 'Vui lòng chọn tỉnh/thành phố.',
   1002: 'Tài khoản không tồn tại.',
   1003: 'Số điện thoại hoặc mật khẩu không đúng.',
   1004: 'Mật khẩu phải có ít nhất 8 ký tự.',

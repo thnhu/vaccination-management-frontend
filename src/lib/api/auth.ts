@@ -1,4 +1,5 @@
-import { post } from './client'
+import { get, post } from './client'
+import type { Gender } from '../types/enums'
 
 export interface LoginRequest {
   phone: string
@@ -10,7 +11,21 @@ export interface RegisterRequest {
   password: string
   fullName: string
   email?: string
+  /** yyyy-mm-dd */
+  dateOfBirth: string
+  gender: Gender
+  /** 12 digits */
+  idCardNumber: string
+  provinceCode: string
 }
+
+export interface ProvinceOption {
+  code: string
+  name: string
+}
+
+/** Public list for the sign-up form (BE: GET /administrative-units/provinces). */
+export const getProvinces = () => get<ProvinceOption[]>('/administrative-units/provinces')
 
 export interface LoginResponse {
   token: string
