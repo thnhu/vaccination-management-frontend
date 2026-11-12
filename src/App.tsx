@@ -11,6 +11,7 @@ import PublicLayout from '@/components/layout/PublicLayout'
 import HomePage from '@/routes/public/HomePage'
 import VaccinesPage from '@/routes/public/VaccinesPage'
 import VaccineDetailPage from '@/routes/public/VaccineDetailPage'
+import FacilityDetailPage from '@/routes/public/FacilityDetailPage'
 import FacilitiesPage from '@/routes/public/FacilitiesPage'
 import ProtectedRoute from '@/components/layout/ProtectedRoute'
 
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/vaccines" element={<VaccinesPage />} />
           <Route path="/vaccines/:id" element={<VaccineDetailPage />} />
           <Route path="/facilities" element={<FacilitiesPage />} />
+          <Route path="/facilities/:id" element={<FacilityDetailPage />} />
         </Route>
 
         {/* Citizen */}

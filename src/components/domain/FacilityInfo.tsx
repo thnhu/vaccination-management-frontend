@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react'
 
 /** The fields this block needs — satisfied by FacilityResponse and by VaccineAvailability (mapped). */
@@ -28,16 +29,22 @@ export default function FacilityInfo({
   facility: f,
   headingLevel = 3,
   showDirections = true,
+  nameTo,
+  hideName = false,
 }: {
   facility: FacilityBasics
   headingLevel?: 2 | 3 | 4
   showDirections?: boolean
+  /** Makes the name a link (e.g. to the facility detail page). */
+  nameTo?: string
+  /** The page already shows the name as its own heading. */
+  hideName?: boolean
 }) {
   const Heading = `h${headingLevel}` as const
   return (
     <>
-      <Heading className="text-lg font-semibold text-gray-900">{f.name}</Heading>
-      <p className="mt-2 flex gap-2 text-base text-gray-700">
+      {!hideName && <Heading className="text-lg font-semibold text-gray-900">{nameTo ? <Link to={nameTo} className="hover:underline">{f.name}</Link> : f.name}</Heading>}
+      <p className={`${hideName ? '' : 'mt-2 '}flex gap-2 text-base text-gray-700`}>
         <MapPin size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gray-500" aria-hidden="true" />
         <span>{facilityAddress(f)}</span>
       </p>

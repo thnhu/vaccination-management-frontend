@@ -1,4 +1,5 @@
 import { get, post, patch } from './client'
+import type { FacilityVaccine } from '../types/vaccine'
 
 export interface FacilityResponse {
   id: number
@@ -45,3 +46,7 @@ export const addCapacity = (id: number, data: { maxSlotsPerDay: number; effectiv
 
 export const getCurrentCapacity = (id: number) =>
   get<FacilityCapacityResponse>(`/facilities/${id}/capacity`)
+
+/** Public: vaccines this facility can give today, with the price range of each. */
+export const getFacilityVaccines = (id: number) =>
+  get<FacilityVaccine[]>(`/facilities/${id}/vaccines`)

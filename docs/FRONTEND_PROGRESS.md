@@ -7,8 +7,22 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 ## TRANG CÔNG KHAI (branch `homepage`, kế hoạch `PUBLIC_SITE_PLAN.md`, bắt đầu 2026-11-12)
 
 - [x] P0 — research VNVC/Long Châu, plan, ghi C20–C22
-- [~] P1 — FE với API sẵn có: [x] `PublicLayout` + trang chủ `/` (`284e7ef`) · [x] `/vaccines` + `/citizen/vaccines` dùng chung `VaccineBrowser` (`f549be3`) · [x] `/vaccines/:id` (`c8751d0`) · [x] `/facilities` (`1f842b6`) — P1 xong; `/facilities/:id` dời sang P3
-- [x] P2 — BE (`e18eb25`, nhánh BE `feature/public-catalog`, chưa push; kèm sửa C23 lộ lô) · [ ] P3 — FE nối giá/tình trạng · [ ] P4 — nội dung, test, review
+- [x] P1 — FE với API sẵn có: `PublicLayout` + trang chủ `/` (`284e7ef`) · `/vaccines` + `/citizen/vaccines` dùng chung `VaccineBrowser` (`f549be3`) · `/vaccines/:id` (`c8751d0`) · `/facilities` (`1f842b6`)
+- [x] P2 — BE (`e18eb25` + `06959ae`, nhánh BE `feature/public-catalog`, **đã push**; kèm sửa C23 lộ lô)
+- [~] P3 — FE nối dữ liệu mới: [x] chi tiết vắc xin kiểu VNVC + giá/nơi tiêm + "Đặt lịch tại đây" chọn sẵn cơ sở, thẻ có giá/nước SX/tuổi (`c6f5a91`) · [x] `/facilities/:id` (chưa commit) · [ ] form admin
+- [ ] P4 — nội dung, test, review
+
+### ▶ SESSION SAU BẮT ĐẦU TỪ ĐÂY (ghi 2026-11-12)
+Trạng thái: FE `homepage` = `c6f5a91` (đã push). BE `feature/public-catalog` = `06959ae` (đã push), tách từ `fix/auditor-and-appointment-auth` = `d5d2dbb` (đã push). Chưa merge/PR. Docker BE local đang chạy code `feature/public-catalog`; DB local đã nạp `seed-catalog-demo.sql` (Bexsero id 20007 + nội dung 5 vắc xin + lô còn hạn ở 3 cơ sở).
+
+Việc tiếp theo, theo thứ tự (mỗi màn: làm → chụp 390/1440 + axe → lint/test/build → báo user → chờ "ok commit push"):
+1. **`/facilities/:id`** — trang chi tiết cơ sở: địa chỉ, giờ mở cửa, SĐT, chỉ đường, danh sách vắc xin đang có + giá (`GET /facilities/{id}/vaccines`, chưa có hàm FE — thêm vào `lib/api/facilities.ts`), mỗi vắc xin có "Đặt lịch tại đây" (`/citizen/book?vaccineId=&facilityId=`). Cho thẻ ở `/facilities` link sang trang này. Id không phải số → "không tìm thấy" không gọi BE; BE cũ không có endpoint → ẩn khối vắc xin.
+2. **Form admin** (`routes/admin/VaccineCatalog.tsx`, desktop theo `DESIGN.md` §10): nhập nhà SX (`manufacturerId` — chưa có `GET /manufacturers` ở BE, C4: cần quyết thêm GET hay nhập tay), mô tả, tuổi min/max (tháng), đường tiêm, chống chỉ định, thận trọng, tương tác, tác dụng phụ, bảo quản, phác đồ theo nhóm tuổi (`PATCH /vaccines/{id}`, chuỗi rỗng = xóa; lỗi 2008/2009). Giờ mở cửa cơ sở (`PATCH /facilities/{id}` `openingHours`) — xem nên đặt ở `CapacityConfig` hay trang tài khoản admin.
+3. **P4:** nội dung y khoa trong `seed-catalog-demo.sql` là mẫu tự viết, **cần người chuyên môn duyệt** trước khi dùng thật; `seed.sql` chưa có cột mới; title/meta; rà a11y toàn bộ trang công khai.
+4. **BE (hỏi user trước):** 10 test cũ lỗi từ trước ở `AuthControllerTest`/`AuthServiceTest`/`AppointmentServiceTest` (chưa cập nhật theo C16/C18); tuổi âm ở `PATCH /vaccines` trả 500 (C11); mở PR/merge `fix/auditor-and-appointment-auth` → `feature/public-catalog` → `main`.
+5. Sau đó quay lại UI redesign (branch `ui-redesign`): màn Citizen Vaccines đã được thay bằng `VaccineBrowser`; màn kế tiếp là **Book**.
+
+Ghi chú công cụ: commit bằng `git commit -F <file>` (PowerShell 5.1 làm hỏng dấu `"` trong message nhiều dòng); script có tiếng Việt viết bằng Node, không bằng `.ps1` (PS 5.1 đọc UTF-8 không BOM thành ANSI). Script chụp/axe: `shot.cjs` dùng `playwright-core` + `@axe-core/playwright` ở scratchpad session cũ `…\fcd859f6-…\scratchpad\node_modules` và chrome của `ms-playwright/chromium-1228`.
 
 ## UI REDESIGN (branch `ui-redesign`, kế hoạch `UI_REDESIGN.md`, cập nhật 2026-11-11)
 

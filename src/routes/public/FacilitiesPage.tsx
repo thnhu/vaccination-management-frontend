@@ -169,7 +169,7 @@ export default function FacilitiesPage() {
                     <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                       {g.items.map((f) => (
                         <li key={f.id} className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 lg:p-5">
-                          <FacilityInfo facility={f} headingLevel={4} />
+                          <FacilityInfo facility={f} headingLevel={4} nameTo={`/facilities/${f.id}`} />
                         </li>
                       ))}
                     </ul>
