@@ -14,7 +14,24 @@ export const getVaccineAvailability = (id: number) =>
 export const createVaccine = (data: { name: string; category: string }) =>
   post<VaccineResponse>('/vaccines', data)
 
-export const updateVaccine = (id: number, data: { name?: string; category?: string }) =>
+/** Partial update: omitted/null = unchanged; for the text fields an empty string clears the value. */
+export interface UpdateVaccineData {
+  name?: string
+  category?: string
+  manufacturerId?: number
+  description?: string
+  minAgeMonths?: number
+  maxAgeMonths?: number
+  route?: string
+  contraindications?: string
+  precautions?: string
+  sideEffects?: string
+  storage?: string
+  interactions?: string
+  scheduleNotes?: string
+}
+
+export const updateVaccine = (id: number, data: UpdateVaccineData) =>
   patch<VaccineResponse>(`/vaccines/${id}`, data)
 
 export const deactivateVaccine = (id: number) =>

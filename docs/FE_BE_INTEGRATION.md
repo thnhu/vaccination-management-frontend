@@ -179,7 +179,7 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 | FE gọi | Dùng ở | Tình trạng BE |
 |---|---|---|
 | `/diseases` (GET/POST/PATCH/deactivate) | VaccineCatalog | Không có controller |
-| `/manufacturers` (GET/POST/PATCH) | BatchIntake | Không có controller |
+| `/manufacturers` (GET/POST/PATCH) | BatchIntake | **Đã có `GET /manufacturers`** (2026-11-12, FACILITY_ADMIN, chỉ NSX đang hoạt động: `{id,name,countryOfOrigin}`; chưa commit BE). POST/PATCH vẫn chưa có |
 | `/suppliers` (GET/POST/PATCH) | BatchIntake | Không có controller |
 | `POST /vaccination-records/retrospective` | (đã có hàm API) | Không có; TechLead doc đã dời sang sprint sau |
 

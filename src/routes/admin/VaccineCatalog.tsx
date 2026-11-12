@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, ChevronDown, Info, Minus, Plus, TriangleAlert } from 'lucide-react'
 import { getAllVaccines, getVaccine, createVaccine, deactivateVaccine, addDoseSchedule, assignDisease } from '@/lib/api/vaccines'
 import { getAllDiseases } from '@/lib/api/diseases'
+import { getAllManufacturers, type ManufacturerResponse } from '@/lib/api/manufacturers'
+import VaccineContentForm from './VaccineContentForm'
 import type { VaccineSummary, VaccineResponse } from '@/lib/types/vaccine'
 import type { DiseaseResponse } from '@/lib/api/diseases'
 import type { VaccineCategory } from '@/lib/types/enums'
@@ -62,6 +64,8 @@ export default function VaccineCatalog() {
   const [doseNumber, setDoseNumber] = useState('')
   const [daysAfter, setDaysAfter] = useState('')
   const [selectedDiseaseId, setSelectedDiseaseId] = useState('')
+  // null = GET /manufacturers unavailable (older BE, C4) → the manufacturer field is hidden in the content form.
+  const [manufacturers, setManufacturers] = useState<ManufacturerResponse[] | null>(null)
   const [diseasesMissing, setDiseasesMissing] = useState(false)
   const [actionError, setActionError] = useState('')
   const [doseError, setDoseError] = useState('')
@@ -94,6 +98,9 @@ export default function VaccineCatalog() {
         if (isEndpointMissing(err)) setDiseasesMissing(true)
         else setDiseasesLoadFailed(true)
       })
+
+    // GET /manufacturers exists from BE `feature/public-catalog`+; on an older BE just hide the picker.
+    getAllManufacturers().then(setManufacturers).catch(() => setManufacturers(null))
   }
 
   useEffect(load, [reloadKey])
@@ -508,6 +515,13 @@ export default function VaccineCatalog() {
 
                         </div>
                         </div>
+
+                        <VaccineContentForm
+                          key={`${detail.id}-${detail.updatedAt}`}
+                          vaccine={detail}
+                          manufacturers={manufacturers}
+                          onSaved={(msg) => { void refreshDetail(detail.id).then(() => setNotice(msg)) }}
+                        />
 
                         {detail.active && (
                           <div className="mt-8 border-t border-gray-200 pt-4">

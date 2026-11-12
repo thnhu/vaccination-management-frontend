@@ -19,6 +19,8 @@ const ERROR_MESSAGES: Record<number, string> = {
   2005: 'Số thứ tự mũi này đã tồn tại trong phác đồ.',
   2006: 'Bệnh không tồn tại.',
   2007: 'Bệnh này đã được gán cho vaccine.',
+  2008: 'Tuổi tối thiểu không được lớn hơn tuổi tối đa.',
+  2009: 'Nhà sản xuất không tồn tại.',
   3000: 'Đơn vị hành chính không tồn tại.',
   3001: 'Cơ sở tiêm chủng không tồn tại.',
   3002: 'Cơ sở này hiện tạm ngừng hoạt động.',

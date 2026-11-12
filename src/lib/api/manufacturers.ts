@@ -3,7 +3,8 @@ import { get, post, patch } from './client'
 export interface ManufacturerResponse {
   id: number
   name: string
-  active: boolean
+  countryOfOrigin?: string | null
+  active?: boolean
 }
 
 export const getAllManufacturers = () =>
