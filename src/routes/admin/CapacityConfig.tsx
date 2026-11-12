@@ -11,7 +11,7 @@ import FieldError from '@/components/ui/FieldError'
 import LoadingState from '@/components/ui/LoadingState'
 
 const control = 'mt-1.5 min-h-11 w-full rounded-lg border border-gray-400 bg-white px-4 text-base'
-const card = 'rounded-xl border border-gray-200 bg-white p-4 lg:p-6'
+const card = 'rounded-xl border border-gray-200 bg-white p-6'
 
 export default function CapacityConfig() {
   const [facilities, setFacilities] = useState<FacilityResponse[]>([])
@@ -142,7 +142,7 @@ export default function CapacityConfig() {
     : ''
 
   return (
-    <div className="max-w-md">
+    <div className="max-w-6xl">
       <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Công suất tiếp nhận</h1>
       <p className="mt-1 text-base text-gray-500">Số lượt tiêm tối đa mỗi ngày tại một cơ sở.</p>
 
@@ -196,15 +196,15 @@ export default function CapacityConfig() {
       )}
 
       {facilities.length > 0 && (
-        <>
+        <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           {/* The timeline is hidden while the current configuration is unknown: showing "none yet" would be false. */}
           {loading ? (
-            <div className="mt-6">
+            <div>
               <LoadingState label="Đang tải cấu hình công suất…" rows={1} />
             </div>
           ) : (
             !error && (
-              <section aria-labelledby="cap-history" className={`mt-6 ${card}`}>
+              <section aria-labelledby="cap-history" className={card}>
                 <h2 id="cap-history" className="text-lg font-semibold text-gray-900">
                   {timelineEntries.length > 1 ? 'Các mốc cấu hình' : 'Công suất hiện tại'}
                 </h2>
@@ -220,7 +220,7 @@ export default function CapacityConfig() {
             onSubmit={(e) => { e.preventDefault(); void handleSubmit() }}
             noValidate
             aria-labelledby="cap-add"
-            className={`mt-6 ${card}`}
+            className={card}
           >
             <h2 id="cap-add" className="text-lg font-semibold text-gray-900">Thêm cấu hình mới</h2>
             <p className="mt-0.5 text-sm text-gray-700">
@@ -296,19 +296,21 @@ export default function CapacityConfig() {
               </div>
             )}
 
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-gray-200 pt-5">
+            <p id="cap-submit-hint" className="min-h-5 flex-1 text-sm text-gray-700">{hint}</p>
             <button
               type="submit"
               aria-disabled={!canSubmit || submitting}
               aria-describedby="cap-submit-hint"
-              className={`mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 text-base font-semibold ${
+              className={`inline-flex min-h-12 items-center justify-center rounded-lg px-6 text-base font-semibold ${
                 !canSubmit || submitting ? 'bg-gray-200 text-gray-700 hover:bg-gray-300' : 'bg-primary-600 text-white hover:bg-primary-700'
               }`}
             >
               {submitting ? 'Đang lưu…' : 'Lưu cấu hình'}
             </button>
-            <p id="cap-submit-hint" className="mt-2 min-h-5 text-sm text-gray-700">{hint}</p>
+            </div>
           </form>
-        </>
+        </div>
       )}
     </div>
   )

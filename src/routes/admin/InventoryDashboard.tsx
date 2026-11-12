@@ -5,7 +5,7 @@ import { getFacilityBatches, recallBatch } from '@/lib/api/batches'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import { todayLocal } from '@/lib/utils/validators'
-import BatchCard from '@/components/domain/BatchCard'
+import BatchTable from '@/components/domain/BatchTable'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import FieldError from '@/components/ui/FieldError'
@@ -100,30 +100,20 @@ export default function InventoryDashboard() {
     setNotice('')
   }
 
-  const batchWithRecall = (b: VaccineBatchResponse, fefo: boolean) => (
-    <li key={b.id}>
-      <BatchCard
-        batch={b}
-        fefo={fefo}
-        footer={
-          <div className="border-t border-gray-200 pt-3">
-            <button
-              type="button"
-              onClick={(e) => openRecall(b, e.currentTarget)}
-              aria-label={`Thu hồi lô ${b.batchNumber} (${b.vaccineName})`}
-              className={`${recallBtn} w-full sm:w-auto`}
-            >
-              Thu hồi lô
-            </button>
-          </div>
-        }
-      />
-    </li>
+  const recallAction = (b: VaccineBatchResponse) => (
+    <button
+      type="button"
+      onClick={(e) => openRecall(b, e.currentTarget)}
+      aria-label={`Thu hồi lô ${b.batchNumber} (${b.vaccineName})`}
+      className={recallBtn}
+    >
+      Thu hồi
+    </button>
   )
 
   return (
     <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Tồn kho</h1>
           <p className="mt-1 text-base text-gray-500">Các lô vắc xin theo trạng thái. Lô hết hạn trước nên dùng trước.</p>
@@ -134,7 +124,7 @@ export default function InventoryDashboard() {
           </p>
         )}
         {facilities.length > 1 && (
-          <div className="w-full sm:w-72">
+          <div className="w-72">
             <label htmlFor="inv-facility" className="block text-base font-medium text-gray-900">Cơ sở</label>
             <select
               id="inv-facility"
@@ -179,9 +169,9 @@ export default function InventoryDashboard() {
                 <EmptyState title="Không có lô nào còn dùng được." hint="Nhập lô mới ở mục “Nhập lô” để bổ sung tồn kho." />
               </div>
             ) : (
-              <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {usable.map((b, idx) => batchWithRecall(b, idx === 0))}
-              </ul>
+              <div className="mt-3">
+                <BatchTable batches={usable} caption="Các lô còn dùng được" fefoId={usable[0]?.id} renderAction={recallAction} />
+              </div>
             )}
           </section>
 
@@ -194,9 +184,9 @@ export default function InventoryDashboard() {
               <p className="mt-0.5 text-base text-gray-500">
                 Không dùng để tiêm. Hệ thống chưa tự chuyển các lô này sang “Hết hạn”.
               </p>
-              <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {expired.map((b) => batchWithRecall(b, false))}
-              </ul>
+              <div className="mt-3">
+                <BatchTable batches={expired} caption="Các lô đã quá hạn" renderAction={recallAction} />
+              </div>
             </section>
           )}
 
@@ -204,13 +194,9 @@ export default function InventoryDashboard() {
             <section aria-labelledby="inv-others" className="mt-8">
               <h2 id="inv-others" className="text-xl font-semibold text-gray-900">Không còn sử dụng ({others.length})</h2>
               <p className="mt-0.5 text-base text-gray-500">Các lô đã thu hồi, đã dùng hết hoặc đã được hệ thống chuyển sang “Hết hạn”.</p>
-              <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {others.map((b) => (
-                  <li key={b.id}>
-                    <BatchCard batch={b} />
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3">
+                <BatchTable batches={others} caption="Các lô không còn sử dụng" />
+              </div>
             </section>
           )}
         </>
@@ -261,7 +247,7 @@ export default function InventoryDashboard() {
                 : 'Nhập đúng số lô để bật nút thu hồi.'}
             </p>
 
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
+            <div className="mt-4 flex flex-wrap justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setRecallTarget(null)}

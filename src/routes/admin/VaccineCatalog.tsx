@@ -235,8 +235,8 @@ export default function VaccineCatalog() {
   }
 
   return (
-    <div className="max-w-3xl">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Danh mục vắc xin</h1>
           <p className="mt-1 text-base text-gray-500">Quản lý vắc xin, phác đồ tiêm và bệnh được phòng ngừa.</p>
@@ -247,7 +247,7 @@ export default function VaccineCatalog() {
           onClick={() => { setShowCreate((s) => !s); setNotice('') }}
           aria-expanded={showCreate}
           aria-controls="vc-create"
-          className={`${primaryBtn} w-full sm:w-auto`}
+          className={primaryBtn}
         >
           <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
           Tạo vắc xin
@@ -268,10 +268,10 @@ export default function VaccineCatalog() {
           onSubmit={(e) => { e.preventDefault(); void handleCreate() }}
           noValidate
           aria-labelledby="vc-create-title"
-          className="mt-5 rounded-xl border border-gray-200 bg-white p-4 lg:p-6"
+          className="mt-5 rounded-xl border border-gray-200 bg-white p-6"
         >
           <h2 id="vc-create-title" className="text-lg font-semibold text-gray-900">Tạo vắc xin mới</h2>
-          <div className="mt-3 space-y-5">
+          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
             <div>
               <label htmlFor="vc-name" className="block text-base font-medium text-gray-900">
                 Tên vắc xin <span className="font-normal text-gray-700">(bắt buộc)</span>
@@ -306,7 +306,8 @@ export default function VaccineCatalog() {
               <ErrorBanner message={createError} />
             </div>
           )}
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-gray-200 pt-5">
+            <p id="vc-create-hint" className="min-h-5 flex-1 text-sm text-gray-700">{!newName.trim() ? 'Nhập tên vắc xin để lưu.' : ''}</p>
             <button type="button" onClick={() => { setShowCreate(false); setCreateError(''); createBtnRef.current?.focus() }} className={`${secondaryBtn} min-h-12`}>
               Hủy
             </button>
@@ -314,7 +315,6 @@ export default function VaccineCatalog() {
               {creating ? 'Đang tạo…' : 'Lưu vắc xin'}
             </button>
           </div>
-          <p id="vc-create-hint" className="mt-2 min-h-5 text-sm text-gray-700">{!newName.trim() ? 'Nhập tên vắc xin để lưu.' : ''}</p>
         </form>
       )}
 
@@ -331,40 +331,46 @@ export default function VaccineCatalog() {
       )}
 
       {!loading && !error && (
-        <ul className="mt-6 space-y-3">
-          {[...vaccines].sort((a, b) => Number(b.active) - Number(a.active)).map((v) => {
-            const open = expandedId === v.id
-            return (
-              <li key={v.id} className="rounded-xl border border-gray-200 bg-white">
-                <h2 className="text-base">
-                  <button
-                    type="button"
-                    id={`vc-head-${v.id}`}
-                    onClick={() => toggleExpand(v.id)}
-                    aria-expanded={open}
-                    aria-controls={`vc-panel-${v.id}`}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl p-4 text-left hover:bg-gray-50 lg:px-6"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-lg font-semibold text-gray-900">{v.name}</span>
-                      <span className="mt-0.5 block text-base text-gray-700">
-                        {CATEGORY_LABEL[v.category]} · {v.totalDoses} mũi
-                      </span>
-                      <span className="mt-2 flex">
-                        <StatusChip active={v.active} />
-                      </span>
-                    </span>
-                    <ChevronDown
-                      size={22}
-                      strokeWidth={1.75}
-                      className={`shrink-0 text-gray-700 transition-transform ${open ? 'rotate-180' : ''}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </h2>
-
-                {open && (
-                  <div id={`vc-panel-${v.id}`} className="border-t border-gray-200 p-4 lg:p-6">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+          <table className="w-full text-left text-base">
+            <caption className="sr-only">Danh mục vắc xin</caption>
+            <thead className="bg-gray-50 text-sm text-gray-700">
+              <tr>
+                <th scope="col" className="px-6 py-3 font-semibold">Vắc xin</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Nhóm đối tượng</th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">Số mũi</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Tình trạng</th>
+                <th scope="col" className="px-6 py-3 text-right font-semibold">Chi tiết</th>
+              </tr>
+            </thead>
+            {[...vaccines].sort((a, b) => Number(b.active) - Number(a.active)).map((v) => {
+              const open = expandedId === v.id
+              return (
+                <tbody key={v.id} className="border-t border-gray-200">
+                  <tr className={open ? 'bg-gray-50' : 'hover:bg-gray-50'}>
+                    <th scope="row" className="px-6 py-3 text-lg font-semibold text-gray-900">{v.name}</th>
+                    <td className="px-4 py-3 text-gray-700">{CATEGORY_LABEL[v.category]}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-gray-900">{v.totalDoses}</td>
+                    <td className="px-4 py-3"><StatusChip active={v.active} /></td>
+                    <td className="px-6 py-3 text-right">
+                      <button
+                        type="button"
+                        id={`vc-head-${v.id}`}
+                        onClick={() => toggleExpand(v.id)}
+                        aria-expanded={open}
+                        aria-controls={`vc-panel-${v.id}`}
+                        aria-label={`Chi tiết ${v.name}`}
+                        className={`${secondaryBtn} px-3`}
+                      >
+                        {open ? 'Thu gọn' : 'Xem'}
+                        <ChevronDown size={18} strokeWidth={1.75} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                      </button>
+                    </td>
+                  </tr>
+                  {open && (
+                    <tr>
+                      <td colSpan={5} className="p-0">
+                        <div id={`vc-panel-${v.id}`} className="border-t border-gray-200 bg-gray-50 p-6">
                     {detailLoading && <LoadingState label="Đang tải chi tiết…" rows={1} />}
 
                     {detailError && (
@@ -385,7 +391,8 @@ export default function VaccineCatalog() {
                           </div>
                         )}
 
-                        {/* Dose schedule */}
+                        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                        <div>
                         <h3 className="text-lg font-semibold text-gray-900">Phác đồ tiêm</h3>
                         {detail.doseSchedules.length === 0 ? (
                           <p className="mt-2 text-base text-gray-700">Chưa có mũi nào trong phác đồ.</p>
@@ -448,8 +455,9 @@ export default function VaccineCatalog() {
                           Thêm mũi vào phác đồ
                         </button>
 
-                        {/* Diseases */}
-                        <h3 className="mt-8 text-lg font-semibold text-gray-900">Bệnh được phòng ngừa</h3>
+                        </div>
+                        <div>
+                        <h3 className="text-lg font-semibold text-gray-900">Bệnh được phòng ngừa</h3>
                         {detail.diseases.length === 0 ? (
                           <p className="mt-2 text-base text-gray-700">Chưa gán bệnh nào.</p>
                         ) : (
@@ -498,6 +506,9 @@ export default function VaccineCatalog() {
                           </div>
                         )}
 
+                        </div>
+                        </div>
+
                         {detail.active && (
                           <div className="mt-8 border-t border-gray-200 pt-4">
                             <button
@@ -512,18 +523,20 @@ export default function VaccineCatalog() {
                         )}
                       </>
                     )}
-                  </div>
-                )}
-              </li>
-            )
-          })}
-
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              )
+            })}
+          </table>
           {vaccines.length === 0 && (
-            <li>
+            <div className="p-6">
               <EmptyState title="Chưa có vắc xin nào trong danh mục." hint="Bấm “Tạo vắc xin” để thêm vắc xin đầu tiên." />
-            </li>
+            </div>
           )}
-        </ul>
+        </div>
       )}
 
       {deactivateTarget && (

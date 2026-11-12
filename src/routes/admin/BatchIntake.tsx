@@ -13,9 +13,9 @@ import { isPositiveInt, todayLocal } from '@/lib/utils/validators'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import FieldError from '@/components/ui/FieldError'
 import LoadingState from '@/components/ui/LoadingState'
+import FormSection from '@/components/ui/FormSection'
 
 const control = 'mt-1.5 min-h-11 w-full rounded-lg border border-gray-400 bg-white px-4 text-base'
-const card = 'rounded-xl border border-gray-200 bg-white p-4 lg:p-6'
 const DATE_HINT = 'Định dạng ngày/tháng/năm, ví dụ 31/12/2027.'
 
 interface FieldArgs {
@@ -222,7 +222,7 @@ export default function BatchIntake() {
 
   if (success) {
     return (
-      <div className="max-w-md">
+      <div className="max-w-2xl">
         <div className="rounded-xl border border-success-line bg-success-soft p-6 text-center">
           <CheckCircle2 size={44} strokeWidth={1.75} className="mx-auto text-success" aria-hidden="true" />
           <h1 ref={successRef} tabIndex={-1} className="mt-3 text-2xl font-bold text-success focus:outline-none lg:text-3xl">
@@ -247,21 +247,21 @@ export default function BatchIntake() {
           ))}
         </dl>
 
-        <div className="mt-6 flex flex-col gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
             to="/admin/inventory"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700"
+            className="inline-flex min-h-12 items-center justify-center rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700"
           >
             Xem tồn kho
           </Link>
           <button
             type="button"
             onClick={startAnother}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100"
+            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100"
           >
             Nhập lô khác
           </button>
-          <p className="text-sm text-gray-700">
+          <p className="basis-full text-sm text-gray-700">
             “Nhập lô khác” xóa số lô, số lượng và ngày; giữ lại cơ sở, vắc xin, giá và ngày nhận.
           </p>
         </div>
@@ -269,10 +269,8 @@ export default function BatchIntake() {
     )
   }
 
-  const groupNo = (n: number) => (catalogMissing && n > 2 ? n - 1 : n)
-
   return (
-    <div className="max-w-md">
+    <div>
       <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Nhập lô vắc xin</h1>
       <p className="mt-1 text-base text-gray-500">
         Thêm một lô mới vào tồn kho của cơ sở. Ô có ghi “bắt buộc” cần điền đủ mới nhập được.
@@ -294,11 +292,9 @@ export default function BatchIntake() {
         <form
           onSubmit={(e) => { e.preventDefault(); void handleSubmit() }}
           noValidate
-          className="mt-5 space-y-5"
+          className="mt-6 space-y-8 rounded-xl border border-gray-200 bg-white p-6"
         >
-          <fieldset className={card}>
-            <legend className="px-1 text-lg font-semibold text-gray-900">1. Định danh lô</legend>
-            <div className="mt-2 space-y-5">
+          <FormSection title="Thông tin lô">
               <Field id="bi-facility" label="Cơ sở" required error={errors['bi-facility']}>
                 {(a) => (
                   <select
@@ -348,19 +344,16 @@ export default function BatchIntake() {
                   />
                 )}
               </Field>
-            </div>
             {catalogMissing && (
-              <p className="mt-5 flex items-start gap-2 rounded-lg bg-gray-100 px-3 py-2.5 text-base text-gray-700">
+              <p className="flex items-start gap-2 rounded-lg bg-gray-100 px-3 py-2.5 text-base text-gray-700 lg:col-span-full">
                 <Info size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-info" aria-hidden="true" />
                 Nhà sản xuất và nhà cung cấp chưa chọn được vì hệ thống chưa hỗ trợ. Lô vẫn nhập bình thường.
               </p>
             )}
-          </fieldset>
+          </FormSection>
 
           {!catalogMissing && (
-            <fieldset className={card}>
-              <legend className="px-1 text-lg font-semibold text-gray-900">2. Nguồn gốc</legend>
-              <div className="mt-2 space-y-5">
+            <FormSection title="Nguồn gốc">
                 <Field id="bi-manufacturer" label="Nhà sản xuất">
                   {(a) => (
                     <select id={a.id} value={manufacturerId} onChange={(e) => setManufacturerId(e.target.value)} className={control}>
@@ -377,13 +370,10 @@ export default function BatchIntake() {
                     </select>
                   )}
                 </Field>
-              </div>
-            </fieldset>
+            </FormSection>
           )}
 
-          <fieldset className={card}>
-            <legend className="px-1 text-lg font-semibold text-gray-900">{groupNo(3)}. Số lượng và giá</legend>
-            <div className="mt-2 space-y-5">
+          <FormSection title="Số lượng và giá">
               <Field id="bi-qty" label="Số lượng (liều)" required error={errors['bi-qty']}>
                 {(a) => (
                   <input
@@ -416,12 +406,9 @@ export default function BatchIntake() {
                   />
                 )}
               </Field>
-            </div>
-          </fieldset>
+          </FormSection>
 
-          <fieldset className={card}>
-            <legend className="px-1 text-lg font-semibold text-gray-900">{groupNo(4)}. Ngày tháng</legend>
-            <div className="mt-2 space-y-5">
+          <FormSection title="Ngày tháng" cols={3}>
               <Field id="bi-mfg" label="Ngày sản xuất" hint={DATE_HINT} echo={manufacturedDate} error={errors['bi-mfg']}>
                 {(a) => (
                   <input
@@ -469,8 +456,7 @@ export default function BatchIntake() {
                   />
                 )}
               </Field>
-            </div>
-          </fieldset>
+          </FormSection>
 
           {error && (
             <div ref={errorRef} tabIndex={-1} className="focus:outline-none">
@@ -478,12 +464,19 @@ export default function BatchIntake() {
             </div>
           )}
 
-          <div>
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-gray-200 pt-5">
+            <p id="bi-submit-hint" role="status" className="min-h-5 flex-1 text-sm text-gray-700">
+              {!canSubmit && !submitting
+                ? missing.length > 0
+                  ? `Còn thiếu: ${missing.join(', ')}. Bấm nút để xem ô cần sửa.`
+                  : 'Sửa các ô đang báo lỗi để tiếp tục.'
+                : ''}
+            </p>
             <button
               type="submit"
               aria-disabled={submitting}
               aria-describedby="bi-submit-hint"
-              className={`inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 text-base font-semibold ${
+              className={`inline-flex min-h-12 items-center justify-center rounded-lg px-6 text-base font-semibold ${
                 !canSubmit || submitting
                   ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   : 'bg-primary-600 text-white hover:bg-primary-700'
@@ -491,13 +484,6 @@ export default function BatchIntake() {
             >
               {submitting ? 'Đang nhập lô…' : 'Nhập lô vắc xin'}
             </button>
-            <p id="bi-submit-hint" role="status" className="mt-2 min-h-5 text-sm text-gray-700">
-              {!canSubmit && !submitting
-                ? missing.length > 0
-                  ? `Còn thiếu: ${missing.join(', ')}. Bấm nút để xem ô cần sửa.`
-                  : 'Sửa các ô đang báo lỗi để tiếp tục.'
-                : ''}
-            </p>
           </div>
         </form>
       )}

@@ -38,10 +38,10 @@ function Tile({
         </span>
         {to && <ChevronRight size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gray-500" aria-hidden="true" />}
       </span>
-      <span className={`mt-1 block text-3xl font-bold ${TILE_TEXT[tone]}`}>{value}</span>
+      <span className={`mt-2 block text-3xl font-bold tabular-nums ${TILE_TEXT[tone]}`}>{value}</span>
     </>
   )
-  const cls = `block rounded-xl border p-4 lg:p-5 ${TILE_TONE[tone]}`
+  const cls = `block rounded-xl border p-5 ${TILE_TONE[tone]}`
   return to ? (
     <Link to={to} className={`${cls} hover:border-primary-600 focus-visible:outline-offset-2`}>
       {body}
@@ -57,27 +57,22 @@ function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((new Date(t[0], t[1] - 1, t[2]).getTime() - new Date(f[0], f[1] - 1, f[2]).getTime()) / 86400000)
 }
 
-/** Status cell: badge (icon + word + colour) plus the expiry date, which is the core fact. */
+/** Status cell: badge (icon + word + colour) with the day count beside it. The date has its own column. */
 function StatusCell({ b, kind, today }: { b: VaccineBatchResponse; kind: Kind; today: string }) {
   if (kind === 'recalled') {
     return <Badge label="Đã thu hồi" tone="danger" Icon={Ban} />
   }
   const days = daysBetween(today, b.expiryDate)
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {kind === 'expired' ? (
         <Badge label="Quá hạn" tone="danger" Icon={TriangleAlert} />
       ) : (
         <Badge label="Sắp hết hạn" tone="warning" Icon={Clock} />
       )}
-      <p className="text-lg font-semibold text-gray-900">{formatDateVN(b.expiryDate)}</p>
-      <p className="text-sm text-gray-700">{kind === 'expired' ? `Quá hạn ${-days} ngày` : `Còn ${days} ngày`}</p>
+      <span className="whitespace-nowrap text-sm text-gray-700">{kind === 'expired' ? `${-days} ngày` : `còn ${days} ngày`}</span>
     </div>
   )
-}
-
-function stock(b: VaccineBatchResponse, kind: Kind) {
-  return kind === 'expiring' ? `Còn ${b.remaining} liều` : `Tồn ${b.remaining} liều, không được dùng`
 }
 
 function BatchSection({
@@ -88,7 +83,7 @@ function BatchSection({
 }) {
   return (
     <section aria-labelledby={id} className="mt-8">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 id={id} className={`flex items-center gap-2 text-xl font-semibold ${danger ? 'text-danger' : 'text-gray-900'}`}>
             <Icon size={22} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
@@ -102,50 +97,33 @@ function BatchSection({
         </Link>
       </div>
 
-      {/* Desktop: table (5 columns) */}
-      <div className="mt-3 hidden overflow-hidden rounded-xl border border-gray-200 bg-white md:block">
+      <div className="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-white">
         <table className="w-full text-left text-base">
           <caption className="sr-only">{title}</caption>
           <thead className="border-b border-gray-200 bg-gray-50 text-sm text-gray-700">
             <tr>
-              <th scope="col" className="px-4 py-3 font-semibold">Vắc xin</th>
+              <th scope="col" className="px-6 py-3 font-semibold">Vắc xin</th>
               <th scope="col" className="px-4 py-3 font-semibold">Lô</th>
               <th scope="col" className="px-4 py-3 font-semibold">Cơ sở</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Tồn kho</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Tình trạng</th>
+              <th scope="col" className="px-4 py-3 text-right font-semibold">Tồn kho (liều)</th>
+              <th scope="col" className="px-4 py-3 font-semibold">Hạn dùng</th>
+              <th scope="col" className="px-6 py-3 font-semibold">Tình trạng</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
             {items.map((b) => (
-              <tr key={b.id} className="align-top">
-                <th scope="row" className="px-4 py-3 text-lg font-semibold text-gray-900">{b.vaccineName}</th>
+              <tr key={b.id} className="hover:bg-gray-50">
+                <th scope="row" className="px-6 py-3 font-semibold text-gray-900">{b.vaccineName}</th>
                 <td className="whitespace-nowrap px-4 py-3 tabular-nums text-gray-900">{b.batchNumber}</td>
                 <td className="px-4 py-3 text-gray-700">{b.facilityName}</td>
-                <td className="px-4 py-3 text-gray-700">{stock(b, kind)}</td>
-                <td className="px-4 py-3"><StatusCell b={b} kind={kind} today={today} /></td>
+                <td className="px-4 py-3 text-right tabular-nums text-gray-900">{b.remaining}</td>
+                <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-gray-900">{formatDateVN(b.expiryDate)}</td>
+                <td className="px-6 py-3"><StatusCell b={b} kind={kind} today={today} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-
-      {/* Mobile: one card per batch */}
-      <ul className="mt-3 space-y-2 md:hidden">
-        {items.map((b) => (
-          <li
-            key={b.id}
-            className={`rounded-xl border p-4 ${danger ? 'border-danger-line bg-danger-soft/40' : 'border-warning-line bg-warning-soft/60'}`}
-          >
-            <p className="text-lg font-semibold text-gray-900">{b.vaccineName}</p>
-            <p className="whitespace-nowrap text-base tabular-nums text-gray-900">Lô {b.batchNumber}</p>
-            <p className="text-base text-gray-700">{b.facilityName}</p>
-            <p className="text-base text-gray-700">{stock(b, kind)}</p>
-            <div className="mt-2">
-              <StatusCell b={b} kind={kind} today={today} />
-            </div>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
@@ -222,7 +200,7 @@ export default function Overview() {
       {!loading && !error && (
         <>
           {missingFacilities > 0 && (
-            <div role="alert" className="mt-5 flex flex-col gap-1 rounded-xl border border-warning-line bg-warning-soft p-4 text-base text-gray-900 sm:flex-row sm:items-center sm:justify-between">
+            <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning-line bg-warning-soft p-4 text-base text-gray-900">
               <p className="flex items-start gap-3">
                 <TriangleAlert size={22} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
                 <span>
@@ -233,14 +211,14 @@ export default function Overview() {
               <button
                 type="button"
                 onClick={() => setReloadKey((k) => k + 1)}
-                className="inline-flex min-h-11 shrink-0 items-center self-start rounded-lg px-3 font-semibold text-primary-600 underline sm:self-auto"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 font-semibold text-primary-600 underline"
               >
                 Thử lại
               </button>
             </div>
           )}
 
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
             {expired.length > 0 && (
               <Tile Icon={TriangleAlert} value={expired.length} label={`Lô đã quá hạn${partial}`} tone="danger" to="/admin/inventory" />
             )}
