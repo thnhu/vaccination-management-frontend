@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarPlus, ChevronDown, ChevronUp } from 'lucide-react'
+import { CalendarPlus, ChevronDown, ChevronUp, TriangleAlert } from 'lucide-react'
 import { getMyAppointments, getAppointmentHistory, cancelAppointment } from '@/lib/api/appointments'
 import type { AppointmentSummary, AppointmentStatusHistory } from '@/lib/types/appointment'
 import { formatDateVN } from '@/lib/utils/dateUtils'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { todayLocal } from '@/lib/utils/validators'
 import StatusBadge from '@/components/domain/StatusBadge'
 import StatusHistoryTimeline from '@/components/domain/StatusHistoryTimeline'
 import EmptyState from '@/components/ui/EmptyState'
@@ -111,12 +112,30 @@ export default function MyAppointments() {
     }
   }
 
-  const sorted = [...appointments].sort((a, b) => b.preferredDate.localeCompare(a.preferredDate))
+  // Waiting appointments first (nearest date on top), then the history (newest first).
+  const upcoming = appointments.filter((a) => a.status === 'SCHEDULED').sort((a, b) => a.preferredDate.localeCompare(b.preferredDate))
+  const past = appointments.filter((a) => a.status !== 'SCHEDULED').sort((a, b) => b.preferredDate.localeCompare(a.preferredDate))
+  const sorted = [...upcoming, ...past]
+  const today = todayLocal()
+  const groups = [
+    { key: 'upcoming', title: 'Sắp tới', list: upcoming },
+    { key: 'past', title: 'Đã tiêm và đã hủy', list: past },
+  ].filter((g) => g.list.length > 0)
 
   return (
     <div className="max-w-3xl">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">Lịch hẹn của tôi</h1>
-      <p className="mt-1 text-base text-gray-500">Xem trạng thái và hủy lịch hẹn đang chờ.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">Lịch hẹn của tôi</h1>
+          <p className="mt-1 text-base text-gray-500">Xem trạng thái và hủy lịch hẹn đang chờ.</p>
+        </div>
+        {!loading && !error && sorted.length > 0 && (
+          <Link to="/citizen/vaccines" className={`${primaryBtn} w-full sm:w-auto`}>
+            <CalendarPlus size={20} strokeWidth={1.75} aria-hidden="true" />
+            Đặt lịch tiêm
+          </Link>
+        )}
+      </div>
 
       <p role="status" className={notice ? 'mt-4 rounded-lg border border-success-line bg-success-soft px-4 py-3 text-base font-medium text-success' : 'sr-only'}>
         {notice}
@@ -138,12 +157,18 @@ export default function MyAppointments() {
         )}
 
         {!loading && !error && sorted.length > 0 && (
-          <ul className="space-y-3">
-            {sorted.map((appt) => {
+          <div className="space-y-8">
+            {groups.map((g) => (
+              <section key={g.key} aria-labelledby={`appt-group-${g.key}`}>
+                <h2 id={`appt-group-${g.key}`} className="text-xl font-semibold text-gray-900">
+                  {g.title} <span className="text-base font-normal text-gray-500">· {g.list.length}</span>
+                </h2>
+                <ul className="mt-3 space-y-3">
+            {g.list.map((appt) => {
               const open = expandedId === appt.id
               const canceling = cancelingId === appt.id
               return (
-                <li key={appt.id} className="rounded-xl border border-gray-200 bg-white p-4 lg:p-6">
+                <li key={appt.id} className={`rounded-xl border border-gray-200 bg-white p-4 ${g.key === 'past' ? 'lg:py-3' : 'lg:p-6'}`}>
                   {/* Mobile: date + badge on one row, details below. Desktop: date | details | badge. */}
                   <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-2 sm:grid-cols-[6rem_1fr_auto]">
                     <DateColumn dateStr={appt.preferredDate} />
@@ -154,7 +179,14 @@ export default function MyAppointments() {
                     <StatusBadge status={appt.status} className="sm:col-start-3 sm:row-start-1" />
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-x-6 border-t border-gray-200 pt-2">
+                  {appt.status === 'SCHEDULED' && appt.preferredDate.slice(0, 10) < today && (
+                    <p className="mt-3 flex items-start gap-2 rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-base text-warning">
+                      <TriangleAlert size={20} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+                      Đã quá ngày hẹn. Bạn có thể hủy lịch này rồi đặt lịch mới.
+                    </p>
+                  )}
+
+                  <div className={`flex flex-wrap gap-x-6 border-t border-gray-200 pt-1 ${g.key === 'past' ? 'mt-2' : 'mt-3 pt-2'}`}>
                     <button
                       type="button"
                       onClick={() => toggleHistory(appt.id)}
@@ -245,7 +277,10 @@ export default function MyAppointments() {
                 </li>
               )
             })}
-          </ul>
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
       </div>
     </div>

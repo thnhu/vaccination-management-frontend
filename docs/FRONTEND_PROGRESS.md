@@ -34,7 +34,8 @@ Chỉ sửa giao diện, theo `DESIGN.md`. Chưa merge vào `main`, chưa push.
   - [x] `/login`, `/register` (`20bcffe`, `d08df89`, `53faf84`): lỗi theo từng ô + chuyển focus, kiểm tra SĐT/mật khẩu phía client ở login, `<title>` riêng, `<main>`, nút 48px
   - [x] Citizen Home (`6bfdfe3`): `StatusBadge`/`Badge` icon + chữ + màu, thẻ dose-row, loading skeleton, rỗng, lỗi có "Thử lại", dùng `Link` thay `button`
   - [x] Citizen Vaccines (thay bằng `VaccineBrowser`), Book (`0bc4d6a`): 2 cột + tóm tắt dính ở ≥1280px, thẻ cơ sở có địa chỉ/giờ mở cửa, màn thành công dạng dose row
-  - [ ] Còn lại theo thứ tự: Appointments → **History** → Profile → Advisor → Staff (Queue, Record 3 bước, Correction) → Admin (Overview, Inventory, Batch intake, Capacity, Vaccine catalog)
+  - [x] Appointments: chia nhóm "Sắp tới" / "Đã tiêm và đã hủy", nút Đặt lịch tiêm, cảnh báo lịch quá ngày hẹn (chỉ hiển thị)
+  - [ ] Còn lại theo thứ tự:  → **History** → Profile → Advisor → Staff (Queue, Record 3 bước, Correction) → Admin (Overview, Inventory, Batch intake, Capacity, Vaccine catalog)
   - [ ] Pha 4 — rà soát toàn app, cập nhật REPORT.md (trước/sau). Ảnh sau: `docs/ui-audit/after/`
 - Đã quyết: dùng `lucide-react` làm bộ icon (không cài shadcn/ui).
 - Thay đổi dùng chung cần để ý khi làm màn tiếp: `StatusBadge` (đổi `EXPIRED` sang màu nguy hiểm, `NO_SHOW` sang trung tính), `LoadingState` (skeleton, prop `rows`), `ErrorBanner` (có icon), `FieldError` (mới), quy tắc `:focus-visible` toàn cục nằm trong `@layer base` (`src/index.css`).
