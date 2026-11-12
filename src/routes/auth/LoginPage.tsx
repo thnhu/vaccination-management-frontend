@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth/useAuth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import FieldError from '@/components/ui/FieldError'
 import { validatePhone, validateRequired } from '@/lib/utils/validators'
-import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage, getErrorMessage } from '@/lib/utils/errorMessages'
 import type { UserRole } from '@/lib/types/enums'
 import AuthLayout from '@/components/layout/AuthLayout'
 
@@ -46,7 +46,10 @@ export default function LoginPage() {
     try {
       const data = await login({ phone: phone.trim(), password })
       if (data.role !== 'CITIZEN') {
-        setError('Đây là trang dành cho công dân. Nhân viên y tế và quản trị viên vui lòng đăng nhập ở cổng nội bộ.')
+        // Security: never reveal that these credentials are valid but belong to an internal account.
+        // Show exactly what a wrong password shows (OWASP Authentication Cheat Sheet: generic message).
+        // The BE has already issued a token for this attempt; it is simply never stored (see FE_BE_INTEGRATION).
+        setError(getErrorMessage(1003))
         return
       }
       // Store the token first so the profile request below is authenticated.

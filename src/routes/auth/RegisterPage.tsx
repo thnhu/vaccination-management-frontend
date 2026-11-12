@@ -35,6 +35,8 @@ export default function RegisterPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  // Explicit consent: never pre-ticked (Nghị định 13/2023/NĐ-CP, Điều 11: consent must be clear and voluntary).
+  const [agreed, setAgreed] = useState(false)
   const refs = useRef<Record<string, HTMLInputElement | HTMLSelectElement | null>>({})
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function RegisterPage() {
       phone: validatePhone(form.phone),
       password: validatePassword(form.password),
       email: validateEmail(form.email),
+      agreed: agreed ? '' : 'Bạn cần đồng ý với điều khoản để tạo tài khoản.',
     }
     const invalidFields = Object.keys(found).filter((k) => found[k])
     setErrors(found)
@@ -133,7 +136,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="form">
       {/* Logo */}
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-xl font-bold text-white" aria-hidden="true">
@@ -158,7 +161,7 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-6">
+      <form onSubmit={handleSubmit} noValidate className="mt-8 grid gap-x-6 gap-y-6 md:grid-cols-2">
         {textFields.map((f) => renderField(f))}
 
         <div>
@@ -204,10 +207,30 @@ export default function RegisterPage() {
 
         {accountFields.slice(1).map((f) => renderField(f))}
 
+        <div className="md:col-span-2">
+          <label htmlFor="reg-agreed" className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-gray-700">
+            <input
+              id="reg-agreed"
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => { setAgreed(e.target.checked); setErrors((er) => ({ ...er, agreed: '' })) }}
+              ref={(el) => { refs.current.agreed = el }}
+              aria-required="true"
+              aria-invalid={errors.agreed ? true : undefined}
+              aria-describedby={errors.agreed ? 'reg-agreed-err' : undefined}
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-400 accent-primary-600"
+            />
+            <span>
+              Tôi đồng ý với điều khoản sử dụng và cho phép hệ thống xử lý thông tin cá nhân, thông tin tiêm chủng của tôi để cung cấp dịch vụ.
+            </span>
+          </label>
+          <FieldError id="reg-agreed-err" message={errors.agreed} />
+        </div>
+
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 h-12 w-full rounded-lg bg-primary-600 text-base font-semibold text-white transition hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-600"
+          className="mt-2 h-12 w-full rounded-lg bg-primary-600 text-base md:col-span-2 md:mx-auto md:max-w-sm font-semibold text-white transition hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-600"
         >
           {loading ? 'Đang tạo tài khoản…' : 'Đăng ký'}
         </button>

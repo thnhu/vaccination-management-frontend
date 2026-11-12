@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { LockKeyhole, ShieldCheck } from 'lucide-react'
 import { login } from '@/lib/api/auth'
 import { useAuth } from '@/lib/auth/useAuth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import FieldError from '@/components/ui/FieldError'
 import { validatePhone, validateRequired } from '@/lib/utils/validators'
-import { apiErrorMessage } from '@/lib/utils/errorMessages'
+import { apiErrorMessage, getErrorMessage } from '@/lib/utils/errorMessages'
 import type { UserRole } from '@/lib/types/enums'
 
 const input = 'mt-1.5 min-h-11 w-full rounded-md border bg-white px-3 text-base'
@@ -51,8 +51,10 @@ export default function InternalLoginPage() {
     try {
       const data = await login({ phone: phone.trim(), password })
       if (data.role === 'CITIZEN') {
+        // Security: same message as a wrong password, so this screen cannot be used to probe which
+        // credentials are valid for a citizen account (OWASP Authentication Cheat Sheet: generic message).
         clearAuth()
-        setError('Đây là cổng đăng nhập nội bộ. Tài khoản công dân vui lòng đăng nhập ở trang dành cho công dân.')
+        setError(getErrorMessage(1003))
         return
       }
       setAuth(data.token, data.role as UserRole, null)
@@ -130,11 +132,6 @@ export default function InternalLoginPage() {
           </p>
         </div>
       </main>
-
-      <footer className="px-6 pb-6 text-center text-sm text-primary-100">
-        Bạn là công dân?{' '}
-        <Link to="/login" className="font-semibold text-white underline">Đăng nhập tại trang công dân</Link>
-      </footer>
     </div>
   )
 }
