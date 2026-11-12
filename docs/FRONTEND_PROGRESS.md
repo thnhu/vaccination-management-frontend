@@ -36,7 +36,8 @@ Chỉ sửa giao diện, theo `DESIGN.md`. Chưa merge vào `main`, chưa push.
   - [x] Citizen Vaccines (thay bằng `VaccineBrowser`), Book (`0bc4d6a`): 2 cột + tóm tắt dính ở ≥1280px, thẻ cơ sở có địa chỉ/giờ mở cửa, màn thành công dạng dose row
   - [x] Appointments: chia nhóm "Sắp tới" / "Đã tiêm và đã hủy", nút Đặt lịch tiêm, cảnh báo lịch quá ngày hẹn (chỉ hiển thị)
   - [x] History → "Sổ tiêm": tóm tắt, mũi hợp lệ trước, bản ghi vô hiệu gập lại; sửa `aria-label` trên `<time>`
-  - [ ] Còn lại theo thứ tự: Profile → Advisor → Staff (Queue, Record 3 bước, Correction) → Admin (Overview, Inventory, Batch intake, Capacity, Vaccine catalog)
+  - [x] Profile: 2 thẻ cạnh nhau ở desktop, tỉnh/thành là danh sách chọn (đổi tỉnh xóa mã phường); phường/xã vẫn nhập mã (BE chưa có endpoint liệt kê phường theo tỉnh)
+  - [ ] Còn lại theo thứ tự: Advisor → Staff (Queue, Record 3 bước, Correction) → Admin (Overview, Inventory, Batch intake, Capacity, Vaccine catalog)
   - [ ] Pha 4 — rà soát toàn app, cập nhật REPORT.md (trước/sau). Ảnh sau: `docs/ui-audit/after/`
 - Đã quyết: dùng `lucide-react` làm bộ icon (không cài shadcn/ui).
 - Thay đổi dùng chung cần để ý khi làm màn tiếp: `StatusBadge` (đổi `EXPIRED` sang màu nguy hiểm, `NO_SHOW` sang trung tính), `LoadingState` (skeleton, prop `rows`), `ErrorBanner` (có icon), `FieldError` (mới), quy tắc `:focus-visible` toàn cục nằm trong `@layer base` (`src/index.css`).
