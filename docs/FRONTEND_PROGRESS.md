@@ -9,7 +9,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] P0 — research VNVC/Long Châu, plan, ghi C20–C22
 - [x] P1 — FE với API sẵn có: `PublicLayout` + trang chủ `/` (`284e7ef`) · `/vaccines` + `/citizen/vaccines` dùng chung `VaccineBrowser` (`f549be3`) · `/vaccines/:id` (`c8751d0`) · `/facilities` (`1f842b6`)
 - [x] P2 — BE (`e18eb25` + `06959ae`, nhánh BE `feature/public-catalog`, **đã push**; kèm sửa C23 lộ lô)
-- [~] P3 — FE nối dữ liệu mới: [x] chi tiết vắc xin kiểu VNVC + giá/nơi tiêm + "Đặt lịch tại đây" chọn sẵn cơ sở, thẻ có giá/nước SX/tuổi (`c6f5a91`) · [x] `/facilities/:id` (chưa commit) · [ ] form admin
+- [~] P3 — FE nối dữ liệu mới: [x] chi tiết vắc xin kiểu VNVC + giá/nơi tiêm + "Đặt lịch tại đây" chọn sẵn cơ sở, thẻ có giá/nước SX/tuổi (`c6f5a91`) · [x] `/facilities/:id` (chưa commit) · [x] form admin: nội dung vắc xin + NSX từ `GET /manufacturers` (`15b9b46`), giờ mở cửa ở `CapacityConfig` (chưa commit)
 - [ ] P4 — nội dung, test, review
 
 ### ▶ SESSION SAU BẮT ĐẦU TỪ ĐÂY (ghi 2026-11-12)

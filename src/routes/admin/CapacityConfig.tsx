@@ -4,6 +4,7 @@ import { getAllFacilities, getCurrentCapacity, addCapacity, type FacilityRespons
 import { formatDateVN } from '@/lib/utils/dateUtils'
 import { apiErrorMessage } from '@/lib/utils/errorMessages'
 import { isPositiveInt, todayLocal } from '@/lib/utils/validators'
+import FacilityHoursForm from './FacilityHoursForm'
 import CapacityTimeline from '@/components/domain/CapacityTimeline'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorBanner from '@/components/ui/ErrorBanner'
@@ -127,7 +128,8 @@ export default function CapacityConfig() {
   }
 
   const timelineEntries = current ? [current, ...sessionEntries.filter((e) => e.id !== current.id)] : sessionEntries
-  const facilityName = facilities.find((f) => f.id === facilityId)?.name
+  const selectedFacility = facilities.find((f) => f.id === facilityId)
+  const facilityName = selectedFacility?.name
 
   const hint = !canSubmit && !submitting
     ? unknownCurrent
@@ -144,7 +146,7 @@ export default function CapacityConfig() {
   return (
     <div className="max-w-6xl">
       <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Công suất tiếp nhận</h1>
-      <p className="mt-1 text-base text-gray-500">Số lượt tiêm tối đa mỗi ngày tại một cơ sở.</p>
+      <p className="mt-1 text-base text-gray-500">Số lượt tiêm tối đa mỗi ngày và giờ mở cửa của một cơ sở.</p>
 
       {facilities.length === 1 && (
         <p className="mt-4 text-base text-gray-700">
@@ -311,6 +313,14 @@ export default function CapacityConfig() {
             </div>
           </form>
         </div>
+      )}
+
+      {selectedFacility && (
+        <FacilityHoursForm
+          key={selectedFacility.id}
+          facility={selectedFacility}
+          onSaved={(u) => setFacilities((all) => all.map((f) => (f.id === u.id ? { ...f, openingHours: u.openingHours } : f)))}
+        />
       )}
     </div>
   )
