@@ -117,6 +117,29 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 ### C16 🟡 BE: `AppointmentSummary` thiếu tên bệnh nhân và giờ hẹn (phát hiện khi làm lại UI Staff Queue)
 - `GET /appointments/today` chỉ trả `id, vaccineName, facilityName, preferredDate, status`. Nhân viên y tế không đối chiếu được người thật, chỉ có "Lịch hẹn số N". FE hiển thị đúng những gì có; **BE cần** thêm `citizenName` (và giờ hẹn nếu có khung giờ) vào summary của staff.
 
+- **Cập nhật 2026-11-12 (sau khi research):** thông lệ y tế là hỏi lại **họ tên + ngày sinh** của người đến tiêm (bài Báo Nhân Dân/Lào Cai về siết chặt quy trình tiêm chủng; chuẩn "2 định danh" của Joint Commission: họ tên + ngày sinh và/hoặc mã số/SĐT; WHO để quốc gia tự quy định). Chưa đọc được toàn văn Thông tư 13/2026/TT-BYT (trang bị 403), nên danh sách trường dưới đây là đề xuất, chưa phải trích dẫn luật.
+- **BE cần trả thêm ở `GET /appointments/today`:** `citizenId, citizenName, citizenDateOfBirth, citizenGender, citizenPhone` (đủ để đối chiếu và liên hệ khi có sự cố; không trả CCCD đầy đủ, nếu cần chỉ 4 số cuối). FE đã sẵn sàng: `AppointmentSummary` có các trường tùy chọn này, bước 1 và panel tóm tắt tự hiện khi có; sau khi ghi nhận, màn thành công hiện thông tin truy vết từ `VaccinationRecordResponse` (họ tên, mã công dân, vắc xin, mũi, lô, cơ sở, thời điểm).
+
+- **BE đã sửa (2026-11-12, nhánh `fix/auditor-and-appointment-auth`, CHƯA commit, đã `mvnw compile` OK, đã chạy thử OK 2026-11-12: /today trả đủ trường):** `AppointmentSummary` thêm `citizenId, citizenName, citizenPhone, citizenDateOfBirth, citizenGender` (`@JsonInclude(NON_NULL)`, chỉ điền ở `GET /appointments/today`; `/appointments/my` không đổi). `AppointmentServiceImp.getTodayAppointments` nạp hồ sơ công dân bằng 1 truy vấn (`CitizenProfileRepository.findByUser_IdIn`). Cần rebuild BE rồi kiểm tra bằng `node scripts/smoke.mjs` hoặc mở bước 1 ghi nhận tiêm.
+
+### C17 🟡 BE: không có API hồ sơ cho STAFF/ADMIN (phát hiện khi làm tab "Tài khoản")
+- Chỉ có `GET/PATCH /citizens/me` (công dân). STAFF/ADMIN không có họ tên, email, cơ sở công tác qua API; JWT chỉ có `sub` (số điện thoại), `role`, `iat`, `exp`.
+- **FE:** trang `/staff/account` và `/admin/account` (`routes/internal/MyAccount.tsx`) chỉ hiển thị số điện thoại, vai trò, thời hạn phiên đọc từ JWT, kèm ghi chú "chưa lưu họ tên...". Không có đổi mật khẩu vì BE chưa có endpoint.
+- **BE cần (đề xuất):** `GET /users/me` trả `id, fullName, phone, email, role, facilityId/facilityName` (+ `PATCH` đổi mật khẩu).
+
+- **Đã sửa (2026-11-12, BE chưa commit, cần rebuild rồi kiểm tra):** thêm `GET /users/me` (mọi vai, cần token) → `userId, fullName, phone, email, role, active, createdAt` + với MEDICAL_STAFF: `staffCode, specialization, facilityId, facilityName, facilityAddress, facilityPhone, facilityProvince`. FE `routes/internal/MyAccount.tsx` dùng API này (Thông tin nhân viên / Nơi công tác / Quyền và phiên đăng nhập). Quyết định (2026-11-12): trang chỉ xem, nhân viên không tự sửa thông tin (do quản trị hệ thống quản lý); đổi mật khẩu để sau (chưa có API).
+
+### C19 🟡 BE: FACILITY_ADMIN không gắn với cơ sở nào
+- Chỉ `medical_staff_profile` có `facility_id`. Admin không có bảng/cột liên kết cơ sở (seed ghi "Admin VNVC Hà Nội" chỉ ở tên). Mọi API admin đang thao tác trên tất cả cơ sở; một admin của cơ sở A vẫn thấy/sửa được cơ sở B.
+- **FE:** trang Tài khoản ghi "quản lý tất cả cơ sở đang hoạt động". **BE cần quyết:** thêm `facility_admin_profile (user_id, facility_id)` và lọc theo cơ sở, hoặc chấp nhận admin toàn hệ thống.
+
+### C18 🟠 BE: đăng ký tài khoản không tạo hồ sơ công dân (phát hiện khi kiểm tra C16)
+- `POST /auth/register` chỉ nhận `phone, password, fullName, email` và chỉ tạo `users`; **không tạo `citizen_profile`** (ngày sinh, giới tính, CCCD, tỉnh chỉ có ở seed). `PATCH /citizens/me` cũng không tạo mới và không nhận ngày sinh/CCCD.
+- **Hệ quả:** công dân tự đăng ký sẽ không có ngày sinh/giới tính, nên staff không đối chiếu được ở bước xác minh (`citizenDateOfBirth/citizenGender` rỗng, FE tự ẩn dòng), và trang "Hồ sơ cá nhân" của họ có thể lỗi 404.
+- **BE cần:** form đăng ký thu thêm ngày sinh (bắt buộc), giới tính, CCCD (nếu cần) và tạo `citizen_profile` cùng lúc; hoặc có API tạo/hoàn thiện hồ sơ lần đầu. FE cần thêm các ô tương ứng vào `RegisterPage` khi BE xong.
+- **Đã sửa (2026-11-12, BE chưa commit, cần rebuild BE rồi kiểm tra):** `POST /auth/register` nay bắt buộc thêm `dateOfBirth` (quá khứ), `gender` (MALE/FEMALE/OTHER), `idCardNumber` (12 số, unique), `provinceCode`, và tạo `citizen_profile` cùng `users` trong 1 transaction. Mã lỗi mới: 1009 ngày sinh, 1010 giới tính, 1011 CCCD sai định dạng, 1012 CCCD đã dùng, 1013 tỉnh không hợp lệ. Thêm public `GET /administrative-units/provinces` → `[{code,name}]` cho form đăng ký (trước đó không có API tỉnh/thành). FE: `RegisterPage` thêm họ tên, ngày sinh, giới tính, CCCD, tỉnh/thành; `scripts/smoke.mjs` cập nhật payload đăng ký. Tài khoản đăng ký TRƯỚC thay đổi này vẫn không có hồ sơ (chỉ có ở seed hoặc chèn tay).
+- Dữ liệu mẫu 6 công dân `0911000001..06` đã được chèn `citizen_profile` thủ công trong DB local để thử giao diện.
+
 ### C3 ✅ (ĐÃ SỬA ở BE, chưa commit) Path lịch sử tiêm của công dân 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
 - **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.

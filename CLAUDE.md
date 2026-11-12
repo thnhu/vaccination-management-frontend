@@ -23,7 +23,7 @@ Seed accounts (password `password`): ADMIN 0901000001 · STAFF 0902000001 · CIT
 - FE: milestones M1–M6 done (error handling, client validation, graceful degrade, browser walkthrough fixes, accessibility/mobile, vitest). `npm run lint`, `npm test` (35), `npm run build` all pass. Walkthrough of 3 roles done with Playwright against the live local BE (scripts lived outside the repo). Deploy (M7) deliberately **deferred** by the user.
 - Git: `main` pushed to https://github.com/thnhu/vaccination-management-frontend.git (still ask before each push).
 - **Remaining work + pending decisions: `docs/FRONTEND_PROGRESS.md` → "VIỆC CÒN LẠI"** (start there).
-- BE (paused by user): fixed C9, C10, C3 on branch `fix/auditor-and-appointment-auth` — **UNCOMMITTED** (also untracked: `Dockerfile`, `docker-compose.yml`, `.env.example`, `.dockerignore`). Do not commit/modify BE without asking.
+- BE (paused by user): fixed C9, C10, C3 (+ C16: citizen fields in /appointments/today; C18: register creates citizen_profile, GET /administrative-units/provinces) on branch `fix/auditor-and-appointment-auth` — **UNCOMMITTED** (also untracked: `Dockerfile`, `docker-compose.yml`, `.env.example`, `.dockerignore`). Do not commit/modify BE without asking.
 - BE gaps still open: C4/C13 missing endpoints, C11 validation→500, C12 unknown path→500, **C14** JWT has no user id (FE calls `/citizens/me` after login), **C15** BE allows recording a vaccination with an EXPIRED batch (confirmed, safety issue — top BE priority).
 - Local Docker BE may still be running with test data in its DB (see doc for cleanup).
 
@@ -35,4 +35,5 @@ Seed accounts (password `password`): ADMIN 0901000001 · STAFF 0902000001 · CIT
 
 ## UI
 - Mọi thay đổi UI phải tuân theo `DESIGN.md`. Chỉ sửa giao diện, không đổi logic. Kế hoạch: `docs/UI_REDESIGN.md`, audit: `docs/ui-audit/REPORT.md`. Branch `ui-redesign`.
+- **Admin/Staff chỉ dùng desktop (≥1024px) → theo `DESIGN.md` §10; công dân mobile-first. Đang làm lại admin/staff (Pha 3b, `docs/UI_REDESIGN.md`).**
 - Tiến độ redesign: login, register, Citizen Home xong (xem `docs/FRONTEND_PROGRESS.md` → "UI REDESIGN"); màn kế tiếp: Citizen Vaccines. Icon: `lucide-react`. Dừng và chờ user xác nhận sau mỗi màn.
