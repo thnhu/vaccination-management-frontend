@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { safeNext } from '@/lib/utils/safeNext'
 import { register, getProvinces, type ProvinceOption } from '@/lib/api/auth'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import FieldError from '@/components/ui/FieldError'
@@ -21,6 +22,10 @@ const inputCls = (bad: boolean) =>
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  // Keep "where the citizen was heading" across register → login.
+  const next = safeNext(searchParams.get('next'))
+  const loginHref = next ? `/login?next=${encodeURIComponent(next)}` : '/login'
   const [form, setForm] = useState({
     fullName: '', dateOfBirth: '', gender: '' as Gender | '', idCardNumber: '', provinceCode: '',
     phone: '', password: '', email: '',
@@ -76,7 +81,7 @@ export default function RegisterPage() {
         idCardNumber: form.idCardNumber.trim(),
         provinceCode: form.provinceCode,
       })
-      navigate('/login')
+      navigate(loginHref)
     } catch (err: unknown) {
       setError(apiErrorMessage(err))
     } finally {
@@ -210,7 +215,7 @@ export default function RegisterPage() {
 
       <p className="mt-4 text-center text-sm text-gray-500">
         Đã có tài khoản?{' '}
-        <Link to="/login" className="inline-flex min-h-11 items-center font-semibold text-primary-600 hover:underline">
+        <Link to={loginHref} className="inline-flex min-h-11 items-center font-semibold text-primary-600 hover:underline">
           Đăng nhập
         </Link>
       </p>

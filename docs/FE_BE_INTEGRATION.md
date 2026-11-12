@@ -140,6 +140,19 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 - **Đã sửa (2026-11-12, BE chưa commit, cần rebuild BE rồi kiểm tra):** `POST /auth/register` nay bắt buộc thêm `dateOfBirth` (quá khứ), `gender` (MALE/FEMALE/OTHER), `idCardNumber` (12 số, unique), `provinceCode`, và tạo `citizen_profile` cùng `users` trong 1 transaction. Mã lỗi mới: 1009 ngày sinh, 1010 giới tính, 1011 CCCD sai định dạng, 1012 CCCD đã dùng, 1013 tỉnh không hợp lệ. Thêm public `GET /administrative-units/provinces` → `[{code,name}]` cho form đăng ký (trước đó không có API tỉnh/thành). FE: `RegisterPage` thêm họ tên, ngày sinh, giới tính, CCCD, tỉnh/thành; `scripts/smoke.mjs` cập nhật payload đăng ký. Tài khoản đăng ký TRƯỚC thay đổi này vẫn không có hồ sơ (chỉ có ở seed hoặc chèn tay).
 - Dữ liệu mẫu 6 công dân `0911000001..06` đã được chèn `citizen_profile` thủ công trong DB local để thử giao diện.
 
+### C20 🟡 BE: trang công khai thiếu dữ liệu vắc xin (phát hiện khi làm homepage, 2026-11-12)
+- `GET /vaccines` trả `VaccineSummary` (không có bệnh phòng, phác đồ). Trang chủ phải gọi thêm `GET /vaccines/{id}` cho từng vắc xin đang hoạt động (`routes/public/HomePage.tsx`, `useCatalog`) — chấp nhận được khi danh mục nhỏ.
+- Bảng `vaccine` không có nội dung cho người dân: mô tả, độ tuổi (`min/max_age_months`), đường tiêm, chống chỉ định, thận trọng, phản ứng sau tiêm, bảo quản, ảnh; `manufacturer_id` chưa nối nên không có nước sản xuất.
+- **BE cần (đề xuất, chờ chủ dự án duyệt — `docs/PUBLIC_SITE_PLAN.md` P2):** thêm các cột trên; `GET /vaccines` trả kèm `diseases`, `minPrice`, `maxPrice`, `availableFacilityCount`, nhận `diseaseId`, `age`.
+
+### C21 🟡 BE: công dân không xem được giá và nơi còn vắc xin
+- Giá nằm ở `vaccine_batch.price` (theo cơ sở, đúng thiết kế BA), nhưng `GET /facilities/{id}/batches` chỉ cho STAFF/ADMIN. Không có API "vắc xin X còn ở cơ sở nào" hay "cơ sở Y có vắc xin gì".
+- **FE hiện tại:** trang công khai không hiện giá/tình trạng (không đặt chữ giả).
+- **BE cần (đề xuất):** `GET /vaccines/{id}/availability` và `GET /facilities/{id}/vaccines` (public) — chỉ tính lô `ACTIVE`, `remaining > 0`, **`expiry_date >= hôm nay`** (đồng thời chặn rò lô hết hạn, xem C15); trả khoảng giá + còn/không, **không** lộ số lô và số liều tồn.
+
+### C22 🟡 BE: cơ sở thiếu giờ mở cửa, `GET /facilities` chưa lọc theo tỉnh; chưa có `GET /diseases` (C4)
+- Đề xuất: cột `facility.opening_hours`, `GET /facilities?provinceCode=`, `GET /diseases` public.
+
 ### C3 ✅ (ĐÃ SỬA ở BE, chưa commit) Path lịch sử tiêm của công dân 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
 - **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.

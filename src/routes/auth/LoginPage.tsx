@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { safeNext } from '@/lib/utils/safeNext'
 import { login } from '@/lib/api/auth'
 import { getMyProfile } from '@/lib/api/citizens'
 import { useAuth } from '@/lib/auth/useAuth'
@@ -12,6 +13,9 @@ import AuthLayout from '@/components/layout/AuthLayout'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  // Where the citizen was heading before sign-in (set by ProtectedRoute); same-site paths only.
+  const nextPath = safeNext(searchParams.get('next'))
   const { setAuth } = useAuth()
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
@@ -53,7 +57,7 @@ export default function LoginPage() {
         userId = (await getMyProfile()).userId
         setAuth(data.token, data.role as UserRole, userId)
       }
-      if (data.role === 'CITIZEN') navigate('/citizen')
+      if (data.role === 'CITIZEN') navigate(nextPath ?? '/citizen')
       else if (data.role === 'MEDICAL_STAFF') navigate('/staff/queue')
       else navigate('/admin')
     } catch (err: unknown) {
@@ -149,7 +153,7 @@ export default function LoginPage() {
 
       <p className="mt-4 text-center text-sm text-gray-500">
         Chưa có tài khoản?{' '}
-        <Link to="/register" className="inline-flex min-h-11 items-center font-semibold text-primary-600 hover:underline">
+        <Link to={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : '/register'} className="inline-flex min-h-11 items-center font-semibold text-primary-600 hover:underline">
           Đăng ký
         </Link>
       </p>

@@ -1,0 +1,46 @@
+# Trang công khai (homepage) — kế hoạch
+
+Nhánh `homepage` (tách từ `ui-redesign`, 2026-11-12). Mục tiêu: người dân vào xem có vắc xin gì, thông tin chi tiết, giá, cơ sở nào tiêm được → đặt lịch. Trước đây `/` chuyển thẳng về `/login`.
+
+## Học từ VNVC và Long Châu (research 2026-11-12)
+
+| | VNVC (vnvc.vn) | Long Châu (tiemchunglongchau.com.vn) |
+|---|---|---|
+| Lối vào | Header hotline + "Tìm trung tâm" + "Đặt mua vắc xin" | 6 lối tắt: Tôi nên tiêm gì, Danh mục, Sổ tiêm, Trung tâm gần tôi, Chat bác sĩ, Kiến thức |
+| Danh mục | Tab theo ~25 nhóm bệnh | Lọc độ tuổi / phòng bệnh / nước SX / số liều, sắp xếp giá |
+| Thẻ vắc xin | Tên, bệnh | Cờ nước, tên, bệnh, giá/đơn vị, "Đặt hẹn", "Tạm hết hàng" |
+| Chi tiết | Nhà SX/nước, phòng bệnh, đối tượng, đường tiêm, phác đồ, chống chỉ định, thận trọng, tương tác, phản ứng, bảo quản | Tương tự + FAQ, người kiểm duyệt, "trung tâm gần bạn" |
+| Bảng giá | Phòng bệnh, tên, nước SX, giá lẻ, giá đặt trước, tình trạng | Tìm theo bệnh, lọc nước SX |
+| Trung tâm | Lọc tỉnh; tên, địa chỉ, giờ, Google Maps | Tìm kiếm, "gần bạn", lọc tỉnh/phường |
+
+**Học:** tìm theo bệnh và theo đối tượng; giá + tình trạng trên thẻ; chi tiết y khoa đầy đủ; "Đặt lịch" ở mọi nơi; tìm cơ sở theo tỉnh. **Hơn họ:** ô tìm kiếm ngay trang chủ.
+**Không làm:** gói vắc xin, trả góp/thanh toán/giữ chỗ, tin tức, đội ngũ bác sĩ, banner khuyến mãi (không có nghiệp vụ). Gói vắc xin: để sau.
+
+## Quyết định (2026-11-12, user "ok go" theo đề xuất)
+- Giá: giữ thiết kế giá theo lô của BA; thẻ hiện "giá từ X", chi tiết hiện khoảng giá theo cơ sở (khi có API C21).
+- `/citizen/vaccines` sẽ dùng chung component với `/vaccines` (thay cho việc làm lại màn Citizen Vaccines của redesign).
+- `/` là trang chủ cho khách và công dân; STAFF/ADMIN đăng nhập vào `/` thì tự chuyển về khu làm việc.
+- Đăng nhập/đăng ký giữ `?next=` để quay lại trang đang định đến (chỉ nhận đường dẫn cùng site: `lib/utils/safeNext.ts`).
+- Chỉ ghi những điều hệ thống thật sự làm (không ghi "nhắc lịch", không hotline giả).
+
+## Trang
+| Route | Nội dung | Trạng thái |
+|---|---|---|
+| `/` | Hero + tìm kiếm, lối tắt, theo đối tượng, theo bệnh, vắc xin hiện có, cơ sở, 4 bước, FAQ | **xong P1** (chờ duyệt) |
+| `/vaccines` | Danh mục: `?q=`, `?category=`, `?disease=`; sau P2 thêm nước SX, số mũi, sắp xếp giá | chưa |
+| `/vaccines/:id` | Chi tiết + cơ sở còn vắc xin (sau P2) + Đặt lịch | chưa |
+| `/facilities` | Danh sách cơ sở, lọc tỉnh, tìm kiếm | chưa |
+| `/facilities/:id` | Địa chỉ, giờ (P2), SĐT, Google Maps, vắc xin đang có (P2) | chưa |
+| `/prices` | Bảng giá | sau P2 |
+
+## Pha
+- **P0** — plan + ghi C20–C22 (`FE_BE_INTEGRATION.md`). ✅
+- **P1 — FE với API sẵn có:** `PublicLayout`, trang chủ ✅; `/vaccines`, `/vaccines/:id`, `/facilities` (tiếp theo, mỗi màn dừng chờ duyệt).
+- **P2 — BE (cần chủ dự án duyệt):** cột nội dung vắc xin + `manufacturer_id`, `facility.opening_hours`, `GET /vaccines/{id}/availability`, `GET /facilities/{id}/vaccines`, `GET /vaccines` có giá/bệnh/lọc, `GET /diseases`, `GET /facilities?provinceCode=`, `permitAll` cho các GET mới, test.
+- **P3 — FE nối dữ liệu mới:** giá, tình trạng, bộ lọc, chi tiết cơ sở, `/prices`, `facilityId` chọn sẵn khi đặt lịch; admin nhập nội dung vắc xin và giờ mở cửa.
+- **P4:** seed nội dung ~10 vắc xin (theo tờ HDSD, ghi "tham khảo"), title/meta, test, review mobile/desktop + a11y.
+
+## Ghi chú kỹ thuật
+- Token hết hạn khi đang ở trang công khai: interceptor xóa phiên và tải lại trang một lần thay vì đẩy về `/login` (`client.ts`, `isPublicPath`).
+- Nhãn nhóm đối tượng dùng chung: `components/domain/vaccineCategory.ts` (vắc xin `ALL_AGES` thuộc mọi nhóm).
+- Diễn đạt phác đồ: `lib/utils/doseSchedule.ts` ("Mũi 2 cách mũi 1: 21 ngày", bội số 30 ngày → tháng).

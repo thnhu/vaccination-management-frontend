@@ -4,6 +4,12 @@ Tracks remaining frontend work identified in the 2026-07-28 audit (see conversat
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
+## TRANG CÔNG KHAI (branch `homepage`, kế hoạch `PUBLIC_SITE_PLAN.md`, bắt đầu 2026-11-12)
+
+- [x] P0 — research VNVC/Long Châu, plan, ghi C20–C22
+- [~] P1 — FE với API sẵn có: [x] `PublicLayout` + trang chủ `/` (chờ duyệt) · [ ] `/vaccines` (thay màn Citizen Vaccines) · [ ] `/vaccines/:id` · [ ] `/facilities`
+- [ ] P2 — BE (chờ duyệt sửa BE) · [ ] P3 — FE nối giá/tình trạng · [ ] P4 — nội dung, test, review
+
 ## UI REDESIGN (branch `ui-redesign`, kế hoạch `UI_REDESIGN.md`, cập nhật 2026-11-11)
 
 Chỉ sửa giao diện, theo `DESIGN.md`. Chưa merge vào `main`, chưa push.

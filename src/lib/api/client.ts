@@ -7,6 +7,11 @@ const client = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+/** Pages anyone can open without signing in (PublicLayout routes). */
+export function isPublicPath(pathname: string): boolean {
+  return pathname === '/' || /^\/(vaccines|facilities)(\/|$)/.test(pathname)
+}
+
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
   if (token) {
@@ -22,11 +27,18 @@ client.interceptors.response.use(
     const url: string = error.config?.url ?? ''
     const isAuthCall = url.includes('/auth/login') || url.includes('/auth/register')
     if (error.response?.status === 401 && !isAuthCall) {
+      const hadToken = !!localStorage.getItem('token')
       const internal = localStorage.getItem('role') !== 'CITIZEN' && !!localStorage.getItem('role')
       localStorage.removeItem('token')
       localStorage.removeItem('role')
       localStorage.removeItem('userId')
-      window.location.href = internal ? '/internal/login' : '/login'
+      // Public pages need no sign-in: an expired token there should not bounce the visitor to the login
+      // screen. Reload once without the token instead (guarded by hadToken so it can never loop).
+      if (isPublicPath(window.location.pathname)) {
+        if (hadToken) window.location.reload()
+      } else {
+        window.location.href = internal ? '/internal/login' : '/login'
+      }
     }
     return Promise.reject(error)
   }

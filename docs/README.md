@@ -4,6 +4,7 @@
 |---|---|---|
 | `FE_BE_INTEGRATION.md` | Kế hoạch kết nối FE↔BE, xung đột, điều chưa chốt | **Đọc đầu tiên** khi làm việc với API |
 | `FRONTEND_PROGRESS.md` | Tiến độ các trang FE | Biết màn nào đã làm |
+| `PUBLIC_SITE_PLAN.md` | Trang công khai (homepage, danh mục, cơ sở): research VNVC/Long Châu, quyết định, pha | Làm nhánh `homepage` |
 | `api-contract.md` | Hợp đồng API (chưa đối chiếu hết với BE thật) | Tra request/response, mã lỗi |
 | `vaccination_system_BA_document_v4.md` | Đặc tả dữ liệu | Hiểu entity |
 | `vaccination_system_TechLead_document_v4.md` | Kiến trúc BE, quyết định kỹ thuật | Hiểu nghiệp vụ và phân quyền |

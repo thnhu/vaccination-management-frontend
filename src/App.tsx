@@ -7,6 +7,8 @@ import InternalLoginPage from '@/routes/internal/InternalLoginPage'
 import MyAccount from '@/routes/internal/MyAccount'
 
 import AppShell from '@/components/layout/AppShell'
+import PublicLayout from '@/components/layout/PublicLayout'
+import HomePage from '@/routes/public/HomePage'
 import ProtectedRoute from '@/components/layout/ProtectedRoute'
 
 // Citizen
@@ -30,12 +32,12 @@ import InventoryDashboard from '@/routes/admin/InventoryDashboard'
 import BatchIntake from '@/routes/admin/BatchIntake'
 import CapacityConfig from '@/routes/admin/CapacityConfig'
 
-function RootRedirect() {
+// Public home for visitors and citizens; staff/admin have no use for it and go straight to their work area.
+function HomeRoute() {
   const { role, isAuthenticated } = useAuth()
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  if (role === 'CITIZEN') return <Navigate to="/citizen" replace />
-  if (role === 'MEDICAL_STAFF') return <Navigate to="/staff/queue" replace />
-  return <Navigate to="/admin" replace />
+  if (isAuthenticated && role === 'MEDICAL_STAFF') return <Navigate to="/staff/queue" replace />
+  if (isAuthenticated && role === 'FACILITY_ADMIN') return <Navigate to="/admin" replace />
+  return <HomePage />
 }
 
 export default function App() {
@@ -46,7 +48,11 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/internal/login" element={<InternalLoginPage />} />
-        <Route path="/" element={<RootRedirect />} />
+
+        {/* Public site (no sign-in) */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomeRoute />} />
+        </Route>
 
         {/* Citizen */}
         <Route
