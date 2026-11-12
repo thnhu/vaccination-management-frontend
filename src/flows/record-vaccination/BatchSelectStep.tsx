@@ -5,16 +5,16 @@ import { getAllFacilities, type FacilityResponse } from '@/lib/api/facilities'
 import { getFacilityBatches } from '@/lib/api/batches'
 import type { VaccineBatchResponse } from '@/lib/types/batch'
 import { todayLocal } from '@/lib/utils/validators'
-import BatchCard from '@/components/domain/BatchCard'
+import BatchTable from '@/components/domain/BatchTable'
 import { useRecordFlow } from './recordFlowStorage'
-import FlowSteps from './FlowSteps'
+import FlowLayout from './FlowLayout'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import LoadingState from '@/components/ui/LoadingState'
 
 const primaryBtn =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
 const secondaryBtn =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
 
 export default function BatchSelectStep() {
   const navigate = useNavigate()
@@ -76,9 +76,9 @@ export default function BatchSelectStep() {
   const loading = loadingFacilities || loadingBatches
 
   return (
-    <div className="max-w-2xl">
-      <FlowSteps current={2} />
-      <h1 ref={headingRef} tabIndex={-1} className="mt-5 text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">
+    <FlowLayout current={2} panel>
+    <div>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">
         Chọn lô vắc xin
       </h1>
       <p className="mt-1 text-lg font-semibold text-gray-900">{appointment.vaccineName}</p>
@@ -120,18 +120,12 @@ export default function BatchSelectStep() {
           {eligible.length > 0 && (
           <fieldset className="mt-5">
             <legend className="sr-only">Chọn một lô để tiêm</legend>
-            <div className="grid grid-cols-1 gap-3">
-              {eligible.map((b) => (
-                <BatchCard
-                  key={b.id}
-                  batch={b}
-                  selectable
-                  selected={selectedBatch?.id === b.id}
-                  onSelect={setSelectedBatch}
-                  fefo={b.id === eligible[0]?.id}
-                />
-              ))}
-            </div>
+            <BatchTable
+              batches={eligible}
+              caption="Các lô có thể dùng để tiêm"
+              fefoId={eligible[0]?.id}
+              select={{ name: 'batch', selectedId: selectedBatch?.id, onSelect: setSelectedBatch }}
+            />
           </fieldset>
           )}
 
@@ -151,8 +145,8 @@ export default function BatchSelectStep() {
                 <ChevronDown size={18} strokeWidth={1.75} className="transition-transform group-open:rotate-180" aria-hidden="true" />
                 {unavailable.length} lô không khả dụng (hết hạn, đã thu hồi hoặc hết hàng)
               </summary>
-              <div className="mt-3 grid grid-cols-1 gap-3">
-                {unavailable.map((b) => <BatchCard key={b.id} batch={b} />)}
+              <div className="mt-3">
+                <BatchTable batches={unavailable} caption="Các lô không khả dụng" />
               </div>
             </details>
           )}
@@ -162,8 +156,8 @@ export default function BatchSelectStep() {
       <p id="batch-next-hint" role="status" className="mt-6 text-sm text-gray-500">
         {!selectedBatch ? 'Chọn một lô để tiếp tục.' : ''}
       </p>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={() => setStep(1)} className={`${secondaryBtn} sm:w-auto`}>
+      <div className="mt-2 flex flex-wrap gap-3">
+        <button type="button" onClick={() => setStep(1)} className={secondaryBtn}>
           <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           Quay lại
         </button>
@@ -172,11 +166,12 @@ export default function BatchSelectStep() {
           onClick={() => selectedBatch && setStep(3)}
           aria-disabled={!selectedBatch}
           aria-describedby="batch-next-hint"
-          className={`${primaryBtn} sm:w-auto sm:min-w-48 ${!selectedBatch ? 'cursor-not-allowed bg-gray-200 text-gray-500 hover:bg-gray-200' : ''}`}
+          className={`${primaryBtn} min-w-48 ${!selectedBatch ? 'cursor-not-allowed bg-gray-200 text-gray-500 hover:bg-gray-200' : ''}`}
         >
           Tiếp tục
         </button>
       </div>
     </div>
+    </FlowLayout>
   )
 }

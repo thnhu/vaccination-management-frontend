@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Search, TriangleAlert } from 'lucide-react'
+import { CheckCircle2, Info, Search, TriangleAlert } from 'lucide-react'
 import { getCitizenRecords, invalidateRecord } from '@/lib/api/records'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
 import { formatDateVN } from '@/lib/utils/dateUtils'
@@ -12,9 +12,9 @@ import FieldError from '@/components/ui/FieldError'
 import LoadingState from '@/components/ui/LoadingState'
 
 const secondaryBtn =
-  'inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
+  'inline-flex min-h-12 items-center justify-center rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
 const dangerBtn =
-  'inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-danger px-5 text-base font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+  'inline-flex min-h-12 items-center justify-center rounded-lg bg-danger px-5 text-base font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
 
 function describe(r: VaccinationRecordResponse) {
   return `${r.vaccineName}, mũi ${r.doseNumber}, ngày ${formatDateVN(r.administeredAt)}`
@@ -116,17 +116,22 @@ export default function RecordCorrection() {
   const roots = records.filter((r) => r.replacesRecordId == null)
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Đính chính bản ghi</h1>
-      <p className="mt-1 max-w-prose text-base text-gray-500">
-        Bản ghi tiêm chủng không sửa hoặc xóa trực tiếp được. Khi có sai sót, hãy vô hiệu hóa bản ghi sai; hệ thống sẽ
-        tạo bản đính chính và vẫn giữ lại bản gốc.
-      </p>
+      <p className="mt-1 text-base text-gray-500">Tra cứu bản ghi tiêm của công dân và vô hiệu hóa bản ghi sai.</p>
 
+      <div className="mt-6 space-y-6">
+      <div className="grid grid-cols-1 items-start gap-6 rounded-xl border border-gray-200 bg-white p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-10">
+        <div>
+        <h2 className="text-lg font-semibold text-gray-900">Tìm công dân</h2>
+        <p className="mt-3 flex items-start gap-2 rounded-lg bg-gray-100 px-3 py-2.5 text-base text-gray-700">
+          <Info size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-info" aria-hidden="true" />
+          Bản ghi không sửa hoặc xóa trực tiếp được. Hãy vô hiệu hóa bản ghi sai; hệ thống tạo bản đính chính và vẫn giữ bản gốc.
+        </p>
+        </div>
       <form
         onSubmit={(e) => { e.preventDefault(); void handleSearch() }}
         role="search"
-        className="mt-6 max-w-md"
       >
         <label htmlFor="correction-citizen" className="block text-base font-medium text-gray-900">Mã công dân</label>
         <p id="correction-citizen-hint" className="mt-0.5 text-sm text-gray-500">
@@ -162,7 +167,9 @@ export default function RecordCorrection() {
         </div>
         <FieldError id="correction-citizen-error" message={fieldError} />
       </form>
+      </div>
 
+      <div className="min-w-0">
       <p
         ref={noticeRef}
         tabIndex={-1}
@@ -178,7 +185,7 @@ export default function RecordCorrection() {
         {!loading && !error && searched ? (records.length > 0 ? `Tìm thấy ${records.length} bản ghi.` : 'Không có bản ghi nào.') : ''}
       </p>
 
-      <div className="mt-6">
+      <div className="mt-5">
         {loading && <LoadingState label="Đang tìm bản ghi…" rows={2} />}
 
         {error && <ErrorBanner message={error} />}
@@ -190,7 +197,7 @@ export default function RecordCorrection() {
         {!loading && !error && records.length > 0 && (
           <>
           <h2 className="mb-4 text-xl font-semibold text-gray-900">Bản ghi tiêm chủng của công dân</h2>
-          <ul className="space-y-8">
+          <ul className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
             {roots.map((root) => {
               const replacement = replacedByMap[root.id]
               const target = replacement ?? root
@@ -212,14 +219,14 @@ export default function RecordCorrection() {
                       id={`correct-btn-${target.id}`}
                       onClick={() => { setInvalidatingId(target.id); setReason(''); setInvalidateError(''); setNotice('') }}
                       aria-label={`Vô hiệu hóa và đính chính bản ghi ${describe(target)}`}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border-2 border-danger px-4 text-base font-semibold text-danger hover:bg-danger-soft sm:w-auto"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border-2 border-danger px-4 text-base font-semibold text-danger hover:bg-danger-soft"
                     >
                       Vô hiệu hóa và đính chính
                     </button>
                   )}
 
                   {target.status === 'VALID' && open && (
-                    <div role="group" aria-labelledby={`correct-title-${target.id}`} aria-describedby={`correct-desc-${target.id}`} className="rounded-xl border border-danger-line bg-white p-4">
+                    <div role="group" aria-labelledby={`correct-title-${target.id}`} aria-describedby={`correct-desc-${target.id}`} className="rounded-xl border border-danger-line bg-white p-6">
                       <h3 id={`correct-title-${target.id}`} className="flex items-center gap-2 text-lg font-semibold text-danger">
                         <TriangleAlert size={20} strokeWidth={1.75} aria-hidden="true" />
                         Vô hiệu hóa bản ghi này?
@@ -249,7 +256,7 @@ export default function RecordCorrection() {
                         {!reason.trim() && !submitting ? 'Nhập lý do để bật nút xác nhận.' : ''}
                       </p>
 
-                      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:justify-end">
+                      <div className="mt-4 flex flex-wrap justify-end gap-3">
                         <button
                           type="button"
                           onClick={() => {
@@ -260,7 +267,7 @@ export default function RecordCorrection() {
                             setTimeout(() => document.getElementById(`correct-btn-${target.id}`)?.focus(), 0)
                           }}
                           disabled={submitting}
-                          className={`${secondaryBtn} sm:w-auto`}
+                          className={secondaryBtn}
                         >
                           Không, giữ nguyên bản ghi
                         </button>
@@ -268,7 +275,7 @@ export default function RecordCorrection() {
                           type="button"
                           onClick={() => handleInvalidate(target)}
                           disabled={!reason.trim() || submitting}
-                          className={`${dangerBtn} sm:w-auto`}
+                          className={dangerBtn}
                         >
                           {submitting ? 'Đang xử lý…' : 'Xác nhận vô hiệu hóa'}
                         </button>
@@ -281,6 +288,8 @@ export default function RecordCorrection() {
           </ul>
           </>
         )}
+      </div>
+      </div>
       </div>
     </div>
   )

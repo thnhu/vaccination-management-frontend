@@ -4,16 +4,17 @@ import { ArrowLeft, IdCard } from 'lucide-react'
 import { getTodayAppointments } from '@/lib/api/appointments'
 import type { AppointmentSummary } from '@/lib/types/appointment'
 import { formatDateVN } from '@/lib/utils/dateUtils'
+import { GENDER_LABEL, dobWithAge } from '@/lib/utils/citizenIdentity'
 import StatusBadge from '@/components/domain/StatusBadge'
 import { useRecordFlow } from './recordFlowStorage'
-import FlowSteps from './FlowSteps'
+import FlowLayout from './FlowLayout'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import LoadingState from '@/components/ui/LoadingState'
 
 const primaryBtn =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700'
 const secondaryBtn =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100'
 
 export default function VerifyPatientStep({ appointmentId }: { appointmentId: number }) {
   const navigate = useNavigate()
@@ -66,9 +67,9 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
   }
 
   return (
-    <div className="max-w-2xl">
-      <FlowSteps current={1} />
-      <h1 ref={headingRef} tabIndex={-1} className="mt-5 text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">
+    <FlowLayout current={1}>
+    <div className="max-w-3xl">
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">
         Xác minh bệnh nhân
       </h1>
 
@@ -94,12 +95,36 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
 
       {!loading && !error && appointment && (
         <>
-          <section aria-label="Thông tin lịch hẹn" className="mt-5 rounded-xl border border-gray-200 bg-white p-4 lg:p-6">
+          <section aria-label="Thông tin lịch hẹn" className="mt-5 rounded-xl border border-gray-200 bg-white p-6">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-lg font-semibold text-gray-900">{appointment.vaccineName}</p>
               <StatusBadge status={appointment.status} />
             </div>
             <dl className="mt-3 space-y-1 text-base">
+              {appointment.citizenName && (
+                <div className="flex gap-2">
+                  <dt className="text-gray-500">Họ và tên</dt>
+                  <dd className="text-lg font-semibold text-gray-900">{appointment.citizenName}</dd>
+                </div>
+              )}
+              {appointment.citizenDateOfBirth && (
+                <div className="flex gap-2">
+                  <dt className="text-gray-500">Ngày sinh</dt>
+                  <dd className="font-semibold text-gray-900">{dobWithAge(appointment.citizenDateOfBirth)}</dd>
+                </div>
+              )}
+              {appointment.citizenGender && (
+                <div className="flex gap-2">
+                  <dt className="text-gray-500">Giới tính</dt>
+                  <dd className="font-medium text-gray-900">{GENDER_LABEL[appointment.citizenGender]}</dd>
+                </div>
+              )}
+              {appointment.citizenPhone && (
+                <div className="flex gap-2">
+                  <dt className="text-gray-500">Số điện thoại</dt>
+                  <dd className="font-medium text-gray-900">{appointment.citizenPhone}</dd>
+                </div>
+              )}
               <div className="flex gap-2">
                 <dt className="text-gray-500">Lịch hẹn số</dt>
                 <dd className="font-medium text-gray-900">{appointment.id}</dd>
@@ -118,8 +143,9 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
           <div role="note" className="mt-4 flex items-start gap-3 rounded-xl border border-warning-line bg-warning-soft p-4 text-base text-gray-900">
             <IdCard size={22} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
             <p>
-              <span className="font-semibold text-warning">Đối chiếu trực tiếp trước khi xác nhận.</span> Kiểm tra
-              CMND/CCCD và họ tên của người đến tiêm. Hệ thống chưa hiển thị tên công dân trong danh sách hôm nay.
+              <span className="font-semibold text-warning">Đối chiếu trực tiếp trước khi xác nhận.</span> {appointment.citizenName
+                ? ' Hỏi lại họ tên và ngày sinh của người đến tiêm, đối chiếu với thông tin trên và CMND/CCCD.'
+                : ' Kiểm tra CMND/CCCD và họ tên của người đến tiêm. Hệ thống chưa hiển thị tên công dân trong danh sách hôm nay.'}
             </p>
           </div>
 
@@ -136,7 +162,7 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
           <p id="verify-hint" role="status" className="mt-4 text-sm text-gray-500">
             {!checked ? 'Tick vào ô đối chiếu ở trên để tiếp tục.' : ''}
           </p>
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-2 flex flex-wrap gap-3">
             <button type="button" onClick={() => navigate('/staff/queue')} className={secondaryBtn}>
               <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
               Quay lại
@@ -154,5 +180,6 @@ export default function VerifyPatientStep({ appointmentId }: { appointmentId: nu
         </>
       )}
     </div>
+    </FlowLayout>
   )
 }

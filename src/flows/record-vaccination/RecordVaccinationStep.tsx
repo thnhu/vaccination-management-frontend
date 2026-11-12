@@ -9,16 +9,16 @@ import StatusBadge from '@/components/domain/StatusBadge'
 import ReactionChip from '@/components/domain/ReactionChip'
 import type { VaccinationRecordResponse } from '@/lib/types/record'
 import { useRecordFlow } from './recordFlowStorage'
-import FlowSteps from './FlowSteps'
+import FlowLayout from './FlowLayout'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 
 const SEVERITIES: ReactionSeverity[] = ['MILD', 'MODERATE', 'SEVERE']
 const SEVERITY_LABEL: Record<ReactionSeverity, string> = { MILD: 'Nhẹ', MODERATE: 'Vừa', SEVERE: 'Nặng' }
 
 const primaryBtn =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
 const secondaryBtn =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-500'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-gray-400 bg-white px-5 text-base font-semibold text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-500'
 const fieldClass = 'mt-1.5 min-h-11 w-full rounded-lg border border-gray-400 bg-white px-4 text-base'
 
 export default function RecordVaccinationStep() {
@@ -110,7 +110,7 @@ export default function RecordVaccinationStep() {
 
   if (result) {
     return (
-      <div className="max-w-2xl">
+      <div className="max-w-3xl">
         <div className="rounded-xl border border-success-line bg-success-soft p-6 text-center">
           <CheckCircle2 size={44} strokeWidth={1.75} className="mx-auto text-success" aria-hidden="true" />
           <h1 ref={headingRef} tabIndex={-1} className="mt-3 text-2xl font-bold text-success focus:outline-none">
@@ -118,6 +118,28 @@ export default function RecordVaccinationStep() {
           </h1>
           <p className="mt-1 text-base text-gray-700">Ba việc sau đã hoàn tất cùng lúc:</p>
         </div>
+
+        <section aria-labelledby="record-who" className="mt-4 rounded-xl border border-gray-200 bg-white p-5">
+          <h2 id="record-who" className="text-lg font-semibold text-gray-900">Thông tin truy vết</h2>
+          <p className="mt-0.5 text-sm text-gray-700">Lưu lại để liên hệ người được tiêm khi cần (ví dụ thu hồi lô).</p>
+          <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+            {(
+              [
+                ['Người được tiêm', result.citizenName],
+                ['Mã công dân', String(result.citizenId)],
+                ['Vắc xin', `${result.vaccineName} · mũi ${result.doseNumber}`],
+                ['Số lô', result.batchNumber],
+                ['Cơ sở', result.facilityName],
+                ['Thời điểm tiêm', `${formatDateVN(result.administeredAt)} ${new Date(result.administeredAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`],
+              ] as [string, string][]
+            ).map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-sm text-gray-700">{label}</dt>
+                <dd className="text-base font-semibold text-gray-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <ul className="mt-4 divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
           <li className="flex items-start gap-3 px-4 py-3 text-base text-gray-900">
@@ -159,21 +181,23 @@ export default function RecordVaccinationStep() {
   }
 
   return (
-    <div className="max-w-2xl">
-      <FlowSteps current={3} />
-      <h1 ref={headingRef} tabIndex={-1} className="mt-5 text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">
+    <FlowLayout current={3}>
+    <div>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none lg:text-3xl">
         Xác nhận và ghi nhận tiêm
       </h1>
       <p className="mt-1 text-base text-gray-500">
         Kiểm tra lại thông tin. Sau khi ghi nhận, bản ghi không sửa trực tiếp được mà chỉ đính chính.
       </p>
 
+      <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
       {/* Read-only summary */}
-      <section aria-labelledby="record-summary" className="mt-5">
+      <section aria-labelledby="record-summary">
         <h2 id="record-summary" className="text-lg font-semibold text-gray-900">Thông tin mũi tiêm</h2>
         <dl className="mt-2 divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
           {(
             [
+              ...(appointment.citizenName ? [['Người được tiêm', appointment.citizenName] as [string, string]] : []),
               ['Vắc xin', appointment.vaccineName],
               ['Lịch hẹn số', String(appointment.id)],
               ['Ngày hẹn', formatDateVN(appointment.preferredDate)],
@@ -181,16 +205,16 @@ export default function RecordVaccinationStep() {
               ['Hạn dùng', formatDateVN(selectedBatch.expiryDate)],
             ] as [string, string][]
           ).map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div key={label} className="flex items-center justify-between gap-4 px-4 py-3">
               <dt className="text-sm text-gray-500">{label}</dt>
-              <dd className="text-lg font-semibold text-gray-900 sm:text-right">{value}</dd>
+              <dd className="text-lg font-semibold text-gray-900 text-right">{value}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       {/* Reaction entry */}
-      <section aria-labelledby="record-reactions" className="mt-8">
+      <section aria-labelledby="record-reactions">
         <h2 id="record-reactions" className="text-lg font-semibold text-gray-900">Phản ứng sau tiêm</h2>
         <p className="mt-0.5 text-sm text-gray-500">Không bắt buộc. Chỉ thêm nếu bệnh nhân có phản ứng.</p>
 
@@ -231,7 +255,7 @@ export default function RecordVaccinationStep() {
           onClick={addReaction}
           disabled={!symptom.trim()}
           aria-describedby={!symptom.trim() ? 'reaction-add-hint' : undefined}
-          className={`${secondaryBtn} mt-3 sm:w-auto`}
+          className={`${secondaryBtn} mt-3`}
         >
           <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
           Thêm phản ứng
@@ -263,6 +287,7 @@ export default function RecordVaccinationStep() {
           </ul>
         )}
       </section>
+      </div>
 
       {error && (
         <div ref={errorRef} tabIndex={-1} aria-label="Lỗi khi ghi nhận" className="mt-6 focus:outline-none">
@@ -278,15 +303,16 @@ export default function RecordVaccinationStep() {
         </p>
       </div>
 
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={() => setStep(2)} disabled={submitting} className={`${secondaryBtn} sm:w-auto`}>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" onClick={() => setStep(2)} disabled={submitting} className={secondaryBtn}>
           <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           Quay lại
         </button>
-        <button type="button" onClick={handleSubmit} disabled={submitting} className={`${primaryBtn} sm:w-auto sm:min-w-48`}>
+        <button type="button" onClick={handleSubmit} disabled={submitting} className={`${primaryBtn} min-w-48`}>
           {submitting ? 'Đang ghi nhận…' : 'Ghi nhận tiêm'}
         </button>
       </div>
     </div>
+    </FlowLayout>
   )
 }

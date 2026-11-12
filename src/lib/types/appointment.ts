@@ -6,6 +6,13 @@ export interface AppointmentSummary {
   facilityName: string
   preferredDate: string
   status: AppointmentStatus
+  /** Not returned by GET /appointments/today yet (C16). Shown when the BE adds them. */
+  citizenId?: number
+  citizenName?: string
+  citizenPhone?: string
+  /** yyyy-mm-dd. Identity check = full name + date of birth (+ ID/phone), see docs/FE_BE_INTEGRATION.md C16. */
+  citizenDateOfBirth?: string
+  citizenGender?: 'MALE' | 'FEMALE' | 'OTHER'
 }
 
 export interface AppointmentResponse {

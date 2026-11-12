@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, Search } from 'lucide-react'
+import { CalendarDays, ChevronRight, RefreshCw, Search } from 'lucide-react'
 import { getTodayAppointments } from '@/lib/api/appointments'
 import type { AppointmentSummary } from '@/lib/types/appointment'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import LoadingState from '@/components/ui/LoadingState'
 
 const actionLink =
-  'inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-base font-semibold text-primary-600 hover:bg-primary-50 hover:underline'
+  'inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary-600 px-4 text-base font-semibold text-white hover:bg-primary-700'
 
 export default function TodayQueue() {
   const [appointments, setAppointments] = useState<AppointmentSummary[]>([])
@@ -45,14 +45,21 @@ export default function TodayQueue() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Danh sách hẹn hôm nay</h1>
-      <p className="mt-1 text-base text-gray-900">{todayLabel}</p>
-      <p className="text-base text-gray-500">
-        Chỉ hiển thị lịch hẹn đang chờ tiêm. Chọn “Ghi nhận tiêm” ở một lịch hẹn để bắt đầu.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">Danh sách hẹn hôm nay</h1>
+          <p className="mt-1 text-base text-gray-500">
+            Chỉ hiển thị lịch hẹn đang chờ tiêm. Chọn “Ghi nhận tiêm” ở một lịch hẹn để bắt đầu.
+          </p>
+        </div>
+        <p className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-base font-semibold text-gray-900">
+          <CalendarDays size={20} strokeWidth={1.75} className="text-gray-700" aria-hidden="true" />
+          {todayLabel}
+        </p>
+      </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-6">
-        <div role="search" className="w-full sm:max-w-xs">
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div role="search" className="w-full max-w-sm">
           <label htmlFor="queue-search" className="block text-base font-medium text-gray-900">
             Tìm theo vắc xin hoặc số lịch hẹn
           </label>
@@ -74,13 +81,23 @@ export default function TodayQueue() {
             />
           </div>
         </div>
-        <p role="status" className="shrink-0 pb-2.5 text-base text-gray-500">
-          {!loading && !error && filtered.length > 0 && (
-            <>
-              <span className="font-semibold text-gray-900">{filtered.length}</span> lịch hẹn chờ tiêm
-            </>
-          )}
-        </p>
+        <div className="flex items-center gap-4">
+          <p role="status" className="text-base text-gray-500">
+            {!loading && !error && filtered.length > 0 && (
+              <>
+                <span className="font-semibold text-gray-900">{filtered.length}</span> lịch hẹn chờ tiêm
+              </>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-400 bg-white px-4 text-base font-semibold text-gray-700 hover:bg-gray-100"
+          >
+            <RefreshCw size={18} strokeWidth={1.75} aria-hidden="true" />
+            Làm mới
+          </button>
+        </div>
       </div>
 
       <div className="mt-4">
@@ -89,7 +106,7 @@ export default function TodayQueue() {
         {error && <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />}
 
         {!loading && !error && filtered.length === 0 && (
-          <div className="rounded-xl border border-dashed border-gray-300 px-4 py-8 text-center">
+          <div className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-12 text-center">
             <p className="text-base font-semibold text-gray-700">
               {search ? 'Không tìm thấy lịch hẹn phù hợp.' : 'Hôm nay chưa có lịch hẹn nào đang chờ tiêm.'}
             </p>
@@ -110,25 +127,24 @@ export default function TodayQueue() {
 
         {!loading && !error && filtered.length > 0 && (
           <>
-            {/* Desktop: table */}
-            <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white md:block">
+            <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
               <table className="w-full text-left text-base">
                 <caption className="sr-only">Lịch hẹn đang chờ tiêm hôm nay</caption>
                 <thead className="border-b border-gray-200 bg-gray-50 text-sm text-gray-700">
                   <tr>
-                    <th scope="col" className="px-5 py-3 font-semibold">Lịch hẹn số</th>
+                    <th scope="col" className="px-6 py-3 font-semibold">Lịch hẹn số</th>
                     <th scope="col" className="px-5 py-3 font-semibold">Vắc xin</th>
                     <th scope="col" className="px-5 py-3 font-semibold">Cơ sở</th>
-                    <th scope="col" className="px-5 py-3 text-right font-semibold">Thao tác</th>
+                    <th scope="col" className="px-6 py-3 text-right font-semibold">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {filtered.map((a) => (
                     <tr key={a.id} className="hover:bg-gray-50">
-                      <td className="px-5 py-3 text-gray-700">{a.id}</td>
-                      <th scope="row" className="px-5 py-3 text-lg font-semibold text-gray-900">{a.vaccineName}</th>
+                      <td className="px-6 py-3 tabular-nums text-gray-700">{a.id}</td>
+                      <th scope="row" className="px-5 py-3 font-semibold text-gray-900">{a.vaccineName}</th>
                       <td className="px-5 py-3 text-gray-700">{a.facilityName}</td>
-                      <td className="px-3 py-1.5 text-right">
+                      <td className="px-6 py-2 text-right">
                         <Link to={recordHref(a)} aria-label={recordLabel(a)} className={actionLink}>
                           Ghi nhận tiêm
                           <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -139,25 +155,6 @@ export default function TodayQueue() {
                 </tbody>
               </table>
             </div>
-
-            {/* Mobile: one card per appointment, no horizontal scrolling */}
-            <ul className="space-y-3 md:hidden">
-              {filtered.map((a) => (
-                <li key={a.id} className="rounded-xl border border-gray-200 bg-white p-4">
-                  <p className="text-lg font-semibold text-gray-900">{a.vaccineName}</p>
-                  <p className="mt-1 text-base text-gray-500">
-                    Lịch hẹn số {a.id} · {a.facilityName}
-                  </p>
-                  <Link
-                    to={recordHref(a)}
-                    aria-label={recordLabel(a)}
-                    className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-semibold text-white hover:bg-primary-700"
-                  >
-                    Ghi nhận tiêm
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </>
         )}
       </div>
