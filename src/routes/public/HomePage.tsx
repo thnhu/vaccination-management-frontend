@@ -4,7 +4,6 @@ import {
   BookOpenCheck,
   Building2,
   CalendarPlus,
-  CheckCircle2,
   ChevronDown,
   ClipboardList,
   MessageCircle,
@@ -17,7 +16,6 @@ import { useVaccineCatalog } from '@/lib/hooks/useVaccineCatalog'
 import { useFacilities } from '@/lib/hooks/useFacilities'
 import FacilityInfo from '@/components/domain/FacilityInfo'
 import { CATEGORY, TARGET_GROUPS, fitsGroup } from '@/components/domain/vaccineCategory'
-import { Badge } from '@/components/domain/StatusBadge'
 import VaccineCard from '@/components/domain/VaccineCard'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import LoadingState from '@/components/ui/LoadingState'
@@ -34,12 +32,12 @@ const sectionTitle = 'text-xl font-semibold text-gray-900 lg:text-2xl'
 const FEATURED_LIMIT = 6
 const FACILITY_LIMIT = 3
 
-const SHORTCUTS: { to: string; label: string; hint: string; Icon: LucideIcon }[] = [
-  { to: '/vaccines',           label: 'Danh mục vắc xin', hint: 'Phòng bệnh gì, tiêm mấy mũi',   Icon: Syringe },
-  { to: '/facilities',         label: 'Cơ sở tiêm chủng', hint: 'Địa chỉ, số điện thoại',         Icon: Building2 },
-  { to: '/citizen/vaccines',   label: 'Đặt lịch tiêm',    hint: 'Chọn cơ sở và ngày tiêm',        Icon: CalendarPlus },
-  { to: '/citizen/history',    label: 'Sổ tiêm của tôi',  hint: 'Các mũi đã tiêm, số lô',         Icon: ClipboardList },
-  { to: '/citizen/advisor',    label: 'Tư vấn AI',        hint: 'Hỏi về lịch tiêm của bạn',       Icon: MessageCircle },
+const SHORTCUTS: { to: string; label: string; Icon: LucideIcon }[] = [
+  { to: '/vaccines',         label: 'Danh mục vắc xin', Icon: Syringe },
+  { to: '/facilities',       label: 'Cơ sở tiêm chủng', Icon: Building2 },
+  { to: '/citizen/vaccines', label: 'Đặt lịch tiêm',    Icon: CalendarPlus },
+  { to: '/citizen/history',  label: 'Sổ tiêm của tôi',  Icon: ClipboardList },
+  { to: '/citizen/advisor',  label: 'Tư vấn AI',        Icon: MessageCircle },
 ]
 
 const STEPS = [
@@ -65,10 +63,6 @@ const FAQ = [
   {
     q: 'Tôi có hủy lịch hẹn được không?',
     a: 'Có. Vào mục Lịch hẹn, chọn lịch muốn hủy. Lịch hẹn đã hủy vẫn được lưu lại để bạn theo dõi.',
-  },
-  {
-    q: 'Nếu thông tin mũi tiêm bị ghi sai thì sao?',
-    a: 'Cơ sở tiêm sẽ đính chính bản ghi. Bản ghi cũ không bị xóa mà được đánh dấu vô hiệu kèm lý do, để lịch sử luôn truy được.',
   },
 ]
 
@@ -108,16 +102,16 @@ export default function HomePage() {
     <>
       {/* Hero */}
       <section aria-labelledby="home-title" className="border-b border-gray-200 bg-white">
-        <div className={`${container} grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center lg:py-16`}>
-          <div>
-            <h1 id="home-title" className="max-w-xl text-3xl font-bold leading-tight text-balance text-gray-900">
+        <div className={`${container} py-10 text-center lg:py-16`}>
+          <div className="mx-auto max-w-3xl">
+            <h1 id="home-title" className="text-3xl font-bold leading-tight text-balance text-gray-900">
               Tra cứu vắc xin, chọn cơ sở và đặt lịch tiêm
             </h1>
-            <p className="mt-3 max-w-xl text-lg text-gray-500">
+            <p className="mt-3 text-lg text-gray-500">
               Xem vắc xin phòng bệnh gì, tiêm mấy mũi, cơ sở nào gần bạn. Mỗi mũi đã tiêm được lưu vào sổ tiêm điện tử.
             </p>
 
-            <form role="search" onSubmit={handleSearch} className="mt-6 max-w-xl">
+            <form role="search" onSubmit={handleSearch} className="mx-auto mt-6 max-w-2xl text-left">
               <label htmlFor="home-search" className="mb-2 block text-sm font-semibold text-gray-700">
                 Tìm theo tên vắc xin hoặc tên bệnh
               </label>
@@ -137,7 +131,7 @@ export default function HomePage() {
               </div>
             </form>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Link to="/citizen/vaccines" className={primaryBtn}>
                 <CalendarPlus size={20} strokeWidth={1.75} aria-hidden="true" />
                 Đặt lịch tiêm
@@ -145,25 +139,6 @@ export default function HomePage() {
               <Link to="/vaccines" className={secondaryBtn}>Xem danh mục vắc xin</Link>
             </div>
           </div>
-
-          {/* The one memorable element (DESIGN.md §1): a line from the vaccination book. Illustrative only. */}
-          <figure className="rounded-xl border border-gray-200 bg-gray-50 p-4 lg:p-6">
-            <figcaption className="text-sm font-medium text-gray-500">Minh họa một dòng trong sổ tiêm</figcaption>
-            <div className="mt-3 flex gap-4 rounded-xl border border-gray-200 bg-white p-4" aria-hidden="true">
-              <div className="w-20 shrink-0 text-center">
-                <p className="text-2xl font-bold tabular-nums text-gray-900">09/11</p>
-                <p className="text-sm tabular-nums text-gray-500">2026</p>
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-lg font-semibold text-gray-900">Engerix-B</p>
-                <p className="text-sm text-gray-500">Mũi 2 · Lô EB-2611 · Cơ sở gần nhà</p>
-                <Badge label="Đã tiêm" tone="success" Icon={CheckCircle2} className="mt-2" />
-              </div>
-            </div>
-            <p className="mt-3 text-sm text-gray-500">
-              Mỗi mũi ghi rõ ngày, mũi số mấy, số lô và nơi tiêm, giống cuốn sổ tiêm giấy.
-            </p>
-          </figure>
         </div>
       </section>
 
@@ -172,17 +147,14 @@ export default function HomePage() {
         <section aria-labelledby="home-shortcuts">
           <h2 id="home-shortcuts" className="sr-only">Lối tắt</h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {SHORTCUTS.map(({ to, label, hint, Icon }) => (
+            {SHORTCUTS.map(({ to, label, Icon }) => (
               <li key={to}>
                 <Link
                   to={to}
-                  className="flex h-full min-h-16 items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 hover:border-primary-600 hover:bg-primary-50 lg:flex-col lg:items-start"
+                  className="flex h-full min-h-16 flex-col items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-center hover:border-primary-600 hover:bg-primary-50"
                 >
                   <Icon size={24} strokeWidth={1.75} className="shrink-0 text-primary-600" aria-hidden="true" />
-                  <span>
-                    <span className="block text-base font-semibold text-gray-900">{label}</span>
-                    <span className="block text-sm text-gray-500">{hint}</span>
-                  </span>
+                  <span className="text-base font-semibold text-gray-900">{label}</span>
                 </Link>
               </li>
             ))}
@@ -358,7 +330,7 @@ export default function HomePage() {
                   {item.q}
                   <ChevronDown size={20} strokeWidth={1.75} className="shrink-0 text-gray-500 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
                 </summary>
-                <p className="max-w-[70ch] px-4 pb-4 text-base text-gray-700 lg:px-5">{item.a}</p>
+                <p className="px-4 pb-4 text-base text-gray-700 lg:px-5">{item.a}</p>
               </details>
             ))}
           </div>
