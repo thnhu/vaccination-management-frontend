@@ -7,16 +7,15 @@ import {
   CheckCircle2,
   ChevronDown,
   ClipboardList,
-  MapPin,
   MessageCircle,
-  Phone,
   Search,
   Syringe,
   type LucideIcon,
 } from 'lucide-react'
-import { getAllFacilities, type FacilityResponse } from '@/lib/api/facilities'
 import type { VaccineCategory } from '@/lib/types/enums'
 import { useVaccineCatalog } from '@/lib/hooks/useVaccineCatalog'
+import { useFacilities } from '@/lib/hooks/useFacilities'
+import FacilityInfo from '@/components/domain/FacilityInfo'
 import { CATEGORY, TARGET_GROUPS, fitsGroup } from '@/components/domain/vaccineCategory'
 import { Badge } from '@/components/domain/StatusBadge'
 import VaccineCard from '@/components/domain/VaccineCard'
@@ -72,23 +71,6 @@ const FAQ = [
     a: 'Cơ sở tiêm sẽ đính chính bản ghi. Bản ghi cũ không bị xóa mà được đánh dấu vô hiệu kèm lý do, để lịch sử luôn truy được.',
   },
 ]
-
-function useFacilities(reloadKey: number) {
-  const [data, setData] = useState<FacilityResponse[] | null>(null)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    setData(null)
-    setError(false)
-    getAllFacilities()
-      .then((all) => { if (!cancelled) setData(all.filter((f) => f.active)) })
-      .catch(() => { if (!cancelled) setError(true) })
-    return () => { cancelled = true }
-  }, [reloadKey])
-
-  return { data, error }
-}
 
 export default function HomePage() {
   const navigate = useNavigate()
@@ -333,17 +315,7 @@ export default function HomePage() {
               <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {facilities.data.slice(0, FACILITY_LIMIT).map((f) => (
                   <li key={f.id} className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 lg:p-5">
-                    <p className="text-lg font-semibold text-gray-900">{f.name}</p>
-                    <p className="mt-2 flex gap-2 text-base text-gray-700">
-                      <MapPin size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gray-500" aria-hidden="true" />
-                      <span>{[f.address, f.provinceName].filter(Boolean).join(', ')}</span>
-                    </p>
-                    {f.phone && (
-                      <a href={`tel:${f.phone}`} className="mt-1 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary-600 hover:underline">
-                        <Phone size={20} strokeWidth={1.75} aria-hidden="true" />
-                        <span className="tabular-nums">{f.phone}</span>
-                      </a>
-                    )}
+                    <FacilityInfo facility={f} headingLevel={3} />
                   </li>
                 ))}
               </ul>

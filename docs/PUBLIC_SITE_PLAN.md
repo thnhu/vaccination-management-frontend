@@ -28,9 +28,9 @@ Nhánh `homepage` (tách từ `ui-redesign`, 2026-11-12). Mục tiêu: người 
 |---|---|---|
 | `/` | Hero + tìm kiếm, lối tắt, theo đối tượng, theo bệnh, vắc xin hiện có, cơ sở, 4 bước, FAQ | **xong P1** (`284e7ef`) |
 | `/vaccines` | Danh mục: `?q=` (bỏ dấu, theo tên vắc xin hoặc bệnh), `?category=` (gồm cả vắc xin mọi lứa tuổi), `?disease=`; sau P2 thêm nước SX, số mũi, sắp xếp giá. `/citizen/vaccines` dùng cùng `components/domain/VaccineBrowser.tsx` | **xong P1** (`f549be3`) |
-| `/vaccines/:id` | Bệnh phòng, đối tượng, số mũi, phác đồ từng mũi (khoảng cách tối thiểu + mốc tính từ mũi 1), lưu ý trước/sau tiêm (chung, không riêng vắc xin), danh sách cơ sở (chưa biết cơ sở nào còn hàng — C21), vắc xin khác cùng bệnh, khối đặt lịch (sticky desktop, nút trên đầu ở mobile). Id không phải số → "không tìm thấy" mà không gọi BE (BE trả 500); 404 → không tìm thấy; vắc xin ngừng cung cấp → cảnh báo, không có nút đặt lịch. Sau P2 thêm nước SX, đường tiêm, chống chỉ định, phản ứng, giá theo cơ sở | **xong P1** (chờ duyệt) |
-| `/facilities` | Danh sách cơ sở, lọc tỉnh, tìm kiếm | chưa |
-| `/facilities/:id` | Địa chỉ, giờ (P2), SĐT, Google Maps, vắc xin đang có (P2) | chưa |
+| `/vaccines/:id` | Bệnh phòng, đối tượng, số mũi, phác đồ từng mũi (khoảng cách tối thiểu + mốc tính từ mũi 1), lưu ý trước/sau tiêm (chung, không riêng vắc xin), danh sách cơ sở (chưa biết cơ sở nào còn hàng — C21), vắc xin khác cùng bệnh, khối đặt lịch (sticky desktop, nút trên đầu ở mobile). Id không phải số → "không tìm thấy" mà không gọi BE (BE trả 500); 404 → không tìm thấy; vắc xin ngừng cung cấp → cảnh báo, không có nút đặt lịch. Sau P2 thêm nước SX, đường tiêm, chống chỉ định, phản ứng, giá theo cơ sở | **xong P1** (`c8751d0`) |
+| `/facilities` | Nhóm theo tỉnh; `?q=` (tên, địa chỉ, phường, bỏ dấu), `?province=` (chỉ tỉnh có cơ sở); mỗi cơ sở: địa chỉ, gọi điện, "Chỉ đường" (Google Maps, tab mới). Thông tin cơ sở dùng chung `components/domain/FacilityInfo.tsx` + `lib/hooks/useFacilities.ts` (trang chủ, chi tiết vắc xin cũng dùng) | **xong P1** (chờ duyệt) |
+| `/facilities/:id` | Hoãn tới P3: hiện chưa có gì hơn thẻ ở danh sách. Sau P2: giờ mở cửa, vắc xin đang có + giá, nút đặt lịch tại cơ sở (chọn sẵn `facilityId`) | sau P2 |
 | `/prices` | Bảng giá | sau P2 |
 
 ## Pha

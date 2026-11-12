@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { isAxiosError } from 'axios'
-import { CalendarPlus, ChevronRight, Info, MapPin, Phone, Syringe, TriangleAlert } from 'lucide-react'
+import { CalendarPlus, ChevronRight, Info, Syringe, TriangleAlert } from 'lucide-react'
 import { getVaccine } from '@/lib/api/vaccines'
-import { getAllFacilities, type FacilityResponse } from '@/lib/api/facilities'
+import { useFacilities } from '@/lib/hooks/useFacilities'
+import FacilityInfo from '@/components/domain/FacilityInfo'
 import type { VaccineResponse } from '@/lib/types/vaccine'
 import { useAuth } from '@/lib/auth/useAuth'
 import { useVaccineCatalog } from '@/lib/hooks/useVaccineCatalog'
@@ -252,19 +253,8 @@ function InfoRow({ term, value }: { term: string; value: string }) {
 }
 
 function FacilitiesSection() {
-  const [facilities, setFacilities] = useState<FacilityResponse[] | null>(null)
-  const [error, setError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
-
-  useEffect(() => {
-    let cancelled = false
-    setFacilities(null)
-    setError(false)
-    getAllFacilities()
-      .then((all) => { if (!cancelled) setFacilities(all.filter((f) => f.active)) })
-      .catch(() => { if (!cancelled) setError(true) })
-    return () => { cancelled = true }
-  }, [reloadKey])
+  const { data: facilities, error } = useFacilities(reloadKey)
 
   return (
     <section aria-labelledby="vx-facilities" className={card}>
@@ -284,17 +274,7 @@ function FacilitiesSection() {
           <ul className="divide-y divide-gray-200">
             {facilities.map((f) => (
               <li key={f.id} className="py-3 first:pt-0 last:pb-0">
-                <p className="text-lg font-semibold text-gray-900">{f.name}</p>
-                <p className="mt-1 flex gap-2 text-base text-gray-700">
-                  <MapPin size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gray-500" aria-hidden="true" />
-                  <span>{[f.address, f.provinceName].filter(Boolean).join(', ')}</span>
-                </p>
-                {f.phone && (
-                  <a href={`tel:${f.phone}`} className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary-600 hover:underline">
-                    <Phone size={20} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="tabular-nums">{f.phone}</span>
-                  </a>
-                )}
+                <FacilityInfo facility={f} headingLevel={3} />
               </li>
             ))}
           </ul>
