@@ -27,8 +27,8 @@ Nhánh `homepage` (tách từ `ui-redesign`, 2026-11-12). Mục tiêu: người 
 | Route | Nội dung | Trạng thái |
 |---|---|---|
 | `/` | Hero + tìm kiếm, lối tắt, theo đối tượng, theo bệnh, vắc xin hiện có, cơ sở, 4 bước, FAQ | **xong P1** (`284e7ef`) |
-| `/vaccines` | Danh mục: `?q=` (bỏ dấu, theo tên vắc xin hoặc bệnh), `?category=` (gồm cả vắc xin mọi lứa tuổi), `?disease=`; sau P2 thêm nước SX, số mũi, sắp xếp giá. `/citizen/vaccines` dùng cùng `components/domain/VaccineBrowser.tsx` | **xong P1** (chờ duyệt) |
-| `/vaccines/:id` | Chi tiết + cơ sở còn vắc xin (sau P2) + Đặt lịch | chưa |
+| `/vaccines` | Danh mục: `?q=` (bỏ dấu, theo tên vắc xin hoặc bệnh), `?category=` (gồm cả vắc xin mọi lứa tuổi), `?disease=`; sau P2 thêm nước SX, số mũi, sắp xếp giá. `/citizen/vaccines` dùng cùng `components/domain/VaccineBrowser.tsx` | **xong P1** (`f549be3`) |
+| `/vaccines/:id` | Bệnh phòng, đối tượng, số mũi, phác đồ từng mũi (khoảng cách tối thiểu + mốc tính từ mũi 1), lưu ý trước/sau tiêm (chung, không riêng vắc xin), danh sách cơ sở (chưa biết cơ sở nào còn hàng — C21), vắc xin khác cùng bệnh, khối đặt lịch (sticky desktop, nút trên đầu ở mobile). Id không phải số → "không tìm thấy" mà không gọi BE (BE trả 500); 404 → không tìm thấy; vắc xin ngừng cung cấp → cảnh báo, không có nút đặt lịch. Sau P2 thêm nước SX, đường tiêm, chống chỉ định, phản ứng, giá theo cơ sở | **xong P1** (chờ duyệt) |
 | `/facilities` | Danh sách cơ sở, lọc tỉnh, tìm kiếm | chưa |
 | `/facilities/:id` | Địa chỉ, giờ (P2), SĐT, Google Maps, vắc xin đang có (P2) | chưa |
 | `/prices` | Bảng giá | sau P2 |

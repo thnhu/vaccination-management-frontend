@@ -7,7 +7,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done
 ## TRANG CÔNG KHAI (branch `homepage`, kế hoạch `PUBLIC_SITE_PLAN.md`, bắt đầu 2026-11-12)
 
 - [x] P0 — research VNVC/Long Châu, plan, ghi C20–C22
-- [~] P1 — FE với API sẵn có: [x] `PublicLayout` + trang chủ `/` (`284e7ef`) · [x] `/vaccines` + `/citizen/vaccines` dùng chung `VaccineBrowser` (chờ duyệt) · [ ] `/vaccines/:id` · [ ] `/facilities`
+- [~] P1 — FE với API sẵn có: [x] `PublicLayout` + trang chủ `/` (`284e7ef`) · [x] `/vaccines` + `/citizen/vaccines` dùng chung `VaccineBrowser` (`f549be3`) · [x] `/vaccines/:id` (chờ duyệt) · [ ] `/facilities`
 - [ ] P2 — BE (chờ duyệt sửa BE) · [ ] P3 — FE nối giá/tình trạng · [ ] P4 — nội dung, test, review
 
 ## UI REDESIGN (branch `ui-redesign`, kế hoạch `UI_REDESIGN.md`, cập nhật 2026-11-11)
