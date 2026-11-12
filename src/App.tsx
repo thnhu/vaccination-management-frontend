@@ -9,6 +9,7 @@ import MyAccount from '@/routes/internal/MyAccount'
 import AppShell from '@/components/layout/AppShell'
 import PublicLayout from '@/components/layout/PublicLayout'
 import HomePage from '@/routes/public/HomePage'
+import VaccinesPage from '@/routes/public/VaccinesPage'
 import ProtectedRoute from '@/components/layout/ProtectedRoute'
 
 // Citizen
@@ -52,6 +53,7 @@ export default function App() {
         {/* Public site (no sign-in) */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomeRoute />} />
+          <Route path="/vaccines" element={<VaccinesPage />} />
         </Route>
 
         {/* Citizen */}

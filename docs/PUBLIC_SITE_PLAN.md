@@ -26,8 +26,8 @@ Nhánh `homepage` (tách từ `ui-redesign`, 2026-11-12). Mục tiêu: người 
 ## Trang
 | Route | Nội dung | Trạng thái |
 |---|---|---|
-| `/` | Hero + tìm kiếm, lối tắt, theo đối tượng, theo bệnh, vắc xin hiện có, cơ sở, 4 bước, FAQ | **xong P1** (chờ duyệt) |
-| `/vaccines` | Danh mục: `?q=`, `?category=`, `?disease=`; sau P2 thêm nước SX, số mũi, sắp xếp giá | chưa |
+| `/` | Hero + tìm kiếm, lối tắt, theo đối tượng, theo bệnh, vắc xin hiện có, cơ sở, 4 bước, FAQ | **xong P1** (`284e7ef`) |
+| `/vaccines` | Danh mục: `?q=` (bỏ dấu, theo tên vắc xin hoặc bệnh), `?category=` (gồm cả vắc xin mọi lứa tuổi), `?disease=`; sau P2 thêm nước SX, số mũi, sắp xếp giá. `/citizen/vaccines` dùng cùng `components/domain/VaccineBrowser.tsx` | **xong P1** (chờ duyệt) |
 | `/vaccines/:id` | Chi tiết + cơ sở còn vắc xin (sau P2) + Đặt lịch | chưa |
 | `/facilities` | Danh sách cơ sở, lọc tỉnh, tìm kiếm | chưa |
 | `/facilities/:id` | Địa chỉ, giờ (P2), SĐT, Google Maps, vắc xin đang có (P2) | chưa |

@@ -14,13 +14,12 @@ import {
   Syringe,
   type LucideIcon,
 } from 'lucide-react'
-import { getAllVaccines, getVaccine } from '@/lib/api/vaccines'
 import { getAllFacilities, type FacilityResponse } from '@/lib/api/facilities'
-import type { Disease, VaccineResponse, VaccineSummary } from '@/lib/types/vaccine'
 import type { VaccineCategory } from '@/lib/types/enums'
+import { useVaccineCatalog } from '@/lib/hooks/useVaccineCatalog'
 import { CATEGORY, TARGET_GROUPS, fitsGroup } from '@/components/domain/vaccineCategory'
 import { Badge } from '@/components/domain/StatusBadge'
-import { describeSchedule } from '@/lib/utils/doseSchedule'
+import VaccineCard from '@/components/domain/VaccineCard'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import LoadingState from '@/components/ui/LoadingState'
 import EmptyState from '@/components/ui/EmptyState'
@@ -74,37 +73,6 @@ const FAQ = [
   },
 ]
 
-type Catalog = {
-  vaccines: VaccineSummary[]
-  /** Details (diseases, dose schedule) by vaccine id — missing if that one request failed. */
-  details: Map<number, VaccineResponse>
-}
-
-function useCatalog(reloadKey: number) {
-  const [data, setData] = useState<Catalog | null>(null)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    setData(null)
-    setError(false)
-    getAllVaccines()
-      .then(async (all) => {
-        const vaccines = all.filter((v) => v.active).sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-        // GET /vaccines has no diseases or schedule (BE gap C20), so fetch each detail. The list is small;
-        // a failed detail only hides that vaccine's diseases, it does not fail the page.
-        const settled = await Promise.allSettled(vaccines.map((v) => getVaccine(v.id)))
-        const details = new Map<number, VaccineResponse>()
-        settled.forEach((r) => { if (r.status === 'fulfilled') details.set(r.value.id, r.value) })
-        if (!cancelled) setData({ vaccines, details })
-      })
-      .catch(() => { if (!cancelled) setError(true) })
-    return () => { cancelled = true }
-  }, [reloadKey])
-
-  return { data, error }
-}
-
 function useFacilities(reloadKey: number) {
   const [data, setData] = useState<FacilityResponse[] | null>(null)
   const [error, setError] = useState(false)
@@ -127,19 +95,13 @@ export default function HomePage() {
   const [query, setQuery] = useState('')
   const [catalogKey, setCatalogKey] = useState(0)
   const [facilityKey, setFacilityKey] = useState(0)
-  const catalog = useCatalog(catalogKey)
+  const catalog = useVaccineCatalog(catalogKey)
   const facilities = useFacilities(facilityKey)
+  const diseases = catalog.data?.diseases ?? []
 
   useEffect(() => {
     document.title = 'Sổ Tiêm Chủng – Tra cứu vắc xin và đặt lịch tiêm'
   }, [])
-
-  const diseases = useMemo(() => {
-    if (!catalog.data) return []
-    const byId = new Map<number, Disease>()
-    catalog.data.details.forEach((d) => d.diseases.forEach((x) => byId.set(x.id, x)))
-    return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-  }, [catalog.data])
 
   const groupCounts = useMemo(() => {
     const counts = new Map<VaccineCategory, number>()
@@ -434,32 +396,3 @@ export default function HomePage() {
   )
 }
 
-function VaccineCard({ vaccine, detail }: { vaccine: VaccineSummary; detail?: VaccineResponse }) {
-  const { label, Icon } = CATEGORY[vaccine.category]
-  const schedule = detail ? describeSchedule(detail.doseSchedules) : []
-  const diseaseNames = detail?.diseases.map((d) => d.name).join(', ')
-
-  return (
-    <li className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 lg:p-5">
-      <p className="text-lg font-semibold text-gray-900">{vaccine.name}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Badge label={label} tone="info" Icon={Icon} />
-        {vaccine.totalDoses > 0 && <span className="text-base text-gray-500">{vaccine.totalDoses} mũi</span>}
-      </div>
-      {diseaseNames && <p className="mt-3 text-base text-gray-700">Phòng bệnh: {diseaseNames}</p>}
-      {schedule.length > 0 && (
-        <ul className="mt-1 text-sm text-gray-500">
-          {schedule.map((line) => <li key={line}>{line}</li>)}
-        </ul>
-      )}
-      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-        <Link to={`/vaccines/${vaccine.id}`} aria-label={`Xem chi tiết ${vaccine.name}`} className={`${secondaryBtn} flex-1`}>
-          Xem chi tiết
-        </Link>
-        <Link to={`/citizen/book?vaccineId=${vaccine.id}`} aria-label={`Đặt lịch tiêm ${vaccine.name}`} className={`${primaryBtn} flex-1`}>
-          Đặt lịch
-        </Link>
-      </div>
-    </li>
-  )
-}
