@@ -41,6 +41,10 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const data = await login({ phone: phone.trim(), password })
+      if (data.role !== 'CITIZEN') {
+        setError('Đây là trang dành cho công dân. Nhân viên y tế và quản trị viên vui lòng đăng nhập ở cổng nội bộ.')
+        return
+      }
       // Store the token first so the profile request below is authenticated.
       setAuth(data.token, data.role as UserRole, null)
       let userId: number | null = null

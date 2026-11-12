@@ -22,10 +22,11 @@ client.interceptors.response.use(
     const url: string = error.config?.url ?? ''
     const isAuthCall = url.includes('/auth/login') || url.includes('/auth/register')
     if (error.response?.status === 401 && !isAuthCall) {
+      const internal = localStorage.getItem('role') !== 'CITIZEN' && !!localStorage.getItem('role')
       localStorage.removeItem('token')
       localStorage.removeItem('role')
       localStorage.removeItem('userId')
-      window.location.href = '/login'
+      window.location.href = internal ? '/internal/login' : '/login'
     }
     return Promise.reject(error)
   }

@@ -15,6 +15,7 @@ import {
   PackagePlus,
   PackageSearch,
   Pill,
+  CircleUserRound,
   Gauge,
   ShieldPlus,
   Syringe,
@@ -51,6 +52,7 @@ const NAV_STAFF: NavItem[] = [
   { to: '/staff/queue',      label: 'Danh sách hôm nay', Icon: ListChecks },
   { to: '/staff/record',     label: 'Ghi nhận tiêm',     Icon: Syringe },
   { to: '/staff/correction', label: 'Đính chính',        Icon: FilePenLine },
+  { to: '/staff/account',    label: 'Tài khoản',         Icon: CircleUserRound },
 ]
 
 const NAV_ADMIN: NavItem[] = [
@@ -59,6 +61,7 @@ const NAV_ADMIN: NavItem[] = [
   { to: '/admin/inventory',    label: 'Tồn kho',            Icon: PackageSearch },
   { to: '/admin/batch-intake', label: 'Nhập lô',            Icon: PackagePlus },
   { to: '/admin/capacity',     label: 'Công suất',          Icon: Gauge },
+  { to: '/admin/account',      label: 'Tài khoản',          Icon: CircleUserRound },
 ]
 
 const ROLE_LABEL: Record<string, string> = {
@@ -192,6 +195,15 @@ export default function AppShell() {
   const more = isCitizen ? nav.slice(CITIZEN_PRIMARY) : []
   const moreActive = more.some(isActive)
 
+  // Staff/admin work on desktop with a mouse: scale the whole UI down (rem-based) for denser screens
+  // (DESIGN.md §10). Citizens keep the 16px base. Restored on unmount/logout.
+  useEffect(() => {
+    if (isCitizen) return
+    const root = document.documentElement
+    root.style.fontSize = '87.5%'
+    return () => { root.style.fontSize = '' }
+  }, [isCitizen])
+
   // Close any open panel after navigating.
   useEffect(() => {
     setDrawerOpen(false)
@@ -201,7 +213,7 @@ export default function AppShell() {
   async function handleLogout() {
     try { await logout() } catch { /* ignore */ }
     clearAuth()
-    navigate('/login')
+    navigate(isCitizen ? '/login' : '/internal/login')
   }
 
   const roleLabel = role ? ROLE_LABEL[role] : ''
@@ -324,7 +336,7 @@ export default function AppShell() {
         tabIndex={-1}
         className={`min-w-0 flex-1 p-4 focus:outline-none md:p-8 ${isCitizen ? 'pb-28 md:pb-8' : ''}`}
       >
-        <div className="mx-auto w-full max-w-5xl">
+        <div className={`mx-auto w-full ${isCitizen ? "max-w-5xl" : "max-w-7xl"}`}>
           <Outlet />
         </div>
       </main>

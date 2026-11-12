@@ -3,6 +3,8 @@ import { useAuth } from '@/lib/auth/useAuth'
 
 import LoginPage from '@/routes/auth/LoginPage'
 import RegisterPage from '@/routes/auth/RegisterPage'
+import InternalLoginPage from '@/routes/internal/InternalLoginPage'
+import MyAccount from '@/routes/internal/MyAccount'
 
 import AppShell from '@/components/layout/AppShell'
 import ProtectedRoute from '@/components/layout/ProtectedRoute'
@@ -43,6 +45,7 @@ export default function App() {
         {/* Public */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/internal/login" element={<InternalLoginPage />} />
         <Route path="/" element={<RootRedirect />} />
 
         {/* Citizen */}
@@ -73,6 +76,7 @@ export default function App() {
           <Route path="/staff/queue" element={<TodayQueue />} />
           <Route path="/staff/record" element={<RecordVaccination />} />
           <Route path="/staff/correction" element={<RecordCorrection />} />
+          <Route path="/staff/account" element={<MyAccount />} />
         </Route>
 
         {/* Admin */}
@@ -88,6 +92,7 @@ export default function App() {
           <Route path="/admin/inventory" element={<InventoryDashboard />} />
           <Route path="/admin/batch-intake" element={<BatchIntake />} />
           <Route path="/admin/capacity" element={<CapacityConfig />} />
+          <Route path="/admin/account" element={<MyAccount />} />
         </Route>
 
         {/* Fallback */}
