@@ -102,8 +102,8 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 ## 7. Điều hướng
 
 - **Công dân, mobile (< 768px):** thanh điều hướng dưới cố định, 4 mục + "Thêm": *Trang chủ, Đặt lịch, Lịch hẹn, Sổ tiêm*, mục thứ 5 "Thêm" mở bảng trượt từ dưới (Tư vấn AI, Hồ sơ, Đăng xuất). "Đặt lịch" dẫn tới danh sách vắc xin nên không cần mục riêng; mục đang chọn có thanh chỉ báo 4px phía trên. Mỗi mục cao ≥ 56px, icon 24px + nhãn 14–16px luôn hiện, mục đang chọn có nền `primary-50` + chữ đậm (không chỉ đổi màu). Nội dung chừa `padding-bottom` + safe-area.
-- **Nhân viên/Quản trị, mobile:** thanh trên với nút Menu mở ngăn kéo (drawer) từ trái, có lớp phủ, đóng bằng Esc/chạm ngoài, trả focus về nút Menu.
-- **Desktop (≥ 768px):** thanh bên trái 256px, mục cao ≥ 44px, icon + chữ, hiện vai trò (tên người dùng **hoãn**: token đăng nhập không chứa tên, xem C14; cần gọi thêm API hồ sơ).
+- **Nhân viên/Quản trị, màn hẹp (< 1024px, ngoài phạm vi chính thức — xem §10):** thanh trên với nút Menu mở ngăn kéo (drawer) từ trái, có lớp phủ, đóng bằng Esc/chạm ngoài, trả focus về nút Menu.
+- **Desktop (công dân ≥ 768px; nhân viên/quản trị ≥ 1024px):** thanh bên trái 256px, mục cao ≥ 44px, icon + chữ, hiện vai trò (tên người dùng **hoãn**: token đăng nhập không chứa tên, xem C14; cần gọi thêm API hồ sơ).
 - Tiêu đề trang là `h1` duy nhất; có "skip link" tới nội dung chính.
 
 ## 8. Khả năng truy cập (bắt buộc)
@@ -121,3 +121,25 @@ Token: `text-success`, `bg-success-soft`, `border-success-line` (tương tự `w
 - Đề xuất cài `lucide-react` (ISC, tree-shake từng icon) cho icon trạng thái/điều hướng — **chờ bạn duyệt** (Pha 3 mới dùng). Phương án thay: tự viết ~15 icon SVG inline.
 - Không cài shadcn/Radix (đã quyết). Drawer, dialog xác nhận, bottom nav tự viết, theo mẫu WAI-ARIA.
 - Tham khảo (chỉ lấy nguyên tắc, không sao chép code): NHS Design System, GOV.UK Design System, Radix Colors.
+
+## 10. Nhân viên và Quản trị — desktop-first (quyết định 2026-11-12)
+
+**Bối cảnh:** vai ADMIN/STAFF bắt buộc dùng máy tính; chỉ công dân dùng điện thoại. Mục này **ghi đè** các quy tắc mobile-first/một cột/448px ở §1, §6 (Form, Bề rộng, Danh sách vs bảng) và §7 (drawer/bottom nav) **cho admin/staff**. Công dân, đăng nhập, đăng ký giữ nguyên các mục trên.
+
+**Giữ nguyên:** màu và bảng trạng thái (§2), font + cỡ chữ (nội dung 16px, chữ phụ ≥ 14px, `tabular-nums` cho số), vùng bấm/ô nhập ≥ 44px, nút cao 48px, focus ring, nhãn luôn hiện phía trên ô, lỗi ngay dưới ô, thuật ngữ tiếng Việt, xác nhận hành động nguy hiểm, §8 khả năng truy cập.
+
+**Bỏ/nới cho admin/staff:**
+- Không giới hạn 448px và không ép một cột. Không dùng nút "chiếm đủ ngang"; nút rộng theo nội dung, căn phải trong thanh hành động.
+- Bảng là mặc định (không đổi thành thẻ khi hẹp); tối đa ~8 cột.
+
+**Quy tắc mới:**
+- **Màn hình:** thiết kế cho ≥ 1280px; chạy tốt từ 1024px. Dưới 1024px không tối ưu (chấp nhận cuộn ngang), vẫn dùng drawer cũ của shell. Sidebar cố định 256px từ `lg` (1024px).
+- **Bề rộng nội dung:** trang bảng/dashboard tối đa 1280px; trang form tối đa 960px; lề trang 32px.
+- **Một luồng = một thẻ.** Form nhiều nhóm (ví dụ nhập lô) là **một** thẻ duy nhất; mỗi nhóm là tiêu đề `h2` (`text-lg`/600, đường kẻ dưới), **không** là thẻ rời, **không** đánh số. Dùng `fieldset` + `legend` cho ngữ nghĩa nhưng không viền/nền riêng (legend phải nằm trong thẻ, không vắt lên viền).
+- **Lưới form 2 cột từ `lg`** (cách ngang 24px, dọc 20px); trường dài chiếm 2 cột; ngày tháng 3 cột. DOM theo thứ tự đọc để Tab đúng, không đổi thứ tự bằng CSS `order`.
+- **Thanh hành động** ở cuối thẻ form (có thể dính đáy viewport): nút chính + nút phụ + dòng giải thích vì sao nút bị khóa.
+- **Panel tóm tắt** (cột phải 320px, sticky) cho luồng nhiều bước cần xem lại (ghi nhận tiêm); dưới 1280px xuống dưới nội dung.
+- **Bảng:** header dính, hàng ≥ 48px, số căn phải, trạng thái là badge, hành động ở cột cuối, `caption` ẩn + `scope`; vùng cuộn ngang có `tabindex="0"` + `aria-label`.
+- **Mật độ:** giữa các khối 24px, padding thẻ 24px, giữa các trường 20px (chữ không nhỏ đi).
+
+- **Cỡ chữ admin/staff (2026-11-12):** toàn bộ giao diện admin/staff thu về 87,5% (`html` 14px, đặt trong `AppShell`), nên chữ nội dung ≈ 14px, chữ phụ ≈ 12,25px, vùng bấm 44px → ≈ 38px. Đây là ngoại lệ có chủ ý do người dùng dùng chuột trên máy tính; công dân giữ nguyên 16px. Nếu cần chữ lớn hơn, dùng zoom của trình duyệt.

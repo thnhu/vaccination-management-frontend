@@ -173,3 +173,7 @@ C4/C13 endpoint thiếu · C11/C12 mã lỗi validation/404 · U5 endpoint tra c
 ## Notes / decisions log
 - 2026-07-28: Audit completed, plan drafted. No new form/validation/i18n/charting libraries added — stayed consistent with the existing raw-`useState` form pattern.
 - 2026-07-28: Phases 0–3 implemented in one pass. Several genuine gaps in `api-contract.md` surfaced during implementation (no administrative-unit lookup endpoint, no citizen search endpoint, `AppointmentSummary` missing FK ids, no capacity-history list endpoint) — worked around pragmatically rather than inventing endpoints; each workaround is commented at its call site and listed above.
+
+### UI REDESIGN — Pha 3b: admin/staff desktop-first (2026-11-12)
+- Quyết định: admin/staff chỉ dùng desktop (`DESIGN.md` §10). Các commit redesign admin/staff trước đó (overview → catalog) là mobile-first, **cần làm lại**.
+- Code xong, chờ user xem trên trình duyệt: [x] FormSection + AppShell (admin/staff max-w-7xl) · [x] Nhập lô · [x] Công suất · [x] Danh mục vắc xin · [x] Tồn kho (BatchTable) · [x] Tổng quan · [x] Hàng đợi · [x] Ghi nhận tiêm (FlowLayout + panel tóm tắt) · [x] Đính chính. Chưa chụp ảnh 1440/1280 bằng Playwright; luồng ghi tiêm chưa thử với dữ liệu thật. `BatchCard` không còn nơi dùng.

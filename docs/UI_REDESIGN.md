@@ -7,7 +7,7 @@
 
 - Project: ứng dụng về tiêm chủng (y tế). Frontend đã có nhưng theme xấu, UI/UX chưa hợp lý.
 - Mục tiêu: giao diện **rõ ràng, đáng tin cậy, dễ dùng, dễ đọc**, hỗ trợ tiếng Việt.
-- Người dùng cuối có thể là phụ huynh hoặc người lớn tuổi, thường dùng điện thoại.
+- Công dân (phụ huynh, người lớn tuổi) thường dùng điện thoại → mobile-first. **Admin/Staff bắt buộc dùng desktop** → desktop-first, xem `DESIGN.md` §10.
 
 ## Ràng buộc bắt buộc
 
@@ -120,3 +120,10 @@ Không sửa code.
 Mở Claude Code trong thư mục project và gõ:
 
 > Đọc `UI_REDESIGN.md` và bắt đầu từ Pha 1. Dừng sau mỗi pha để mình duyệt.
+
+## Pha 3b — Làm lại Admin/Staff theo desktop-first (2026-11-12)
+
+Lý do: các màn admin/staff đã làm ở Pha 3 theo mobile-first (một cột, thẻ rời, 448px) — không hợp vì họ chỉ dùng desktop. Tiêu chí mới: `DESIGN.md` §10. Chỉ đổi giao diện, không đổi logic. Chụp 1440 + 1280, kiểm tra 1024 không vỡ (admin/staff **không** cần chụp 390). Sau mỗi màn: lint + test + build, dừng chờ user xác nhận.
+
+0. Nền tảng dùng chung: `PageContainer` (wide/form), `PageHeader`, `FormCard` + `FormSection`, `Field` (tách khỏi BatchIntake), `StickyActionBar`; `AppShell` đổi breakpoint sidebar admin/staff sang `lg`, bỏ `max-w-5xl` cứng (kiểm tra lại công dân 390/1440).
+1. Nhập lô (một thẻ, 4 nhóm h2, lưới 2 cột) → 2. Công suất (form trái + lịch sử bảng phải) → 3. Danh mục vắc xin (bảng) → 4. Tồn kho (bảng) → 5. Tổng quan → 6. Hàng đợi hôm nay → 7. Ghi nhận tiêm (panel tóm tắt, **giữ nguyên** bộ lọc lô quá hạn C15 và guard) → 8. Đính chính (giữ nhóm nội tuyến, chỉ đổi bề rộng).
