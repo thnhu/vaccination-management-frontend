@@ -36,8 +36,14 @@ Nhánh `homepage` (tách từ `ui-redesign`, 2026-11-12). Mục tiêu: người 
 ## Pha
 - **P0** — plan + ghi C20–C22 (`FE_BE_INTEGRATION.md`). ✅
 - **P1 — FE với API sẵn có:** `PublicLayout`, trang chủ ✅; `/vaccines`, `/vaccines/:id`, `/facilities` (tiếp theo, mỗi màn dừng chờ duyệt).
-- **P2 — BE (cần chủ dự án duyệt):** cột nội dung vắc xin + `manufacturer_id`, `facility.opening_hours`, `GET /vaccines/{id}/availability`, `GET /facilities/{id}/vaccines`, `GET /vaccines` có giá/bệnh/lọc, `GET /diseases`, `GET /facilities?provinceCode=`, `permitAll` cho các GET mới, test.
-- **P3 — FE nối dữ liệu mới:** giá, tình trạng, bộ lọc, chi tiết cơ sở, `/prices`, `facilityId` chọn sẵn khi đặt lịch; admin nhập nội dung vắc xin và giờ mở cửa.
+- **P2 — BE: ✅ xong (`e18eb25` trên nhánh BE `feature/public-catalog`, chưa push; chi tiết ở `FE_BE_INTEGRATION.md` C20–C23). Bỏ `GET /diseases` và lọc tỉnh phía server.** Kế hoạch ban đầu: cột nội dung vắc xin + `manufacturer_id`, `facility.opening_hours`, `GET /vaccines/{id}/availability`, `GET /facilities/{id}/vaccines`, `GET /vaccines` có giá/bệnh/lọc, `GET /diseases`, `GET /facilities?provinceCode=`, `permitAll` cho các GET mới, test.
+- **P3 (một phần, 2026-11-12, theo yêu cầu "trang chi tiết như vnvc.vn/vac-xin-bexsero"):**
+  - BE thêm `interactions`, `schedule_notes` (phác đồ theo nhóm tuổi, chỉ để hiển thị — đặt lịch vẫn dùng `vaccine_dose_schedule`).
+  - Dữ liệu mẫu: `D:\vaccination-management-system\seed-catalog-demo.sql` (không nằm trong git, giống `seed.sql`): thêm Bexsero + bệnh "Não mô cầu nhóm B" + 2 nhà SX (GSK Ý, GSK Bỉ), nội dung đầy đủ cho 5 vắc xin (tự viết lại theo thông tin chung trên tờ HDSD, **chưa được duyệt y khoa**), lô còn hạn ở cả 3 cơ sở với giá khác nhau, giờ mở cửa. Chạy: `docker compose cp seed-catalog-demo.sql db:/tmp/` rồi `sqlcmd ... -f 65001 -d VaccinationDB -i /tmp/seed-catalog-demo.sql`.
+  - FE `/vaccines/:id` theo bố cục VNVC: tiêu đề "Vắc xin X (nước)", ô tóm tắt (phòng bệnh, nguồn gốc, đối tượng, đường tiêm, số mũi, giá tham khảo), mục lục, "Thông tin vắc xin" (mô tả + nguồn gốc, đường tiêm, chống chỉ định, thận trọng, tương tác thuốc, tác dụng không mong muốn, bảo quản — chỉ hiện mục có nội dung), "Đối tượng", "Phác đồ, lịch tiêm" (theo nhóm tuổi + khoảng cách khi đặt lịch), "Nơi tiêm và giá" (từ `/availability`, nút "Đặt lịch tại đây" → `/citizen/book?vaccineId=&facilityId=` chọn sẵn cơ sở). BE cũ không có `/availability` → quay về danh sách cơ sở như P1.
+  - Văn bản nhiều dòng: `components/ui/RichText.tsx` (dòng "- " = gạch đầu dòng; chỉ text, không HTML).
+  - Thẻ vắc xin: nước SX, đối tượng (tuổi), giá "a – b đ", "Có tại N cơ sở" / "Tạm hết hàng". `useVaccineCatalog` không còn gọi chi tiết từng vắc xin khi BE trả `diseases` trong danh sách.
+- **P3 — còn lại:** `/facilities/:id`, form admin nhập nội dung vắc xin và giờ mở cửa. Kế hoạch ban đầu: giá, tình trạng, bộ lọc, chi tiết cơ sở, `/prices`, `facilityId` chọn sẵn khi đặt lịch; admin nhập nội dung vắc xin và giờ mở cửa.
 - **P4:** seed nội dung ~10 vắc xin (theo tờ HDSD, ghi "tham khảo"), title/meta, test, review mobile/desktop + a11y.
 
 ## Ghi chú kỹ thuật

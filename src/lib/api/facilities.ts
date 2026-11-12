@@ -10,6 +10,8 @@ export interface FacilityResponse {
   wardCode: string
   wardName: string
   phone: string | null
+  /** Free text, e.g. "7:30–17:00, thứ 2 – chủ nhật" (BE `feature/public-catalog`). */
+  openingHours?: string | null
   active: boolean
   createdAt: string
   updatedAt: string

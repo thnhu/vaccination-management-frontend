@@ -278,7 +278,7 @@ export default function HomePage() {
             ) : (
               <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {catalog.data.vaccines.slice(0, FEATURED_LIMIT).map((v) => (
-                  <VaccineCard key={v.id} vaccine={v} detail={catalog.data!.details.get(v.id)} />
+                  <VaccineCard key={v.id} vaccine={v} />
                 ))}
               </ul>
             )}

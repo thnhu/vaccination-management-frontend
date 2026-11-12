@@ -48,9 +48,8 @@ export default function VaccineBrowser({ title, intro }: { title: string; intro:
 
   const filtered = useMemo(() => {
     if (!catalog.data) return []
-    const { vaccines, details } = catalog.data
-    return vaccines.filter((v) => {
-      const diseases = details.get(v.id)?.diseases ?? []
+    return catalog.data.vaccines.filter((v) => {
+      const diseases = v.diseases
       if (category && !fitsGroup(v.category, category)) return false
       if (diseaseId && !diseases.some((d) => d.id === diseaseId)) return false
       return matchesQuery(q, [v.name, ...diseases.map((d) => d.name)])
@@ -187,7 +186,7 @@ export default function VaccineBrowser({ title, intro }: { title: string; intro:
             ) : (
               <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((v) => (
-                  <VaccineCard key={v.id} vaccine={v} detail={catalog.data!.details.get(v.id)} />
+                  <VaccineCard key={v.id} vaccine={v} />
                 ))}
               </ul>
             )}

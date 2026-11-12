@@ -1,27 +1,35 @@
-import { ExternalLink, MapPin, Phone } from 'lucide-react'
-import type { FacilityResponse } from '@/lib/api/facilities'
+import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react'
 
-function facilityAddress(f: FacilityResponse): string {
+/** The fields this block needs — satisfied by FacilityResponse and by VaccineAvailability (mapped). */
+export interface FacilityBasics {
+  name: string
+  address: string
+  provinceName?: string | null
+  phone?: string | null
+  openingHours?: string | null
+}
+
+function facilityAddress(f: FacilityBasics): string {
   return [f.address, f.provinceName].filter(Boolean).join(', ')
 }
 
 /** Google Maps search link — opens in the visitor's own map app/tab; nothing is sent until they click. */
-function mapsUrl(f: FacilityResponse): string {
+function mapsUrl(f: FacilityBasics): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${f.name}, ${facilityAddress(f)}`)}`
 }
 
 const actionLink = 'inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary-600 hover:underline'
 
 /**
- * Name, address, phone and directions for one facility. `headingLevel` keeps the outline right
- * wherever it is placed (a card on the home page, a row in a grouped list).
+ * Name, address, opening hours, phone and directions for one facility. `headingLevel` keeps the
+ * outline right wherever it is placed (a card on the home page, a row in a grouped list).
  */
 export default function FacilityInfo({
   facility: f,
   headingLevel = 3,
   showDirections = true,
 }: {
-  facility: FacilityResponse
+  facility: FacilityBasics
   headingLevel?: 2 | 3 | 4
   showDirections?: boolean
 }) {
@@ -33,6 +41,12 @@ export default function FacilityInfo({
         <MapPin size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gray-500" aria-hidden="true" />
         <span>{facilityAddress(f)}</span>
       </p>
+      {f.openingHours && (
+        <p className="mt-1 flex gap-2 text-base text-gray-700">
+          <Clock size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gray-500" aria-hidden="true" />
+          <span><span className="sr-only">Giờ mở cửa: </span>{f.openingHours}</span>
+        </p>
+      )}
       <div className="mt-1 flex flex-wrap gap-x-6">
         {f.phone && (
           <a href={`tel:${f.phone}`} className={actionLink} aria-label={`Gọi ${f.name}: ${f.phone}`}>

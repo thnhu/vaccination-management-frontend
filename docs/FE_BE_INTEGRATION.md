@@ -153,6 +153,20 @@ Mức độ: 🔴 chặn chạy · 🟠 sai chức năng · 🟡 nhỏ
 ### C22 🟡 BE: cơ sở thiếu giờ mở cửa, `GET /facilities` chưa lọc theo tỉnh; chưa có `GET /diseases` (C4)
 - Đề xuất: cột `facility.opening_hours`, `GET /facilities?provinceCode=`, `GET /diseases` public.
 
+**C20–C22 — ĐÃ SỬA ở BE (2026-11-12, nhánh `feature/public-catalog` tách từ `fix/auditor-and-appointment-auth`, commit `e18eb25`, CHƯA push; đã rebuild Docker và thử thật):**
+- `vaccine` thêm cột (nullable, `ddl-auto=update` tự tạo): `manufacturer_id`, `description`, `min_age_months`, `max_age_months`, `route`, `contraindications`, `precautions`, `side_effects`, `storage`. `PATCH /vaccines/{id}` nhận các trường này + `manufacturerId` (chuỗi rỗng = xóa; min > max → 400/2008; nhà SX không có → 404/2009; tuổi âm → 500 do C11).
+- `facility.opening_hours`; `PATCH /facilities/{id}` nhận `openingHours`. `FacilityResponse` có `openingHours`.
+- `GET /vaccines` (`VaccineSummary`) trả thêm `diseases[{id,name}]`, `manufacturerName`, `countryOfOrigin`, `minAgeMonths`, `maxAgeMonths`, `minPrice`, `maxPrice`, `availableFacilityCount` (1 truy vấn gộp, không N+1) → FE bỏ được vòng gọi `GET /vaccines/{id}` từng vắc xin. `GET /vaccines/{id}` trả thêm các trường nội dung + `manufacturerId/Name`, `countryOfOrigin`.
+- Mới, public: `GET /vaccines/{id}/availability` → `[{facilityId, facilityName, address, provinceCode, provinceName, phone, openingHours, minPrice, maxPrice}]`; `GET /facilities/{id}/vaccines` → `[{vaccineId, vaccineName, category, totalDoses, minPrice, maxPrice}]`. Không có số lô/số liều tồn. 404 khi id không có; vắc xin/cơ sở ngừng hoạt động → `[]`.
+- "Còn hàng" = lô `ACTIVE`, `remaining > 0`, `expiry_date >= hôm nay`, cơ sở đang hoạt động (và vắc xin đang hoạt động). Đã kiểm với DB local: cơ sở 2, 3 chỉ có lô `ACTIVE` đã quá hạn → không hiện (C15 vẫn còn ở luồng ghi nhận tiêm, nhưng không lộ ra trang công khai).
+- **Bỏ khỏi phạm vi:** `GET /diseases` (bệnh đã đi kèm `GET /vaccines`; thêm GET riêng sẽ làm FE admin tưởng C4 đã xong và bật UI gọi `POST /diseases` chưa có), `GET /facilities?provinceCode=` (FE lọc phía client).
+- Test BE: thêm `PublicCatalogServiceTest` (7), 5 test mới trong `VaccineServiceTest`, 4 test controller. Toàn bộ suite: 277 test, 10 lỗi **có sẵn từ trước** ở `AuthControllerTest`/`AuthServiceTest`/`AppointmentServiceTest` (test chưa cập nhật theo C16/C18: đăng ký bắt buộc ngày sinh/CCCD, thiếu mock `citizenProfileRepository`) — đã xác nhận cùng lỗi trên commit gốc `d5d2dbb`.
+- Nội dung thử (4 vắc xin, giờ mở cửa 3 cơ sở) đã nhập vào DB local qua chính các `PATCH` trên bằng tài khoản admin — chỉ để thử, **chưa phải nội dung y khoa đã duyệt**; `seed.sql` (không nằm trong git) chưa có các cột mới.
+
+### C23 🔴 ✅ (ĐÃ SỬA ở BE, `e18eb25`) Lô vắc xin bị lộ công khai
+- `SecurityConfig`: rule `GET /facilities/**` → `permitAll` đứng **trước** rule `GET /facilities/*/batches` → STAFF/ADMIN, nên Spring khớp rule đầu và ai cũng đọc được số lô, hạn dùng, tồn kho, giá nhập (đã thử: không token → 200).
+- Sửa: đặt rule lô lên trước, kèm comment. Kiểm lại: không token → 401, STAFF → 200.
+
 ### C3 ✅ (ĐÃ SỬA ở BE, chưa commit) Path lịch sử tiêm của công dân 🟠 Path lịch sử tiêm của công dân
 - **Contract / FE (`records.ts`):** `GET /citizens/{id}/vaccination-records`
 - **BE thực tế:** `GET /vaccination-records/citizens/{id}/vaccination-records` (controller có `@RequestMapping("/vaccination-records")`). `test-requests.http` của BE cũng dùng path này.

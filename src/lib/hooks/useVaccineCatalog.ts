@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { getAllVaccines, getVaccine } from '@/lib/api/vaccines'
-import type { Disease, VaccineResponse, VaccineSummary } from '@/lib/types/vaccine'
+import type { Disease, VaccineSummary } from '@/lib/types/vaccine'
+
+/** A catalogue entry whose `diseases` is always filled in. */
+export type CatalogVaccine = VaccineSummary & { diseases: Disease[] }
 
 export type VaccineCatalog = {
   /** Active vaccines, sorted by name. */
-  vaccines: VaccineSummary[]
-  /** Details (diseases, dose schedule) by vaccine id — missing if that one request failed. */
-  details: Map<number, VaccineResponse>
+  vaccines: CatalogVaccine[]
   /** Every disease covered by at least one active vaccine, sorted by name. */
   diseases: Disease[]
 }
@@ -22,18 +23,25 @@ export function useVaccineCatalog(reloadKey: number) {
     setError(false)
     getAllVaccines()
       .then(async (all) => {
-        const vaccines = all.filter((v) => v.active).sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-        // BE gap C20: GET /vaccines has no diseases or schedule, so fetch each detail. The list is small;
-        // a failed detail only hides that vaccine's diseases, it does not fail the page.
-        const settled = await Promise.allSettled(vaccines.map((v) => getVaccine(v.id)))
-        const details = new Map<number, VaccineResponse>()
-        settled.forEach((r) => { if (r.status === 'fulfilled') details.set(r.value.id, r.value) })
+        const active = all.filter((v) => v.active).sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+        // The BE now sends diseases with the list (C20). An older BE does not: only then fetch each
+        // detail; a failed detail just leaves that vaccine without diseases.
+        const vaccines: CatalogVaccine[] = await Promise.all(
+          active.map(async (v) => {
+            if (v.diseases) return { ...v, diseases: v.diseases }
+            try {
+              return { ...v, diseases: (await getVaccine(v.id)).diseases }
+            } catch {
+              return { ...v, diseases: [] }
+            }
+          }),
+        )
 
         const byId = new Map<number, Disease>()
-        details.forEach((d) => d.diseases.forEach((x) => byId.set(x.id, x)))
+        vaccines.forEach((v) => v.diseases.forEach((d) => byId.set(d.id, d)))
         const diseases = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
 
-        if (!cancelled) setData({ vaccines, details, diseases })
+        if (!cancelled) setData({ vaccines, diseases })
       })
       .catch(() => { if (!cancelled) setError(true) })
     return () => { cancelled = true }

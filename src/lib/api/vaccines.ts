@@ -1,11 +1,15 @@
 import { get, post, patch } from './client'
-import type { VaccineResponse, VaccineSummary, DoseSchedule } from '../types/vaccine'
+import type { VaccineAvailability, VaccineResponse, VaccineSummary, DoseSchedule } from '../types/vaccine'
 
 export const getAllVaccines = () =>
   get<VaccineSummary[]>('/vaccines')
 
 export const getVaccine = (id: number) =>
   get<VaccineResponse>(`/vaccines/${id}`)
+
+/** Public: facilities that can give this vaccine today, with the price range at each. */
+export const getVaccineAvailability = (id: number) =>
+  get<VaccineAvailability[]>(`/vaccines/${id}/availability`)
 
 export const createVaccine = (data: { name: string; category: string }) =>
   post<VaccineResponse>('/vaccines', data)

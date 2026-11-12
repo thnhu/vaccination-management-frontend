@@ -57,6 +57,7 @@ export default function BookAppointment() {
   const { userId } = useAuth()
 
   const vaccineId = Number(searchParams.get('vaccineId'))
+  const preselectFacilityId = Number(searchParams.get('facilityId')) || null
 
   const [vaccine, setVaccine] = useState<VaccineResponse | null>(null)
   const [recommendation, setRecommendation] = useState<RecommendationItem | null>(null)
@@ -108,7 +109,12 @@ export default function BookAppointment() {
       .then(([v, recs, facs, records]) => {
         setVaccine(v)
         setRecommendation(recs.find((r) => r.vaccineId === vaccineId) ?? null)
-        setFacilities(facs.filter((f) => f.active))
+        const active = facs.filter((f) => f.active)
+        setFacilities(active)
+        // "Đặt lịch tại đây" on the public vaccine page passes ?facilityId= — preselect it if it is valid.
+        setSelectedFacilityId((current) =>
+          current ?? (active.some((f) => f.id === preselectFacilityId) ? preselectFacilityId : null),
+        )
 
         const validForVaccine = records
           .filter((r) => r.vaccineId === vaccineId && r.status === 'VALID')
@@ -120,7 +126,7 @@ export default function BookAppointment() {
       })
       .catch(() => setLoadError('Không tải được thông tin đặt lịch. Kiểm tra kết nối mạng rồi thử lại.'))
       .finally(() => setLoading(false))
-  }, [vaccineId, userId, navigate, reloadKey])
+  }, [vaccineId, userId, navigate, reloadKey, preselectFacilityId])
 
   const earliestDate = recommendation?.earliestDate
   const seriesCompleted = recommendation?.status === 'SERIES_COMPLETED'

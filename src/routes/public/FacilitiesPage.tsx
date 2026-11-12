@@ -178,9 +178,8 @@ export default function FacilitiesPage() {
               </div>
             )}
 
-            {/* BE gap C21/C22: no opening hours and no per-facility stock yet. */}
             <p className="mt-8 max-w-[70ch] text-sm text-gray-500">
-              Trang chưa có giờ mở cửa và danh sách vắc xin đang có tại từng cơ sở. Nên gọi cho cơ sở trước khi đến.
+              Xem cơ sở nào đang có vắc xin và giá tại từng nơi ở trang chi tiết của mỗi vắc xin. Nên gọi cho cơ sở trước khi đến.
             </p>
           </>
         )}
