@@ -26,9 +26,10 @@ export default function RecordLineage({ record, replacedBy }: Props) {
       >
         {/* Mobile: date + badge on one row, details below. Desktop: date | details | badge. */}
         <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-2 sm:grid-cols-[6rem_1fr_auto]">
-          <time dateTime={record.administeredAt} aria-label={formatDateVN(record.administeredAt)} className="block">
-            <span aria-hidden="true" className="block text-2xl font-bold leading-none text-gray-900">{dd}/{mm}</span>
-            <span aria-hidden="true" className="mt-1 block text-sm text-gray-500">{yyyy}</span>
+          {/* No aria-label here (not allowed on <time>); the article's label already carries the full date. */}
+          <time dateTime={record.administeredAt} className="block">
+            <span className="block text-2xl font-bold leading-none text-gray-900">{dd}/{mm}</span>
+            <span className="mt-1 block text-sm text-gray-500">{yyyy}</span>
           </time>
 
           <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
